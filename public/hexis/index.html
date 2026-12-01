@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HEXIS — Prepared by Full Circle Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: HEXIS's own voice. Few words, heavy type, the story told in pictures.
+   IDEA: the name is the brand. A word that means both a habit you build and what you wear.
+   PICTURE: their own wordmark, pattern, statue and colours, exact from their files; campaign slots wait for the final images.
+   COLOUR+TYPE: Onyx leads, Ghost White supports, Chartreuse (their oxblood) is the accent. Relidux headlines, Barlow body, Plex Mono specs.
+   LAYOUT: full-bleed bands, one idea per screen, phone-first. Shown in a meeting, so no prices, no packages. */
+@font-face{font-family:Relidux;src:url(assets/relidux.woff2) format('woff2');font-display:swap}
+:root{--onyx:#0C0C0C;--ox:#490007;--ox2:#6B0A12;--char:#3D3F4B;--sil:#7C8491;--ghost:#E9E7E2;
+--d:Relidux,'Arial Black',sans-serif;--b:Barlow,system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--onyx);color:var(--ghost);font:17px/1.55 var(--b);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:auto}
+.d{font-family:var(--d);text-transform:uppercase;line-height:.92;margin:0;font-weight:400}
+.m{font-family:var(--m);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.band{padding:clamp(64px,9vw,128px) max(5vw,18px)}
+.wrap{max-width:1240px;margin:0 auto}
+.light{background:var(--ghost);color:var(--onyx)}
+.muted{opacity:.62}
+p{margin:0 0 1em;max-width:60ch}
+.h2{font-size:clamp(40px,7.2vw,96px)}
+.sec{display:flex;justify-content:space-between;gap:16px;border-top:1px solid currentColor;padding-top:12px;margin-bottom:clamp(28px,5vw,56px)}
+
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px max(5vw,18px);background:rgba(12,12,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #1e1e1e}
+.top .lw{width:92px;height:20px;fill:var(--ghost);flex:none}
+.top nav{display:flex;gap:20px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.top nav a{font:12px var(--m);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:inherit;opacity:.68;white-space:nowrap;padding:8px 0}
+.top nav a:hover{opacity:1}
+@media(max-width:600px){.top nav{display:none}}
+
+.open{position:relative;background:#000}
+.open img{opacity:.55}
+.open .in{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:2}
+.open .lk{width:clamp(104px,19vw,250px);aspect-ratio:288/403;fill:var(--ghost)}
+.open .tl{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(16px,3vw,32px);display:flex;justify-content:space-between;gap:12px;z-index:2}
+.open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(12,12,12,1));pointer-events:none}
+@media(max-width:600px){.open .tl{display:none}}
+
+/* name story */
+.word{display:block;width:100%;height:auto;fill:var(--ghost)}
+.def{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,5vw,72px);align-items:end;margin-top:clamp(24px,4vw,44px)}
+.def .big{font:500 clamp(24px,3vw,38px)/1.2 var(--b);max-width:24ch;margin:0}
+@media(max-width:760px){.def{grid-template-columns:1fr}}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(64px,9vw,120px);position:relative}
+.chain::before{content:"";position:absolute;left:0;right:0;top:clamp(23px,3.4vw,45px);height:1px;background:var(--char)}
+.chain>div{position:relative;padding-right:16px}
+.chain i{display:block;width:12px;height:12px;border-radius:50%;background:var(--ghost);margin:clamp(17px,3.1vw,39px) 0 18px;position:relative}
+.chain>div:last-child i{background:var(--ox2);box-shadow:0 0 0 5px rgba(107,10,18,.35)}
+.chain .d{font-size:clamp(26px,3.9vw,52px)}
+.chain .w{position:absolute;top:0;left:0}
+@media(max-width:640px){.chain{grid-template-columns:1fr;gap:34px}.chain::before{display:none}.chain i{display:none}.chain .w{position:static}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(64px,9vw,120px)}
+.two>div{background:#141414;border:1px solid #232323;padding:clamp(18px,2.4vw,30px);display:flex;flex-direction:column;gap:18px}
+.two .n{font:500 13px var(--m);color:var(--sil)}
+.two .d{font-size:clamp(26px,3.4vw,46px)}
+.tally{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(6px,1vw,12px);margin-top:auto}
+.tally svg{width:100%;height:auto}
+.tally .on{fill:var(--ghost)}.tally .off{fill:#2a2b31}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.both{text-align:center;margin-top:clamp(64px,9vw,120px)}
+.both .s{font-size:clamp(20px,2.4vw,30px);color:var(--sil)}
+.both .h{font-size:clamp(54px,12vw,170px);margin-top:14px}
+.story{margin:clamp(56px,8vw,104px) auto 0;max-width:780px;text-align:center}
+.story p{font:500 clamp(19px,2.2vw,26px)/1.45 var(--b);max-width:none;margin:0 auto}
+
+/* colours */
+.cols{display:grid;grid-template-columns:2.3fr 1.5fr 1.25fr 1.25fr 1fr;gap:clamp(6px,1vw,12px);height:clamp(380px,56vw,620px)}
+.sw{position:relative;border-radius:0 0 0 clamp(28px,4vw,56px);overflow:hidden;display:flex;justify-content:space-between;padding:clamp(10px,1.4vw,18px)}
+.sw .nm{writing-mode:vertical-rl;transform:rotate(180deg);font:400 clamp(30px,5.6vw,84px)/.9 var(--d);text-transform:uppercase;white-space:nowrap;align-self:flex-start}
+.sw .nm2{font-size:clamp(26px,3.9vw,58px)}
+.sw .nm3{font-size:clamp(24px,4.1vw,58px)}
+.sw .sp{writing-mode:vertical-rl;transform:rotate(180deg);font:500 clamp(10px,1vw,12.5px)/1.5 var(--m);letter-spacing:.06em;text-transform:uppercase;align-self:flex-end;opacity:.8;white-space:nowrap}
+.sw .pc{position:absolute;right:clamp(10px,1.4vw,18px);top:clamp(10px,1.4vw,18px);font:500 12px var(--m)}
+@media(max-width:600px){.cols{gap:5px}.sw .sp{display:none}.sw .pc{font-size:10px;writing-mode:vertical-rl}.sw .nm{font-size:clamp(22px,7vw,34px)}.sw .nm2,.sw .nm3{font-size:clamp(16px,5vw,26px)}}
+.typ{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2px;background:#cfccc5;margin-top:clamp(40px,6vw,72px)}
+.typ>div{background:var(--ghost);padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:230px}
+.typ .s{font-size:clamp(52px,7vw,104px);line-height:.9}
+@media(max-width:760px){.typ{grid-template-columns:1fr}}
+.arm{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,16px)}
+.arm svg{display:block;width:100%;height:auto;outline:1px solid #262626}
+@media(max-width:640px){.arm{grid-template-columns:1fr}}
+.pband{overflow:hidden;background:var(--onyx);padding:clamp(28px,4vw,48px) 0}
+.pband .run{display:flex;width:max-content;animation:run 80s linear infinite}
+.pband img{height:clamp(110px,17vw,240px);width:auto;flex:none}
+@keyframes run{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.pband .run{animation:none}}
+
+.slot{position:relative;background:#171717;border:1px dashed #333;display:grid;place-items:center;text-align:center;color:#8a8f98;padding:14px}
+.light .slot{background:#dcd9d2;border-color:#bdb9b0;color:#6d6a64}
+.slot b{display:block;font:500 clamp(15px,1.5vw,19px)/1 var(--m);letter-spacing:.04em;margin-bottom:6px}
+.slot svg{width:22px;height:27px;fill:currentColor;opacity:.5;margin:0 auto 10px}
+.r169{aspect-ratio:16/9}.r45{aspect-ratio:4/5}.r43{aspect-ratio:4/3}.r916{aspect-ratio:9/16}
+.apps{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(10px,1.4vw,18px);margin-top:clamp(40px,6vw,72px)}
+.apps .rr{display:grid;gap:clamp(10px,1.4vw,18px);align-content:start}
+@media(max-width:760px){.apps{grid-template-columns:1fr}}
+.camp{display:grid;gap:clamp(8px,1.2vw,16px)}
+.camp figure{margin:0}
+.camp .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
+.camp .c2{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1fr);gap:clamp(8px,1.2vw,16px)}
+@media(max-width:700px){.camp .c3,.camp .c2{grid-template-columns:1fr}}
+.pimg{aspect-ratio:3/4;background:#E8E7E2;display:grid;place-items:center}
+.pimg img{width:100%;height:100%;object-fit:contain}
+.shero .shade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.shero .ov{z-index:1}
+
+/* content plan */
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-items:start}
+@media(max-width:980px){.days{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.days{grid-template-columns:1fr}}
+.dy .tag{display:flex;justify-content:space-between;border-top:1px solid #333;padding-top:10px;margin-bottom:14px}
+.mock{background:#000;border-radius:22px;padding:7px;box-shadow:0 0 0 1px #2a2a2a}
+.mock>.f{border-radius:16px;overflow:hidden;position:relative}
+.dy h3{font:400 clamp(20px,2vw,26px)/1 var(--d);text-transform:uppercase;margin:18px 0 10px}
+.dy dl{margin:0;font-size:15px}
+.dy dt{font:500 11px var(--m);letter-spacing:.06em;text-transform:uppercase;color:var(--sil);margin-top:10px}
+.dy dd{margin:2px 0 0}
+.reel{aspect-ratio:9/16;background:#000;display:flex;flex-direction:column;justify-content:center}
+.reel .cap{position:absolute;left:10%;right:10%;text-align:center}
+.reel .t{top:12%;font:400 clamp(15px,1.6vw,19px)/1 var(--d);text-transform:uppercase}
+.reel .b{bottom:8%;font:500 10px var(--m);opacity:.7;letter-spacing:.06em}
+.frames{display:flex;gap:5px;margin-top:8px}
+.frames span{flex:1;height:4px;background:#333;border-radius:2px}.frames span.on{background:var(--ghost)}
+.car{aspect-ratio:4/5;background:var(--ghost);color:var(--onyx);display:grid;place-items:center;text-align:center}
+.car .h{font-size:clamp(44px,5vw,64px)}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:9px}.dots i{width:6px;height:6px;border-radius:50%;background:#444}.dots i:first-child{background:var(--ghost)}
+.story9{aspect-ratio:9/16;background:var(--ox);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:14px}
+.poll{background:var(--ghost);color:var(--onyx);border-radius:12px;width:88%;padding:12px;font:500 13px var(--b)}
+.poll div{background:#d7d4cd;border-radius:8px;padding:8px 10px;margin-top:6px;font-size:12.5px;display:flex;justify-content:space-between}
+.link{background:var(--ghost);color:var(--onyx);border-radius:8px;padding:8px 14px;font:600 11px var(--m);letter-spacing:.06em;text-transform:uppercase}
+
+/* store */
+.browser{background:#1a1a1a;border-radius:12px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#232323}
+.bar i{width:10px;height:10px;border-radius:50%;background:#444}
+.bar span{margin-left:12px;background:#151515;border-radius:6px;padding:4px 12px;font:12px var(--m);color:#999}
+.site{background:var(--ghost);color:var(--onyx)}
+.snav{display:flex;align-items:center;gap:20px;padding:14px 20px;font:12px var(--m);text-transform:uppercase;letter-spacing:.06em;flex-wrap:wrap}
+.snav svg{width:84px;height:18px;fill:var(--onyx)}
+.snav .r{margin-left:auto}
+.shero{position:relative}
+.shero .ov{position:absolute;left:clamp(14px,3vw,32px);bottom:clamp(14px,3vw,32px);color:var(--ghost)}
+.shero .ov .d{font-size:clamp(26px,5vw,64px)}
+.pbtn{display:inline-block;margin-top:10px;background:var(--ghost);color:var(--onyx);font:600 12px var(--m);text-transform:uppercase;letter-spacing:.06em;padding:10px 16px}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;background:#d6d3cc}
+.prods>div{background:var(--ghost)}
+.prods p{margin:0;padding:10px 12px 14px;font-size:14px;max-width:none}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:clamp(24px,4vw,40px) 0 0;padding:0}
+.chips li{list-style:none;border-top:1px solid #333;padding:14px 16px 0 0}
+.chips b{display:block;font:400 18px/1.1 var(--d);text-transform:uppercase;margin-bottom:6px}
+@media(max-width:760px){.chips{grid-template-columns:1fr}.chips li{padding-bottom:14px}}
+
+.close{min-height:80vh;display:grid;place-items:center;text-align:center;background:var(--onyx);position:relative;overflow:hidden}
+.close .lk{width:clamp(90px,12vw,150px);aspect-ratio:288/403;fill:var(--ghost);margin:0 auto 34px}
+.close .h{font-size:clamp(46px,9vw,130px)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mk" viewBox="343.215 231.926 121.520 150.855"><path d="M 349.609375 316.375 C 347.808594 317.550781 346.003906 318.722656 344.125 319.945312 C 343.914062 318.921875 343.816406 318.066406 344.457031 317.132812 C 346.933594 313.546875 349.515625 310.058594 352.609375 306.972656 C 352.753906 306.824219 352.882812 306.65625 352.929688 306.324219 C 349.761719 307.707031 346.59375 309.09375 343.296875 310.53125 C 343.296875 308.574219 343.214844 306.671875 343.320312 304.78125 C 343.480469 301.824219 343.789062 298.878906 344 295.929688 C 344.0625 295.082031 344.355469 294.671875 345.261719 294.476562 C 348.332031 293.808594 351.378906 293.019531 354.4375 292.277344 C 354.601562 292.234375 354.765625 292.167969 355.191406 292.023438 C 351.648438 291.421875 348.382812 290.871094 344.953125 290.289062 C 345.328125 288.703125 345.574219 287.121094 346.082031 285.628906 C 347.277344 282.097656 348.597656 278.609375 349.855469 275.101562 C 350.105469 274.402344 350.429688 274.128906 351.277344 274.316406 C 354.074219 274.929688 356.902344 275.414062 359.714844 275.945312 C 359.851562 275.972656 359.992188 275.972656 360.210938 275.839844 C 357.601562 273.953125 354.988281 272.066406 352.300781 270.125 C 355.527344 264.289062 359.398438 259.003906 364.144531 254.265625 C 366.984375 256.511719 369.753906 258.703125 372.527344 260.898438 C 372.574219 260.867188 372.621094 260.832031 372.664062 260.800781 C 371.792969 259.269531 370.925781 257.738281 370.054688 256.207031 C 369.289062 254.867188 368.550781 253.515625 367.75 252.199219 C 367.390625 251.605469 367.480469 251.277344 368.015625 250.835938 C 373.1875 246.605469 378.910156 243.308594 385.039062 240.695312 C 385.9375 240.308594 386.835938 239.921875 387.816406 239.5 C 389.300781 243.148438 390.753906 246.722656 392.207031 250.292969 L 392.433594 250.25 C 392.335938 247.496094 392.242188 244.742188 392.144531 241.988281 C 392.105469 240.878906 392.03125 239.769531 392.039062 238.660156 C 392.039062 238.40625 392.253906 237.984375 392.457031 237.921875 C 396.304688 236.710938 400.160156 235.542969 404.019531 234.371094 C 404.101562 234.347656 404.199219 234.367188 404.410156 234.367188 C 404.886719 237.445312 405.359375 240.535156 405.835938 243.625 C 405.890625 243.632812 405.945312 243.640625 406 243.652344 C 406.234375 242.445312 406.480469 241.238281 406.691406 240.027344 C 407.027344 238.117188 407.339844 236.203125 407.667969 234.289062 C 407.738281 233.871094 407.78125 233.507812 408.378906 233.402344 C 413.457031 232.488281 418.566406 231.925781 423.734375 231.929688 C 423.851562 231.929688 423.972656 231.957031 424.203125 231.984375 C 423.308594 235.664062 422.425781 239.296875 421.542969 242.933594 C 421.574219 242.953125 421.609375 242.972656 421.644531 242.992188 C 421.75 242.855469 421.871094 242.722656 421.957031 242.574219 C 423.867188 239.226562 425.765625 235.871094 427.703125 232.539062 C 427.859375 232.269531 428.308594 231.992188 428.605469 232.007812 C 435.285156 232.324219 441.796875 233.601562 448.335938 235.410156 C 445.820312 239.1875 443.347656 242.894531 440.875 246.605469 L 440.960938 246.71875 C 441.136719 246.59375 441.316406 246.480469 441.480469 246.34375 C 445.011719 243.355469 448.535156 240.355469 452.082031 237.386719 C 452.339844 237.167969 452.835938 236.976562 453.109375 237.074219 C 457.25 238.585938 461.046875 240.722656 464.734375 243.453125 C 463.816406 243.875 463.023438 244.246094 462.222656 244.605469 C 457.515625 246.722656 452.847656 248.957031 449.035156 252.515625 C 446.792969 254.605469 444.820312 256.996094 442.820312 259.332031 C 442.316406 259.917969 441.996094 260.019531 441.316406 259.746094 C 434.800781 257.109375 428.070312 255.40625 421.015625 255.238281 C 413.511719 255.0625 406.28125 256.503906 399.335938 259.292969 C 388.214844 263.761719 379.355469 271.035156 372.847656 281.101562 C 368.023438 288.566406 365.125 296.761719 363.941406 305.566406 C 363.3125 310.25 363.046875 314.953125 363.296875 319.683594 C 363.3125 320.019531 363.179688 320.410156 363 320.707031 C 359.304688 326.910156 357.59375 333.695312 357.085938 340.828125 C 356.375 350.742188 357.757812 360.453125 359.953125 370.082031 C 360.601562 372.921875 361.332031 375.742188 361.921875 378.628906 C 361.015625 377.0625 360.074219 375.515625 359.203125 373.925781 C 351.699219 360.195312 347.234375 345.5 345.351562 329.996094 C 345.335938 329.871094 345.339844 329.746094 345.3125 329.628906 C 344.332031 325.714844 346.019531 322.457031 347.886719 319.261719 C 348.441406 318.308594 349.113281 317.425781 349.730469 316.515625 C 349.691406 316.46875 349.652344 316.421875 349.609375 316.375 "/><path d="M 460.660156 269.765625 C 460.660156 271.941406 460.695312 274.011719 460.65625 276.082031 C 460.496094 284.300781 460.171875 292.515625 460.203125 300.734375 C 460.214844 304.535156 460.792969 308.351562 461.324219 312.132812 C 462.351562 319.496094 463.527344 326.839844 464.640625 334.191406 C 464.679688 334.457031 464.695312 334.722656 464.734375 335.101562 C 464.511719 334.976562 464.359375 334.917969 464.238281 334.816406 C 462.234375 333.183594 460.214844 331.5625 458.246094 329.882812 C 457.925781 329.609375 457.765625 329.070312 457.667969 328.628906 C 456.503906 323.277344 455.34375 317.925781 454.238281 312.566406 C 454.078125 311.785156 453.75 311.292969 453.027344 311.0625 C 450.28125 310.195312 447.558594 309.21875 444.765625 308.523438 C 440.976562 307.582031 437.128906 306.863281 433.304688 306.058594 C 432.984375 305.992188 432.652344 305.980469 432.175781 305.925781 C 432.347656 307.160156 432.496094 308.335938 432.675781 309.507812 C 432.890625 310.90625 433.171875 312.296875 433.347656 313.695312 C 433.457031 314.539062 433.839844 315.117188 434.507812 315.617188 C 436.800781 317.339844 439.433594 318.371094 442.074219 319.386719 C 444.546875 320.335938 447.027344 321.265625 449.519531 322.171875 C 450.054688 322.367188 450.320312 322.617188 450.421875 323.222656 C 452.980469 338.355469 455.5625 353.484375 458.148438 368.609375 C 458.855469 372.734375 459.585938 376.855469 460.296875 380.976562 C 460.398438 381.554688 460.464844 382.136719 460.382812 382.78125 C 458.519531 380.753906 456.683594 378.699219 454.789062 376.703125 C 448.699219 370.28125 442.597656 363.867188 436.480469 357.472656 C 429.347656 350.011719 423.269531 341.871094 419.6875 332.050781 C 417.988281 327.390625 416.117188 322.789062 414.234375 318.199219 C 413.667969 316.820312 412.875 315.507812 412.023438 314.277344 C 411.609375 313.679688 410.871094 313.230469 410.191406 312.90625 C 407.941406 311.828125 405.660156 310.816406 403.375 309.816406 C 402.59375 309.476562 402.199219 308.929688 402.136719 308.105469 C 402.015625 306.429688 401.90625 304.753906 401.765625 303.074219 C 401.714844 302.484375 401.941406 302.152344 402.46875 301.878906 C 405.75 300.171875 409.035156 298.476562 412.28125 296.699219 C 422.546875 291.074219 432.8125 285.445312 443.046875 279.761719 C 448.644531 276.648438 454.179688 273.414062 459.746094 270.238281 C 460.03125 270.074219 460.324219 269.9375 460.660156 269.765625 "/><path d="M 382.578125 298.714844 C 385.296875 284.621094 400.425781 270.898438 419.492188 272.988281 C 404.070312 275.492188 389.582031 284.871094 382.578125 298.714844 M 442.796875 377.269531 C 441.644531 373.691406 440.5 370.113281 439.324219 366.542969 C 438.539062 364.167969 437.300781 362.089844 435.496094 360.308594 C 433.65625 358.488281 431.925781 356.558594 430.234375 354.597656 C 425.859375 349.515625 421.953125 344.109375 419.140625 337.976562 C 416.640625 332.527344 414.492188 326.933594 412.789062 321.195312 C 411.789062 317.832031 409.804688 315.511719 406.734375 313.980469 C 405.171875 313.199219 403.609375 312.417969 402.109375 311.527344 C 401.527344 311.179688 400.804688 310.597656 400.691406 310.015625 C 400.21875 307.546875 399.894531 305.046875 399.628906 302.542969 C 399.53125 301.609375 400.007812 300.863281 400.914062 300.347656 C 405.652344 297.660156 410.371094 294.945312 415.078125 292.207031 C 422.726562 287.753906 430.367188 283.289062 437.996094 278.804688 C 439.277344 278.054688 440.480469 277.175781 441.777344 276.316406 C 441.414062 275.996094 441.175781 275.765625 440.917969 275.566406 C 440.414062 275.183594 439.917969 274.785156 439.382812 274.453125 C 430.652344 269.027344 421.144531 267.472656 411.109375 269.078125 C 401.863281 270.558594 393.96875 274.78125 387.605469 281.671875 C 379.527344 290.421875 375.832031 300.683594 377.710938 312.59375 C 378.613281 318.320312 379.949219 323.980469 381.125 329.664062 C 381.464844 331.296875 381.929688 332.90625 382.316406 334.441406 C 384 333.917969 385.542969 333.3125 387.148438 332.976562 C 388.753906 332.636719 390.398438 332.769531 392.265625 333.433594 C 385.078125 335.152344 380.15625 339.238281 377.167969 345.9375 C 377.601562 345.785156 377.832031 345.71875 378.050781 345.628906 C 382.792969 343.648438 387.53125 341.660156 392.273438 339.683594 C 399.183594 336.792969 404.5625 332.089844 408.632812 325.847656 C 409.535156 324.460938 410.382812 323.042969 411.257812 321.644531 C 411.316406 321.820312 411.289062 321.964844 411.25 322.105469 C 409.308594 329.128906 405.175781 334.566406 399.03125 338.386719 C 395.769531 340.414062 392.332031 342.167969 388.917969 343.941406 C 383.824219 346.582031 378.933594 349.515625 374.691406 353.421875 C 373.9375 354.113281 373.253906 354.875 372.539062 355.605469 C 372.960938 355.703125 373.253906 355.652344 373.539062 355.585938 C 378.363281 354.449219 383.253906 353.824219 388.207031 353.753906 C 397.980469 353.617188 407.222656 355.945312 416.136719 359.816406 C 425.296875 363.796875 433.339844 369.449219 440.703125 376.125 C 441.410156 376.769531 442.121094 377.402344 443.015625 378.203125 C 442.90625 377.722656 442.867188 377.492188 442.796875 377.269531 "/><path d="M 418.222656 259.84375 C 404.828125 259.84375 392.234375 265.027344 382.761719 274.445312 C 376.988281 280.1875 372.796875 287.085938 370.40625 294.613281 L 375.53125 294.613281 C 381.78125 277.171875 398.558594 264.652344 418.222656 264.652344 C 424.160156 264.652344 429.832031 265.796875 435.03125 267.871094 C 435.136719 267.757812 435.238281 267.648438 435.335938 267.53125 C 435.332031 267.535156 435.566406 267.238281 435.664062 267.117188 C 435.761719 266.984375 435.890625 266.820312 435.914062 266.785156 C 436.101562 266.53125 436.289062 266.277344 436.472656 266.023438 C 436.78125 265.59375 437.082031 265.160156 437.382812 264.726562 C 437.582031 264.4375 437.78125 264.144531 437.980469 263.851562 C 431.820312 261.226562 425.128906 259.84375 418.222656 259.84375 "/></symbol><symbol id="wm" viewBox="1263 837.9 279.2 60.6"><path transform="translate(1263.100 898.461)" d="M 60.58 0 L 45.42 0 L 45.42 -22.72 L 15.14 -22.72 L 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 L 15.14 -37.86 L 45.42 -37.86 L 45.42 -60.58 L 60.58 -60.58 Z M 60.58 0 "/><path transform="translate(1330.015 898.461)" d="M 56.78 -60.58 L 56.78 -45.42 L 15.14 -45.42 L 15.14 -37.86 L 53 -37.86 L 53 -22.72 L 15.14 -22.72 L 15.14 -15.14 L 56.78 -15.14 L 56.78 0 L 0 0 L 0 -60.58 Z M 56.78 -60.58 "/><path transform="translate(1393.132 898.461)" d="M 40.05 -30.28 L 64.36 0 L 44.83 0 L 30.28 -18.14 L 15.75 0 L -3.78 0 L 20.52 -30.28 L -3.78 -60.58 L 15.75 -60.58 L 30.28 -42.44 L 44.83 -60.58 L 64.36 -60.58 Z M 40.05 -30.28 "/><path transform="translate(1460.048 898.461)" d="M 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 Z M 15.14 0 "/><path transform="translate(1481.526 898.461)" d="M 41.64 0 L 0 0 L 0 -15.14 L 41.64 -15.14 C 42.67 -15.14 43.55 -15.51 44.30 -16.25 C 45.05 -17 45.42 -17.89 45.42 -18.92 C 45.42 -19.96 45.05 -20.85 44.30 -21.59 C 43.55 -22.34 42.67 -22.72 41.64 -22.72 L 18.92 -22.72 C 13.70 -22.72 9.24 -24.57 5.55 -28.27 C 1.85 -31.96 0 -36.42 0 -41.64 C 0 -46.87 1.85 -51.33 5.55 -55.03 C 9.24 -58.73 13.70 -60.58 18.92 -60.58 L 60.58 -60.58 L 60.58 -45.42 L 18.92 -45.42 C 17.89 -45.42 17 -45.05 16.25 -44.30 C 15.51 -43.55 15.14 -42.67 15.14 -41.64 C 15.14 -40.61 15.51 -39.72 16.25 -38.97 C 17 -38.23 17.89 -37.86 18.92 -37.86 L 41.64 -37.86 C 46.87 -37.86 51.33 -36.01 55.03 -32.31 C 58.73 -28.61 60.58 -24.15 60.58 -18.92 C 60.58 -13.70 58.73 -9.24 55.03 -5.55 C 51.33 -1.85 46.87 0 41.64 0 Z M 41.64 0 "/></symbol><symbol id="lk" viewBox="1254 495.7 288 403"><use href="#mk" x="1254" y="495.7" width="267.6" height="332.3"/><path transform="translate(1263.100 898.461)" d="M 60.58 0 L 45.42 0 L 45.42 -22.72 L 15.14 -22.72 L 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 L 15.14 -37.86 L 45.42 -37.86 L 45.42 -60.58 L 60.58 -60.58 Z M 60.58 0 "/><path transform="translate(1330.015 898.461)" d="M 56.78 -60.58 L 56.78 -45.42 L 15.14 -45.42 L 15.14 -37.86 L 53 -37.86 L 53 -22.72 L 15.14 -22.72 L 15.14 -15.14 L 56.78 -15.14 L 56.78 0 L 0 0 L 0 -60.58 Z M 56.78 -60.58 "/><path transform="translate(1393.132 898.461)" d="M 40.05 -30.28 L 64.36 0 L 44.83 0 L 30.28 -18.14 L 15.75 0 L -3.78 0 L 20.52 -30.28 L -3.78 -60.58 L 15.75 -60.58 L 30.28 -42.44 L 44.83 -60.58 L 64.36 -60.58 Z M 40.05 -30.28 "/><path transform="translate(1460.048 898.461)" d="M 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 Z M 15.14 0 "/><path transform="translate(1481.526 898.461)" d="M 41.64 0 L 0 0 L 0 -15.14 L 41.64 -15.14 C 42.67 -15.14 43.55 -15.51 44.30 -16.25 C 45.05 -17 45.42 -17.89 45.42 -18.92 C 45.42 -19.96 45.05 -20.85 44.30 -21.59 C 43.55 -22.34 42.67 -22.72 41.64 -22.72 L 18.92 -22.72 C 13.70 -22.72 9.24 -24.57 5.55 -28.27 C 1.85 -31.96 0 -36.42 0 -41.64 C 0 -46.87 1.85 -51.33 5.55 -55.03 C 9.24 -58.73 13.70 -60.58 18.92 -60.58 L 60.58 -60.58 L 60.58 -45.42 L 18.92 -45.42 C 17.89 -45.42 17 -45.05 16.25 -44.30 C 15.51 -43.55 15.14 -42.67 15.14 -41.64 C 15.14 -40.61 15.51 -39.72 16.25 -38.97 C 17 -38.23 17.89 -37.86 18.92 -37.86 L 41.64 -37.86 C 46.87 -37.86 51.33 -36.01 55.03 -32.31 C 58.73 -28.61 60.58 -24.15 60.58 -18.92 C 60.58 -13.70 58.73 -9.24 55.03 -5.55 C 51.33 -1.85 46.87 0 41.64 0 Z M 41.64 0 "/></symbol><symbol id="bl" viewBox="0 0 166.66 197.74"><path d="M 157.89 83.91 C 160.36 82.33 162.83 80.75 165.41 79.10 C 165.70 80.48 165.83 81.63 164.95 82.89 C 161.56 87.72 158.02 92.43 153.78 96.59 C 153.57 96.79 153.40 97.01 153.33 97.46 C 157.68 95.59 162.02 93.73 166.54 91.79 C 166.54 94.43 166.66 96.99 166.52 99.54 C 166.29 103.52 165.87 107.49 165.58 111.47 C 165.50 112.61 165.09 113.17 163.86 113.43 C 159.64 114.33 155.46 115.39 151.27 116.39 C 151.04 116.45 150.82 116.54 150.23 116.73 C 155.09 117.54 159.57 118.29 164.27 119.07 C 163.76 121.21 163.42 123.34 162.73 125.36 C 161.09 130.12 159.28 134.82 157.55 139.55 C 157.21 140.48 156.77 140.86 155.60 140.61 C 151.76 139.78 147.89 139.12 144.03 138.41 C 143.84 138.37 143.65 138.37 143.35 138.55 C 146.93 141.09 150.51 143.64 154.20 146.25 C 149.77 154.12 144.46 161.24 137.95 167.63 C 134.06 164.60 130.26 161.64 126.46 158.69 C 126.39 158.73 126.33 158.78 126.27 158.82 C 127.46 160.88 128.66 162.95 129.85 165.01 C 130.90 166.82 131.91 168.64 133.01 170.41 C 133.50 171.21 133.38 171.66 132.64 172.25 C 125.55 177.95 117.71 182.40 109.30 185.92 C 108.07 186.44 106.84 186.96 105.49 187.53 C 103.45 182.61 101.46 177.80 99.46 172.98 C 99.36 173.00 99.26 173.02 99.16 173.04 C 99.29 176.75 99.42 180.47 99.55 184.18 C 99.61 185.68 99.71 187.17 99.70 188.66 C 99.70 189.01 99.41 189.57 99.13 189.66 C 93.85 191.29 88.56 192.86 83.27 194.45 C 83.16 194.48 83.02 194.45 82.73 194.45 C 82.08 190.30 81.43 186.14 80.78 181.97 C 80.70 181.96 80.63 181.95 80.55 181.94 C 80.23 183.56 79.89 185.19 79.60 186.82 C 79.14 189.39 78.71 191.98 78.26 194.55 C 78.16 195.12 78.11 195.61 77.29 195.75 C 70.32 196.98 63.32 197.74 56.23 197.73 C 56.07 197.73 55.91 197.70 55.59 197.66 C 56.81 192.70 58.02 187.80 59.23 182.90 C 59.19 182.88 59.14 182.85 59.10 182.82 C 58.95 183.01 58.79 183.19 58.67 183.39 C 56.05 187.90 53.45 192.42 50.79 196.91 C 50.57 197.28 49.96 197.65 49.55 197.63 C 40.39 197.20 31.46 195.48 22.49 193.05 C 25.94 187.95 29.33 182.95 32.72 177.95 L 32.61 177.80 C 32.37 177.97 32.11 178.12 31.89 178.31 C 27.05 182.34 22.21 186.38 17.35 190.38 C 17.00 190.67 16.32 190.94 15.94 190.80 C 10.27 188.77 5.05 185.89 0.00 182.20 C 1.26 181.64 2.35 181.14 3.45 180.65 C 9.90 177.79 16.30 174.79 21.53 169.99 C 24.61 167.17 27.31 163.95 30.05 160.80 C 30.75 160.01 31.18 159.87 32.12 160.25 C 41.05 163.80 50.29 166.09 59.96 166.32 C 70.25 166.55 80.16 164.61 89.69 160.85 C 104.95 154.83 117.09 145.03 126.02 131.46 C 132.63 121.39 136.61 110.35 138.23 98.48 C 139.10 92.16 139.46 85.83 139.12 79.45 C 139.09 79.00 139.28 78.47 139.52 78.07 C 144.59 69.71 146.94 60.56 147.64 50.95 C 148.61 37.59 146.71 24.50 143.70 11.52 C 142.82 7.70 141.81 3.89 141.00 0.00 C 142.25 2.11 143.54 4.20 144.73 6.34 C 155.02 24.85 161.15 44.65 163.73 65.55 C 163.75 65.72 163.74 65.89 163.79 66.05 C 165.13 71.32 162.82 75.71 160.25 80.02 C 159.49 81.30 158.57 82.49 157.72 83.72 C 157.78 83.79 157.83 83.85 157.89 83.91"/></symbol></defs></svg>
+
+<header class="top">
+  <svg class="lw" viewBox="0 0 279.2 60.6" aria-label="HEXIS"><use href="#wm"/></svg>
+  <nav><a href="#name">The name</a><a href="#system">System</a><a href="#set01">SET 01</a><a href="#content">Content</a><a href="#store">Store</a></nav>
+</header>
+
+<section class="open" aria-label="HEXIS">
+  <img src="img/statue.jpg" alt="Marble statue of a Greek warrior, from the HEXIS brand file" width="1600" height="1252">
+  <div class="in"><svg class="lk" viewBox="0 0 288 403" role="img" aria-label="HEXIS logo"><use href="#lk"/></svg></div>
+  <div class="tl m"><span>Prepared for HEXIS</span><span>Full Circle Studio · Cairo</span></div>
+</section>
+
+<!-- 01 THE NAME -->
+<section class="band" id="name">
+  <div class="wrap">
+    <div class="sec m"><span>01 · The name</span><span>Where HEXIS comes from</span></div>
+    <svg class="word" viewBox="0 0 279.2 60.6" role="img" aria-label="HEXIS"><use href="#wm"/></svg>
+    <div class="def">
+      <div class="m muted">Ancient Greek · noun</div>
+      <p class="big">A state you hold because you built it, one repetition at a time.</p>
+    </div>
+
+    <div class="chain" aria-label="HEXIS became habitus, then habit">
+      <div><i></i><p class="d">Hexis</p><p class="m muted" style="margin-top:10px">Greek · Athens</p></div>
+      <div><i></i><p class="d">Habitus</p><p class="m muted" style="margin-top:10px">Latin · Rome</p></div>
+      <div><i></i><p class="d" style="color:#fff">Habit</p><p class="m muted" style="margin-top:10px">English · today</p></div>
+    </div>
+
+    <div class="two">
+      <div>
+        <span class="n">Habit · 1</span>
+        <p class="d">What you do<br>every day.</p>
+        <div class="tally" aria-label="18 of 30 reps done"><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="on"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg><svg viewBox="0 0 166.66 197.74" class="off"><use href="#bl"/></svg></div>
+      </div>
+      <div>
+        <span class="n">Habit · 2</span>
+        <p class="d">What you wear.</p>
+        <img src="img/brandbook_back.jpg" alt="Oxblood HEXIS training tee with the wordmark down the back, from the HEXIS brand file" width="1341" height="1400" style="margin-top:auto">
+      </div>
+    </div>
+
+    <div class="both">
+      <p class="d s">HEXIS is both.</p>
+      <p class="d h">Wear the<br>habit.</p>
+    </div>
+    <div class="story">
+      <p>Over two thousand years ago, the Greeks had a word for strength you can't fake. Not talent. Not luck. A state you build by showing up and repeating until it holds. Rome called it habitus. We call it habit.<br><br><span style="color:var(--sil)">HEXIS is made for that habit, and for the people who wear it.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 SYSTEM -->
+<section class="band light" id="system">
+  <div class="wrap">
+    <div class="sec m"><span>02 · The system</span><span>Colour · type · pattern</span></div>
+    <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">Same mark.<br>Sharper system.</h2>
+    <div class="cols" role="list" aria-label="Colour palette">
+      <div class="sw" role="listitem" style="background:#0C0C0C;color:#E9E7E2"><span class="nm">Onyx</span><span class="sp">#0C0C0C · RGB 12 12 12</span><span class="pc">50%</span></div>
+      <div class="sw" role="listitem" style="background:#490007;color:#E9E7E2"><span class="nm nm3">Chartreuse</span><span class="sp">#490007 · RGB 73 0 7</span><span class="pc">20%</span></div>
+      <div class="sw" role="listitem" style="background:#3D3F4B;color:#E9E7E2"><span class="nm">Charcoal</span><span class="sp">#3D3F4B · RGB 61 63 75</span><span class="pc">15%</span></div>
+      <div class="sw" role="listitem" style="background:#E9E7E2;color:#0C0C0C;box-shadow:inset 0 0 0 1.5px #0C0C0C"><span class="nm nm2">Ghost<br>White</span><span class="sp">#E9E7E2 · RGB 233 231 226</span><span class="pc">10%</span></div>
+      <div class="sw" role="listitem" style="background:#7C8491;color:#0C0C0C"><span class="nm">Silver</span><span class="sp">#7C8491 · RGB 124 132 145</span><span class="pc">5%</span></div>
+    </div>
+    <div class="typ">
+      <div><span class="m">Headlines</span><span class="s" style="font-family:var(--d)">Aa</span><span><b>Relidux</b> <span class="muted">· short, uppercase, never body text</span></span></div>
+      <div><span class="m">Body</span><span class="s" style="font-family:var(--b);font-weight:500">Aa</span><span><b>Barlow</b> <span class="muted">· everything you read</span></span></div>
+      <div><span class="m">Specs</span><span class="s" style="font-family:var(--m)">Aa</span><span><b>IBM Plex Mono</b> <span class="muted">· sizes, codes, counts</span></span></div>
+    </div>
+  </div>
+</section>
+<div class="pband" aria-label="The HEXIS crest pattern"><div class="run"><img src="assets/pattern.svg" alt=""><img src="assets/pattern.svg" alt=""></div></div>
+<section class="band" id="pattern-b" style="padding-top:clamp(40px,6vw,72px)">
+  <div class="wrap">
+    <div class="sec m"><span>Pattern · option B</span><span>A suggestion</span></div>
+    <h2 class="d" style="font-size:clamp(32px,5vw,64px);margin-bottom:clamp(24px,4vw,40px)">Armour.</h2>
+    <div class="arm">
+      <svg viewBox="0 0 600 400" role="img" aria-label="Armour pattern, tone on tone in Onyx"><defs><pattern id="pa1" patternUnits="userSpaceOnUse" width="87.50" height="142.37"><use href="#bl" x="-43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="0.00" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/></pattern></defs><rect width="600" height="400" fill="#0C0C0C"/><rect width="600" height="400" fill="url(#pa1)"/></svg>
+      <svg viewBox="0 0 600 400" role="img" aria-label="Armour pattern, tone on tone in Chartreuse"><defs><pattern id="pa2" patternUnits="userSpaceOnUse" width="87.50" height="142.37"><use href="#bl" x="-43.75" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="43.75" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="131.24" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="-87.50" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="0.00" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="87.50" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="-43.75" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="43.75" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="131.24" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/></pattern></defs><rect width="600" height="400" fill="#490007"/><rect width="600" height="400" fill="url(#pa2)"/></svg>
+    </div>
+    <p class="m muted" style="margin-top:16px;max-width:none">The same crest blade, tone on tone, laid like scale armour · linings · tissue paper · box interiors</p>
+  </div>
+</section>
+<section class="band light" style="padding-top:clamp(40px,6vw,72px)">
+  <div class="wrap">
+    <div class="sec m" style="margin-bottom:0"><span>Applied</span><span>Tag · mailer · waistband</span></div>
+    <div class="apps"><img src="img/a_tag.jpg" alt="HEXIS hang tag on oxblood fabric" width="1040" height="1300" loading="lazy"><div class="rr"><img src="img/a_box.jpg" alt="HEXIS mailer box, inside lid reads Wear the habit" width="1448" height="1086" loading="lazy"><img src="img/a_waist.jpg" alt="HEXIS woven jacquard waistband" width="1672" height="941" loading="lazy"></div></div>
+  </div>
+</section>
+
+<!-- 03 SET 01 -->
+<section class="band" id="set01">
+  <div class="wrap">
+    <div class="sec m"><span>03 · SET 01</span><span>Campaign</span></div>
+    <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">The arena.</h2>
+    <div class="camp"><figure class="w"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"></figure><div class="c3"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell" width="1045" height="1400" loading="lazy"><img src="img/c_street.jpg" alt="Athlete leaving the gym at dawn with a HEXIS duffel" width="1050" height="1400" loading="lazy"><img src="img/c_back.jpg" alt="The back of the oxblood HEXIS tee after a set" width="1050" height="1400" loading="lazy"></div><div class="c2"><img src="img/c_bust.jpg" alt="Marble bust wearing the HEXIS oxblood tee on a plinth of weight plates" width="1040" height="1300" loading="lazy"><img src="img/c_sprint.jpg" alt="Athlete sprinting up the steps of a stone amphitheatre" width="1672" height="941" loading="lazy"></div></div>
+  </div>
+</section>
+
+<!-- 04 CONTENT -->
+<section class="band" id="content" style="background:#121212">
+  <div class="wrap">
+    <div class="sec m"><span>04 · Content</span><span>The first four days</span></div>
+    <h2 class="d h2" style="margin-bottom:clamp(32px,5vw,64px)">Story first.<br><span style="color:var(--sil)">Product second.</span></h2>
+    <div class="days">
+      <div class="dy">
+        <div class="tag m"><span>Day 01</span><span class="muted">Reel · 15s</span></div>
+        <div class="mock"><div class="f reel"><img src="img/statue2.jpg" alt="" width="1040" height="1300"><div class="cap t">They had a word<br>for this.</div><div class="cap b">HEXIS · ANCIENT GREEK</div></div></div>
+        <div class="frames" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+        <h3>The word</h3>
+        <dl><dt>Frames</dt><dd>Statue · HEXIS · "a state you build by repeating" · training cut · logo</dd><dt>Caption</dt><dd>Before it was a brand, it was a word.</dd><dt>Goal</dt><dd>Introduce the name</dd></dl>
+      </div>
+      <div class="dy">
+        <div class="tag m"><span>Day 02</span><span class="muted">Carousel · 5</span></div>
+        <div class="mock"><div class="f car"><div><p class="d h">Habit</p><p class="m" style="margin-top:12px">Two meanings →</p></div></div></div>
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <h3>Two meanings</h3>
+        <dl><dt>Slides</dt><dd>Habit · what you do every day · what you wear · HEXIS is both · SET 01</dd><dt>Caption</dt><dd>Same word. Two meanings. One brand for both.</dd><dt>Goal</dt><dd>Lock the story in</dd></dl>
+      </div>
+      <div class="dy">
+        <div class="tag m"><span>Day 03</span><span class="muted">Post</span></div>
+        <div class="mock"><div class="f"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell, HEXIS logo on the sleeve" width="1045" height="1400" loading="lazy"></div></div>
+        <div class="dots" aria-hidden="true" style="visibility:hidden"><i></i></div>
+        <h3>The first piece</h3>
+        <dl><dt>Visual</dt><dd>Grip detail from the SET 01 shoot, logo on the sleeve</dd><dt>Caption</dt><dd>Built for the rep nobody sees. SET 01 is coming.</dd><dt>Goal</dt><dd>Show the product</dd></dl>
+      </div>
+      <div class="dy">
+        <div class="tag m"><span>Day 04</span><span class="muted">Stories · 3</span></div>
+        <div class="mock"><div class="f story9">
+          <svg viewBox="360 250 90 62" style="width:62%;overflow:visible"><path d="M 418.22 259.84 C 404.83 259.84 392.23 265.03 382.76 274.45 C 376.99 280.19 372.80 287.09 370.41 294.61 L 375.53 294.61 C 381.78 277.17 398.56 264.65 418.22 264.65 C 424.16 264.65 429.83 265.80 435.03 267.87 C 435.14 267.76 435.24 267.65 435.34 267.53 C 435.33 267.54 435.57 267.24 435.66 267.12 C 435.76 266.98 435.89 266.82 435.91 266.79 C 436.10 266.53 436.29 266.28 436.47 266.02 C 436.78 265.59 437.08 265.16 437.38 264.73 C 437.58 264.44 437.78 264.14 437.98 263.85 C 431.82 261.23 425.13 259.84 418.22 259.84 " fill="#2a1013" transform="translate(405 272) scale(1.15) translate(-405 -272)"/><clipPath id="c1"><rect x="360" y="250" width="12" height="60"/></clipPath><path d="M 418.22 259.84 C 404.83 259.84 392.23 265.03 382.76 274.45 C 376.99 280.19 372.80 287.09 370.41 294.61 L 375.53 294.61 C 381.78 277.17 398.56 264.65 418.22 264.65 C 424.16 264.65 429.83 265.80 435.03 267.87 C 435.14 267.76 435.24 267.65 435.34 267.53 C 435.33 267.54 435.57 267.24 435.66 267.12 C 435.76 266.98 435.89 266.82 435.91 266.79 C 436.10 266.53 436.29 266.28 436.47 266.02 C 436.78 265.59 437.08 265.16 437.38 264.73 C 437.58 264.44 437.78 264.14 437.98 263.85 C 431.82 261.23 425.13 259.84 418.22 259.84 " fill="#E9E7E2" clip-path="url(#c1)" transform="translate(405 272) scale(1.15) translate(-405 -272)"/><text x="404" y="306" text-anchor="middle" style="font:500 10px var(--m);fill:#E9E7E2">DAY 01 / 30</text></svg>
+          <div class="poll">How many days a week do you train?<div><span>3</span><span>·</span></div><div><span>4</span><span>·</span></div><div><span>5+</span><span>·</span></div></div>
+          <span class="link">Join the waitlist</span>
+        </div></div>
+        <div class="frames" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+        <h3>The Habit: 30 days</h3>
+        <dl><dt>Stories</dt><dd>Challenge starts · poll · waitlist link</dd><dt>Caption</dt><dd>30 days. One habit. Who's in?</dd><dt>Goal</dt><dd>Build the community and the waitlist</dd></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 STORE -->
+<section class="band" id="store">
+  <div class="wrap">
+    <div class="sec m"><span>05 · The store</span><span>Shopify · built for Egypt</span></div>
+    <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">Ready to sell<br><span style="color:var(--sil)">from day one.</span></h2>
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span>hexis.store</span></div>
+      <div class="site">
+        <div class="snav"><svg viewBox="0 0 279.2 60.6"><use href="#wm"/></svg><span>Set 01</span><span>Shop</span><span class="r">Bag (0)</span></div>
+        <div class="shero"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"><div class="shade"></div><div class="ov"><p class="d">Wear the habit.</p><span class="pbtn">Shop SET 01</span></div></div>
+        <div class="prods">
+          <div><div class="pimg"><img src="img/p1.jpg" alt="HEXIS compression tee in Chartreuse" width="900" height="1200" loading="lazy"></div><p>Compression Tee · Chartreuse</p></div>
+          <div><div class="pimg"><img src="img/p2.jpg" alt="HEXIS compression tee in Onyx" width="900" height="1200" loading="lazy"></div><p>Compression Tee · Onyx</p></div>
+          <div><div class="pimg" style="background:#E3E1DD"><img src="img/p3.jpg" alt="HEXIS heavy sweatpants in Charcoal" width="960" height="1200" loading="lazy"></div><p>Heavy Sweatpants · Charcoal</p></div>
+        </div>
+      </div>
+    </div>
+    <ul class="chips">
+      <li><b>Cash on delivery</b>Every order confirmed on WhatsApp before it ships.</li>
+      <li><b>InstaPay &amp; cards</b>Paymob checkout, Egyptian couriers.</li>
+      <li><b>Drop pages</b>Countdown, waitlist first, sold-out states.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="close">
+  <div>
+    <svg class="lk" viewBox="0 0 288 403" role="img" aria-label="HEXIS logo"><use href="#lk"/></svg>
+    <p class="d h">Wear the<br>habit.</p>
+    <p class="m muted" style="margin:28px auto 0">Prepared for HEXIS · Full Circle Studio</p>
+  </div>
+</section>
+</body>
+</html>
