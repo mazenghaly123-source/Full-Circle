@@ -19,7 +19,11 @@
     "run_worker_first": [
       "/", "/how-it-works", "/what-we-make", "/about", "/request-a-sample", "/track", "/contact", "/book-a-call", "/privacy",
       "/clothing-manufacturer-egypt", "/jeans-manufacturer-egypt", "/private-label-clothing", "/hoodie-manufacturer-egypt",
-      "/*.md", "/api/md", "/api/md/*", "/*/", "/*.html"
+      "/*.md", "/api/md", "/api/md/*", "/*/", "/*.html",
+      // the HEXIS pitch page (public/hexis/, private and unlisted) is plain static files served as-is: the
+      // assets give /hexis/ its trailing slash (its relative img/ and assets/ paths need it), which the
+      // Worker's one-address rule above would take away again
+      "!/hexis/*"
     ]
   },
   // the live site: each `wrangler deploy` from main attaches these as Custom Domains (Cloudflare adds

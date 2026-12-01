@@ -549,7 +549,9 @@ export async function mockAdmin(page: Page, o: { staff?: boolean; role?: 'owner'
     order_specs: [], order_decisions: [], stage_photos: [], photo_requests: [], order_events: [], order_notifications: [],
   });
   const orders: any[] = [];
-  const o1 = blank(1, 'FC-2418', 1, 'Overshirt', 'Shirts', 5); o1.summary = 'Sample 03 / denim 12 oz / 300 pcs'; o1.qty = 300; o1.due_on = '2026-11-28';
+  const o1 = blank(1, 'FC-2418', 1, 'Overshirt', 'Shirts', 5); o1.summary = 'Sample 03 / denim 12 oz / 300 pcs'; o1.qty = 300;
+  // due in 60 days, so it is never late: a fixed date here turned it late as the calendar passed it
+  o1.due_on = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
   ev(o1, 'order_opened', { stage: 4, to_stage: 4 }); ev(o1, 'stage_moved', { stage: 5, to_stage: 5 });
   o1.order_decisions.push({ id: 11, stage: 5, title: 'Approve sample 03', body: 'Fit revised', photo_ids: [], status: 'approved', note: null, opened_label: 'Mazen', opened_at: ago(30), closed_label: 'Laila', closed_at: ago(3) });
   ev(o1, 'decision_opened', { decision_id: 11, title: 'Approve sample 03' }); ev(o1, 'approved', { decision_id: 11, title: 'Approve sample 03' });
