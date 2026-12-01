@@ -32,33 +32,24 @@ p{margin:0 0 1em;max-width:60ch}
 .h2{font-size:clamp(40px,7.2vw,96px)}
 .sec{display:flex;justify-content:space-between;gap:16px;border-top:1px solid currentColor;padding-top:12px;margin-bottom:clamp(28px,5vw,56px)}
 
-/* INTRO: plays once on open (reference: hexis-intro.html). Its own colours, so the page's --ghost stays as it is. */
-@font-face{font-family:'JetBrains Mono';src:url(assets/jetbrains-mono.woff2) format('woff2');font-weight:500;font-display:swap}
-:root{--ix-ghost:#EEEEEA;--ix-dim:rgba(238,238,234,.62);--ix-line:rgba(238,238,234,.14)}
-.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-/* header: 12 crests fill with scroll */
-.chrome{position:fixed;inset:0 0 auto;z-index:20;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,18px);background:rgba(12,12,12,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--ix-line)}
-.chrome .mono{font-size:11px;color:var(--ix-dim)}
-.reps{display:flex;gap:3px}.reps svg{width:11px;height:13px;fill:rgba(238,238,234,.18);transition:fill .3s}.reps svg.on{fill:var(--ix-ghost)}
-/* cover */
-.cover{min-height:100svh;display:grid;place-items:center;text-align:center;position:relative;overflow:hidden;padding:80px 18px 60px;background:#0C0C0C;color:var(--ix-ghost);line-height:normal}
-.ghostword{position:absolute;left:50%;bottom:-.17em;transform:translateX(-50%);font-family:Relidux;font-size:clamp(120px,31vw,460px);line-height:1;color:rgba(238,238,234,.045);white-space:nowrap;pointer-events:none}
-.build{width:clamp(150px,30vw,250px);height:auto;overflow:visible}
-.build path{fill:transparent;stroke:var(--ix-ghost);stroke-width:1.6;stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
-.go .build path{animation:draw 1.1s cubic-bezier(.6,0,.2,1) forwards,fill .5s 2.1s forwards}
-.go .build #helmet{animation-delay:.3s,2.1s}.go .build #face{animation-delay:.55s,2.1s}.go .build #arc{animation-delay:.85s,2.1s}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes fill{to{fill:var(--ix-ghost);stroke-width:0}}
-.count{margin-top:22px;color:var(--ix-dim)}.count b{color:var(--ix-ghost);font-weight:500}
-.wm{font-family:Relidux;font-weight:400;font-size:clamp(44px,9vw,96px);line-height:1;margin:14px 0 0;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
-.cover .for{opacity:0;transition:opacity .7s .2s;color:var(--ix-dim);margin:18px 0 0;max-width:none}
-.done .wm,.done .for{opacity:1;transform:none}
-.cover .cue{position:absolute;bottom:22px;left:0;right:0;color:var(--ix-dim);font-size:11px;margin:0 0 1em;max-width:none}
-@media(prefers-reduced-motion:reduce){.build path{animation:none!important;fill:var(--ix-ghost);stroke-width:0;stroke-dashoffset:0}.wm,.cover .for{transition:none}}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:12px max(5vw,18px);background:rgba(12,12,12,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #1e1e1e}
+.top .lw{width:92px;height:20px;fill:var(--ghost);flex:none}
+.top nav{display:flex;gap:20px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.top nav a{font:12px var(--m);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:inherit;opacity:.68;white-space:nowrap;padding:8px 0}
+.top nav a:hover{opacity:1}
+@media(max-width:600px){.top nav{display:none}}
 
 .open{position:relative;background:#000}
 .open img{opacity:.55}
 .open .in{position:absolute;inset:0;display:grid;place-items:center;padding:24px;z-index:2}
 .open .lk{width:clamp(104px,19vw,250px);aspect-ratio:288/403;fill:var(--ghost)}
+/* the logo draws itself on open (the intro's animation): outlines, then solid at 2.1 s, then the letters */
+.open.anim .lkm path{fill:transparent;stroke:var(--ghost);stroke-width:var(--sw,1.6);stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
+.open.anim .lkw{opacity:0;transform:translateY(10px)}
+.open.go .lkm path{animation:lkdraw 1.1s cubic-bezier(.6,0,.2,1) forwards,lkfill .5s 2.1s forwards}
+.open.go .lkm .p-helmet{animation-delay:.3s,2.1s}.open.go .lkm .p-face{animation-delay:.55s,2.1s}.open.go .lkm .p-arc{animation-delay:.85s,2.1s}
+.open.go .lkw{animation:lkwm .7s 2.52s forwards}
+@keyframes lkdraw{to{stroke-dashoffset:0}}@keyframes lkfill{to{fill:var(--ghost);stroke-width:0}}@keyframes lkwm{to{opacity:1;transform:none}}
 .open .tl{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(16px,3vw,32px);display:flex;justify-content:space-between;gap:12px;z-index:2}
 .open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(12,12,12,1));pointer-events:none}
 @media(max-width:600px){.open .tl{display:none}}
@@ -99,7 +90,7 @@ p{margin:0 0 1em;max-width:60ch}
 .sw .sp{writing-mode:vertical-rl;transform:rotate(180deg);font:500 clamp(10px,1vw,12.5px)/1.5 var(--m);letter-spacing:.06em;text-transform:uppercase;align-self:flex-end;opacity:.8;white-space:nowrap}
 .sw .pc{position:absolute;right:clamp(10px,1.4vw,18px);top:clamp(10px,1.4vw,18px);font:500 12px var(--m)}
 @media(max-width:600px){.cols{gap:5px}.sw .sp{display:none}.sw .pc{font-size:10px;writing-mode:vertical-rl}.sw .nm{font-size:clamp(22px,7vw,34px)}.sw .nm2,.sw .nm3{font-size:clamp(16px,5vw,26px)}}
-.typ{display:grid;grid-template-columns:1.4fr 1fr;gap:2px;background:#cfccc5;margin-top:clamp(40px,6vw,72px)}
+.typ{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2px;background:#cfccc5;margin-top:clamp(40px,6vw,72px)}
 .typ>div{background:var(--ghost);padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:230px}
 .typ .s{font-size:clamp(52px,7vw,104px);line-height:.9}
 @media(max-width:760px){.typ{grid-template-columns:1fr}}
@@ -124,8 +115,7 @@ p{margin:0 0 1em;max-width:60ch}
 .camp figure{margin:0}
 .camp .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
 .camp .c2{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1fr);gap:clamp(8px,1.2vw,16px)}
-.camp .c2.r{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}
-@media(max-width:700px){.camp .c3,.camp .c2,.camp .c2.r{grid-template-columns:1fr}}
+@media(max-width:700px){.camp .c3,.camp .c2{grid-template-columns:1fr}}
 .pimg{aspect-ratio:3/4;background:#E8E7E2;display:grid;place-items:center}
 .pimg img{width:100%;height:100%;object-fit:contain}
 .shero .shade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
@@ -283,34 +273,516 @@ p{margin:0 0 1em;max-width:60ch}
 .close{min-height:80vh;display:grid;place-items:center;text-align:center;background:var(--onyx);position:relative;overflow:hidden}
 .close .lk{width:clamp(90px,12vw,150px);aspect-ratio:288/403;fill:var(--ghost);margin:0 auto 34px}
 .close .h{font-size:clamp(46px,9vw,130px)}
+
+/* 04 CAMPAIGN · The other voice */
+.cv{background:#000}
+.cvh{font-size:clamp(64px,13vw,190px);margin:0 0 clamp(28px,4vw,48px)}
+.cvb{margin-top:clamp(80px,11vw,150px)}
+.cvt{font-size:clamp(34px,5.4vw,72px);margin:0 0 clamp(18px,2.6vw,32px)}
+.cvs{font-size:clamp(16px,1.3vw,18px);opacity:.7;margin-bottom:clamp(24px,3.4vw,44px)}
+.ar,.lar{font-family:'IBM Plex Sans Arabic',var(--b)}
+.lbox{position:relative;aspect-ratio:2.39/1;background:#000;box-shadow:0 0 0 1px #1c1c1c;container-type:inline-size;overflow:hidden}
+.lbox .tc{position:absolute;top:3.2cqw;left:3cqw;font:max(10px,1.1cqw) var(--m);letter-spacing:.06em;text-transform:uppercase;opacity:.5}
+.lbox .alarm{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;animation:buzz 2.6s infinite}
+.lbox .alarm b{display:block;font:400 8cqw/1 var(--m);color:#3b3e46}
+.lbox .alarm span{font:max(9px,1cqw) var(--m);letter-spacing:.1em;text-transform:uppercase;color:#4a4d55}
+@keyframes buzz{0%,66%,100%{transform:translate(-50%,-50%)}68%,72%,76%{transform:translate(calc(-50% - 2px),-50%)}70%,74%,78%{transform:translate(calc(-50% + 2px),-50%)}}
+@media (prefers-reduced-motion:reduce){.lbox .alarm{animation:none}}
+.sbt{position:absolute;left:5%;right:5%;bottom:7%;display:flex;flex-direction:column;align-items:center;gap:.4em;text-align:center;z-index:2}
+.sbt span{display:inline-block;background:rgba(0,0,0,.6);padding:.12em .5em;font-size:max(12px,2cqw);line-height:1.35}
+.sbt .v{color:#a9adb6}.sbt .y{color:#fff}
+.cvl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.cvl .big{font-size:clamp(22px,2.4vw,32px);line-height:1.3;max-width:none}
+@media(max-width:760px){.cvl{grid-template-columns:1fr}}
+.vsg{display:grid;grid-template-columns:minmax(110px,.55fr) minmax(0,1fr) minmax(0,1fr);border-top:1px solid #2a2a2a}
+.vsg>div{padding:clamp(14px,1.8vw,22px) clamp(10px,1.6vw,24px) clamp(14px,1.8vw,22px) 0;border-bottom:1px solid #222}
+.vsg .hd{opacity:.5;padding-top:12px;padding-bottom:12px}
+.vsg .k{opacity:.55;font-size:12px;padding-top:clamp(17px,2vw,26px)}
+.vsg .u{color:#6f727b;font-size:clamp(15px,1.3vw,18px);line-height:1.4}
+.vsg .h{font-size:clamp(17px,1.65vw,23px);line-height:1.35}
+@media(max-width:700px){.vsg{grid-template-columns:1fr 1fr}.vsg .hd:first-child{display:none}.vsg .k{grid-column:1/-1;border-bottom:0;padding-bottom:0}}
+.fr{position:relative;margin:0;aspect-ratio:16/9;background:#050505;container-type:inline-size;overflow:hidden;box-shadow:0 0 0 1px #1c1c1c}
+.fr.p45{aspect-ratio:4/5}
+.fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050505}
+.fr.sk{background:radial-gradient(55% 75% at 20% 62%,rgba(214,140,60,.30),transparent 70%),radial-gradient(55% 75% at 80% 38%,rgba(92,130,190,.28),transparent 70%),#060606}
+.fr .ds{position:absolute;left:9%;right:9%;top:44%;transform:translateY(-50%);text-align:center;font:400 max(10.5px,2.3cqw)/1.6 var(--m);letter-spacing:.04em;text-transform:uppercase;color:#cfd2d8}
+.fr .ds em{display:block;font-style:normal;opacity:.45;margin-bottom:1em;font-size:.85em;letter-spacing:.1em}
+.fr .tc{position:absolute;top:4cqw;left:4cqw;font:max(9px,1.9cqw) var(--m);letter-spacing:.06em;text-transform:uppercase;z-index:2;background:rgba(0,0,0,.5);color:#d6d8dd;padding:.3em .6em;margin:-.3em 0 0 -.6em}
+.fr .sbt span{font-size:max(11px,2.7cqw)}
+.fr.p45 .sbt span{font-size:max(11px,3.4cqw)}
+.twin{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(28px,5vw,84px);align-items:center}
+@media(max-width:760px){.twin{grid-template-columns:1fr}}
+.leg{display:grid;gap:18px;margin:26px 0}
+.leg>div{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;align-items:center}
+.leg i{grid-row:span 2;width:44px;height:44px;border-radius:50%}
+.leg .warm{background:radial-gradient(circle at 35% 35%,#f0b15e,#7c4114 72%)}
+.leg .cold{background:radial-gradient(circle at 35% 35%,#a3b9d8,#1b2842 72%)}
+.leg b{font-weight:500}.leg span{opacity:.72;font-size:15.5px;line-height:1.45}
+.qtr{display:grid;grid-template-columns:minmax(130px,.3fr) minmax(0,1fr);gap:clamp(12px,3vw,44px);padding:clamp(18px,2.4vw,30px) 0;border-top:1px solid #222;align-items:center}
+.qtr>.m{opacity:.55;line-height:1.8;font-size:12px}
+.qtr .vl{color:#a9adb6;line-height:1.2}
+.qtr .vl .ar{display:block;font-size:.62em;margin-bottom:.35em;text-align:left}
+.qtr.yo{border-top:1px solid #444}
+.qtr.yo .d{font-size:clamp(64px,11vw,160px);color:#fff}
+.qtr.yo .ar{display:block;font-size:clamp(20px,2.2vw,30px);margin-bottom:.4em;text-align:left;color:#fff}
+@media(max-width:600px){.qtr{grid-template-columns:1fr}}
+.eps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4vw,56px) clamp(16px,2.4vw,32px)}
+@media(max-width:760px){.eps{grid-template-columns:1fr}}
+.ep .meta{display:flex;justify-content:space-between;gap:12px;margin:18px 0 10px;opacity:.55;font-size:12px}
+.ep h4{font-size:clamp(32px,3.8vw,52px);margin:0 0 12px}
+.ep p{font-size:16px;opacity:.8;margin:0}
+.ep .who{font:12px var(--m);letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:12px 0 0}
+.tl30{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:5px 6px;margin-top:20px;max-width:440px}
+.tl30 svg{width:100%;height:auto;fill:#25262c}.tl30 .on{fill:var(--ghost)}
+.scr{border-top:1px solid #2a2a2a}
+.scr .r{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.05fr);gap:clamp(12px,2.6vw,36px);padding:16px 0;border-bottom:1px solid #1c1c1c;font-size:15.5px;line-height:1.5}
+.scr .r>:first-child{font:12.5px var(--m);opacity:.5;padding-top:3px}
+.scr .hd{opacity:.45;font:12px var(--m);letter-spacing:.06em;text-transform:uppercase}
+.scr .hd>:first-child{padding-top:0}
+.scr .vo{color:#a9adb6}
+.scr .vo .ar{display:block;font-size:17px;color:#cdd0d6;margin-bottom:2px;text-align:left}
+.scr .vo b{font:500 11px var(--m);letter-spacing:.08em;color:#6f727b;display:block;margin-bottom:4px}
+.scr .sil{opacity:.4}
+@media(max-width:700px){.scr .r{grid-template-columns:52px minmax(0,1fr)}.scr .r>:nth-child(3){grid-column:2}.scr .hd>:nth-child(3){display:none}}
+.xps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,18px)}
+@media(max-width:900px){.xps{grid-template-columns:1fr 1fr}}
+.xp{aspect-ratio:4/5;container-type:inline-size;position:relative;overflow:hidden;padding:8%;display:flex;flex-direction:column;color:#E9E7E2}
+.xp .t{font:3.4cqw var(--m);letter-spacing:.08em;text-transform:uppercase;display:flex;justify-content:space-between;opacity:.65}
+.xp .ar{direction:rtl;text-align:left;font-size:5.4cqw;margin-top:auto;opacity:.72}
+.xp .en{font-family:var(--d);text-transform:uppercase;font-size:10.6cqw;line-height:.92;margin-top:3cqw;position:relative}
+.xp .en i{position:absolute;left:-4%;right:-4%;top:47%;height:.16em;transform:rotate(-7deg)}
+.xp .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:7cqw;font:3.2cqw var(--m);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.xp .ft svg{width:6.5cqw;height:8cqw;fill:currentColor}
+.rls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,28px);border-top:1px solid #2a2a2a;padding-top:22px}
+@media(max-width:980px){.rls{grid-template-columns:1fr 1fr}}@media(max-width:520px){.rls{grid-template-columns:1fr}}
+.rls .w{opacity:.5;font-size:12px}
+.rls .n{display:block;font:500 clamp(36px,3.6vw,52px)/1 var(--m);opacity:.22;margin-bottom:14px}
+.rls h4{font:600 19px/1.25 var(--b);margin:8px 0 8px}
+.rls p{font-size:15px;opacity:.72;margin:0}
+.stories3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,22px);max-width:920px;margin:clamp(40px,5vw,64px) auto 0}
+@media(max-width:700px){.stories3{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:64%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.stories3>.st{scroll-snap-align:start}}
+.vnq{margin:auto 8cqw 13cqw;background:#fff;border-radius:4cqw;overflow:hidden;text-align:center;box-shadow:0 2cqw 6cqw rgba(0,0,0,.4)}
+.vnq .qq{padding:4cqw 5cqw 3cqw}
+.vnr{display:flex;align-items:center;gap:2.4cqw;margin:0 5cqw 2.4cqw;background:#f1f1f1;border-radius:99px;padding:2.2cqw 3.4cqw;color:#111}
+.vnr svg{width:4.4cqw;height:4.4cqw;fill:#490007;flex:none}
+.wf{flex:1;display:flex;align-items:center;gap:.7cqw;height:6cqw}.wf i{flex:1;background:#490007;border-radius:1cqw}
+.vnr b{font:500 3.2cqw var(--m)}
+.vns{font:400 3.1cqw system-ui,sans-serif;color:#8a8a8a;padding:0 0 3.6cqw}
+.alst{background:linear-gradient(180deg,#0d1424,#050608 70%)}
+.alt{font:400 29cqw/1 var(--b);text-align:center;letter-spacing:-.02em;margin:3cqw 0 2cqw;color:#fff}
+.alt small{font-size:7cqw;margin-left:1.6cqw;letter-spacing:0}
+.alb{display:grid;gap:3cqw;margin:13cqw 9cqw 0}
+.alb span{display:block;text-align:center;border-radius:99px;padding:3.8cqw;font:600 4.4cqw system-ui,sans-serif}
+.alb .sz{background:#23262e;color:#7b808a;text-decoration:line-through}
+.alb .gu{background:#E9E7E2;color:#0C0C0C}
+.lvim{margin:5cqw 14cqw 0;aspect-ratio:3/4}
+.lvim img{width:100%;height:100%;object-fit:contain}
+.prod{border-top:1px solid #2a2a2a;padding-top:clamp(28px,4vw,48px)}
+.pdh{font-size:clamp(30px,4.6vw,64px);margin:0 0 clamp(20px,3vw,32px)}
+.pdl{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:10px}
+
+.stls{display:grid;gap:clamp(8px,1vw,14px)}
+.stl{display:flex;gap:clamp(8px,1vw,14px)}
+.stl figure{position:relative;margin:0;overflow:hidden;background:#0a0a0a}
+.stl img{display:block;width:100%;height:100%;object-fit:contain}
+.stl figcaption{position:absolute;left:12px;bottom:10px;font:11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:#E9E7E2;background:rgba(0,0,0,.5);padding:4px 8px}
+@media(max-width:600px){.stl{flex-direction:column}.stl figure{flex:none!important;width:100%}}
+
+.d .ap{font-family:var(--b);font-weight:600;letter-spacing:0}
+.fr.sk{background:radial-gradient(70% 60% at 50% 30%,rgba(214,150,70,.26),transparent 70%),repeating-linear-gradient(180deg,rgba(255,236,210,.035) 0 1px,transparent 1px 12px),#070707}
+.cvl .src{font:12px var(--m);letter-spacing:.04em;opacity:.45;margin-top:14px}
+/* gate */
+.dawn{position:absolute;inset:0;background:linear-gradient(180deg,#0f182b 0%,#323853 30%,#a9765a 46%,#e2b37c 50%,#7d6650 50.6%,#4a3c30 76%,#211a15 100%)}
+.dawn::after{content:"";position:absolute;left:0;right:0;top:50.6%;bottom:0;background:radial-gradient(60% 55% at 50% 0%,rgba(240,190,120,.38),transparent 70%),linear-gradient(180deg,transparent 2.5%,rgba(255,236,210,.16) 2.5%,rgba(255,236,210,.16) calc(2.5% + 1px),rgba(0,0,0,.18) calc(2.5% + 1px),transparent calc(2.5% + 3px)),linear-gradient(180deg,transparent 6.0%,rgba(255,236,210,.16) 6.0%,rgba(255,236,210,.16) calc(6.0% + 1px),rgba(0,0,0,.18) calc(6.0% + 1px),transparent calc(6.0% + 3px)),linear-gradient(180deg,transparent 10.5%,rgba(255,236,210,.16) 10.5%,rgba(255,236,210,.16) calc(10.5% + 1px),rgba(0,0,0,.18) calc(10.5% + 1px),transparent calc(10.5% + 3px)),linear-gradient(180deg,transparent 16.0%,rgba(255,236,210,.16) 16.0%,rgba(255,236,210,.16) calc(16.0% + 1px),rgba(0,0,0,.18) calc(16.0% + 1px),transparent calc(16.0% + 4px)),linear-gradient(180deg,transparent 22.5%,rgba(255,236,210,.16) 22.5%,rgba(255,236,210,.16) calc(22.5% + 1px),rgba(0,0,0,.18) calc(22.5% + 1px),transparent calc(22.5% + 4px)),linear-gradient(180deg,transparent 30.0%,rgba(255,236,210,.16) 30.0%,rgba(255,236,210,.16) calc(30.0% + 1px),rgba(0,0,0,.18) calc(30.0% + 1px),transparent calc(30.0% + 4px)),linear-gradient(180deg,transparent 38.5%,rgba(255,236,210,.16) 38.5%,rgba(255,236,210,.16) calc(38.5% + 1px),rgba(0,0,0,.18) calc(38.5% + 1px),transparent calc(38.5% + 5px)),linear-gradient(180deg,transparent 48.0%,rgba(255,236,210,.16) 48.0%,rgba(255,236,210,.16) calc(48.0% + 1px),rgba(0,0,0,.18) calc(48.0% + 1px),transparent calc(48.0% + 5px)),linear-gradient(180deg,transparent 58.5%,rgba(255,236,210,.16) 58.5%,rgba(255,236,210,.16) calc(58.5% + 1px),rgba(0,0,0,.18) calc(58.5% + 1px),transparent calc(58.5% + 5px)),linear-gradient(180deg,transparent 70.0%,rgba(255,236,210,.16) 70.0%,rgba(255,236,210,.16) calc(70.0% + 1px),rgba(0,0,0,.18) calc(70.0% + 1px),transparent calc(70.0% + 6px)),linear-gradient(180deg,transparent 82.5%,rgba(255,236,210,.16) 82.5%,rgba(255,236,210,.16) calc(82.5% + 1px),rgba(0,0,0,.18) calc(82.5% + 1px),transparent calc(82.5% + 6px)),linear-gradient(180deg,transparent 96.0%,rgba(255,236,210,.16) 96.0%,rgba(255,236,210,.16) calc(96.0% + 1px),rgba(0,0,0,.18) calc(96.0% + 1px),transparent calc(96.0% + 6px))}
+.gate{position:absolute;inset:0;z-index:1;display:flex;pointer-events:none}
+.gate>i{position:relative;flex:1;height:100%;font-style:normal;transition:transform 3.2s cubic-bezier(.55,.05,.25,1);background:linear-gradient(180deg,transparent 8%,#1c1d21 8%,#4b4d53 9.3%,#1c1d21 10.8%,transparent 10.8%,transparent 88.6%,#1c1d21 88.6%,#4b4d53 89.9%,#1c1d21 91.4%,transparent 91.4%),repeating-linear-gradient(90deg,rgba(0,0,0,.6) 0 calc(7.6% - 5px),#141518 calc(7.6% - 5px),#5a5c62 calc(7.6% - 3px),#1f2024 7.6%)}
+.gate>i:first-child{box-shadow:inset -4px 0 0 #2b2c31}
+.gate>i:last-child{box-shadow:inset 4px 0 0 #2b2c31}
+.gate .pl{position:absolute;right:0;top:50%;transform:translate(50%,-50%);z-index:2;background:linear-gradient(160deg,#c3a06a,#8a6a3c 60%,#6f5430);color:#1d160d;padding:1.1cqw 2.2cqw;text-align:center;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.6),inset 0 0 0 .25cqw rgba(255,240,210,.35);white-space:nowrap}
+.gate .pl .pt{display:block;font:600 2.6cqw/1.1 var(--b);text-transform:uppercase;letter-spacing:.12em}
+.gate .pl .m{display:block;font-size:max(8px,1cqw);letter-spacing:.14em;margin-top:.35em}
+.lbox .gate .pl{top:34%}
+.lbox.go .gate>i:first-child{transform:translateX(-64%)}
+.lbox.go .gate>i:last-child{transform:translateX(64%)}
+.shop .in .gate .pl .pt{font-size:3.2cqw}
+.xp .en{margin-top:auto}
+.shop.go .gate>i:first-child{transform:translateX(-165%)}
+.shop.go .gate>i:last-child{transform:translateX(102%)}
+@media (prefers-reduced-motion:reduce){.gate>i{transition:none}}
+.shop{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:#0C0C0C;box-shadow:0 0 0 1px #222}
+.shop .bar{position:absolute;left:0;right:0;top:0;height:7.5%;display:flex;align-items:center;gap:1cqw;padding:0 2cqw;background:#151518;z-index:3;font:max(9px,1.2cqw) var(--m);color:#8b8f98}
+.shop .bar i{width:1cqw;height:1cqw;min-width:7px;min-height:7px;border-radius:50%;background:#33353b}
+.shop .bar span{margin-left:2cqw;background:#0C0C0C;padding:.3em 1.2em;border-radius:99px}
+.shop .in{position:absolute;left:0;right:0;bottom:0;top:7.5%;overflow:hidden}
+.shop .in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0C0C0C}
+.shop .hd2{position:absolute;left:4%;bottom:9%;z-index:1;color:#fff}
+.shop .hd2 .d{font-size:7cqw}
+.shop .hd2 .m{font-size:max(9px,1.3cqw);opacity:.85;margin-top:1cqw}
+.shop .hd2 b{display:inline-block;margin-top:2cqw;background:#E9E7E2;color:#0C0C0C;font:600 max(10px,1.4cqw) var(--b);padding:.7em 1.8em}
+.rpl{margin-top:12px;background:none;border:1px solid #333;color:#aaa;font:12px var(--m);letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer}
+.rpl:hover{color:#fff;border-color:#666}
+/* narrator */
+.fat .facts{display:grid;gap:0;margin:24px 0;border-top:1px solid #2a2a2a}
+.fat .facts div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid #1f1f1f;font-size:15.5px}
+.fat .facts .m{opacity:.55;font-size:12px;padding-top:3px}
+/* ledger */
+.lg{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.lg{grid-template-columns:1fr}}
+.ldg{background:#E9E7E2;color:#0C0C0C;padding:clamp(20px,2.6vw,34px) clamp(18px,2.4vw,30px) clamp(20px,2.6vw,30px) clamp(34px,4vw,54px);position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ldg::before{content:"";position:absolute;top:0;bottom:0;left:clamp(22px,2.6vw,36px);width:2px;background:#490007;opacity:.8}
+.ldg .lh{display:flex;justify-content:space-between;font:12px var(--m);letter-spacing:.08em;text-transform:uppercase;opacity:.7;padding-bottom:12px;border-bottom:1px solid #b9b4aa}
+.ldg .lr{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #cfcac0}
+.ldg .lr .m{font-size:11.5px;letter-spacing:.04em;opacity:.65;line-height:1.4}
+.ldg .lr b{font:500 20px var(--m);text-align:right}
+.ldg .tk{display:flex;flex-wrap:wrap;gap:3px 2px}
+.ldg .tk svg{width:9px;height:11px;fill:#0C0C0C}
+.ldg .tk svg:nth-child(5n){margin-right:6px}
+.ldg .lr:last-child .tk svg{fill:#490007}
+.ldg .lr:last-child b{color:#490007}
+.ldg .ln{font:12px var(--m);opacity:.55;margin-top:14px}
+.wks{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,12px)}
+.wks .fr .ds{font-size:max(9.5px,2.6cqw);top:56%}
+.wks .fr .ds em{display:none}
+/* tags */
+.tags{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,28px);padding:30px 0 10px;flex-wrap:wrap}
+.tg{width:clamp(108px,11vw,150px);aspect-ratio:1/1.85;container-type:inline-size;position:relative;border-radius:9px;padding:40px 15px 18px;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.tg::before{content:"";position:absolute;top:7cqw;left:50%;width:9cqw;height:9cqw;margin-left:-4.5cqw;border-radius:50%;background:#000;box-shadow:inset 0 0 0 1.4cqw rgba(255,255,255,.18)}
+.tg::after{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:46px;background:#666}
+.tg svg{width:22cqw;height:27cqw;fill:currentColor;margin:4cqw auto 0;display:block}
+.tg .r{font:500 11cqw var(--m);letter-spacing:.06em;text-align:center;margin-top:auto;opacity:.75}
+.tg .n{font:500 30cqw/1 var(--m);text-align:center;letter-spacing:-.02em}
+.tg .o{font:8cqw var(--m);text-align:center;opacity:.6;margin-top:2cqw}
+.tg .f{font:6.4cqw var(--m);letter-spacing:.08em;text-transform:uppercase;text-align:center;opacity:.6;margin-top:10cqw;border-top:1px solid currentColor;padding-top:5cqw}
+.tg:nth-child(1){transform:rotate(-5deg)}.tg:nth-child(2){transform:rotate(2deg) translateY(14px)}.tg:nth-child(3){transform:rotate(6deg)}
+.cv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+@media(max-width:760px){.cv2{grid-template-columns:1fr}}
+.rls.r6{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}
+@media(max-width:860px){.rls.r6{grid-template-columns:1fr 1fr}}@media(max-width:520px){.rls.r6{grid-template-columns:1fr}}
+.rls .fn{grid-column:1/-1;font:12px var(--m);opacity:.45;letter-spacing:.03em}
+.ays{margin:auto 8cqw 14cqw;background:#fff;border-radius:4cqw;overflow:hidden;color:#111;text-align:center;box-shadow:0 2cqw 6cqw rgba(0,0,0,.4)}
+.ays .h{font:700 3.4cqw system-ui,sans-serif;padding:3.4cqw 4cqw 0;color:#490007;letter-spacing:.02em}
+.ays .p{font:600 5cqw/1.25 system-ui,sans-serif;padding:2cqw 6cqw 3cqw}
+.ays .b{margin:0 6cqw 4cqw;background:#490007;color:#fff;border-radius:99px;padding:2.8cqw;font:600 3.8cqw system-ui,sans-serif}
+
+/* 06 STORE v2 · The Wall + Rep by rep */
+.hx{background:#151518;border-radius:14px;overflow:clip;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px #26262b}
+.hx-idea{font:12px var(--m);letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin:clamp(36px,5vw,56px) 0 14px;display:flex;gap:12px;align-items:center}
+.hx-top{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px}
+.hx-top i{width:10px;height:10px;border-radius:50%;background:#34353b}
+.hx-top span{margin:0 auto;font:12px var(--m);color:#8b8f98;background:#0d0d0f;padding:5px 40px;border-radius:99px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxs{position:relative;container:hx/inline-size;background:#E9E7E2;color:#0C0C0C;overflow:clip;font-family:var(--b)}
+.hxs button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.hxs .rl{font-family:var(--d);text-transform:uppercase;line-height:.92}
+.hxs .mo{font-family:var(--m);text-transform:uppercase;letter-spacing:.08em}
+.hx-ic{width:1.4cqw;height:1.4cqw;display:block}
+/* bar */
+.hx-bar{display:flex;align-items:center;gap:2.4cqw;padding:1.5cqw 3.6cqw;background:#0C0C0C;color:#E9E7E2;border-bottom:1px solid #1f1f22}
+.hx-wm{height:1.25cqw;width:auto;fill:#E9E7E2;display:block}
+.hx-links{display:flex;gap:2cqw;font:.95cqw var(--b);opacity:.75;margin-right:auto}
+.hx-cnt{font:.85cqw var(--m);letter-spacing:.08em;border:1px solid #333;border-radius:99px;padding:.5cqw 1cqw;display:flex;gap:.6cqw;align-items:center}
+.hx-cnt i{width:.55cqw;height:.55cqw;border-radius:50%;background:#c0392b;box-shadow:0 0 0 0 rgba(192,57,43,.6);animation:hxlive 1.6s infinite}
+@keyframes hxlive{0%{box-shadow:0 0 0 0 rgba(192,57,43,.6)}100%{box-shadow:0 0 0 .8cqw rgba(192,57,43,0)}}
+.hx-bagb{position:relative;color:#E9E7E2!important}
+.hx-bagb b{position:absolute;right:-.6cqw;top:-.5cqw;min-width:1.15cqw;height:1.15cqw;border-radius:99px;background:#E9E7E2;color:#0C0C0C;font:600 .72cqw/1.15cqw var(--b);text-align:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.hx-bagb b.on{transform:scale(1)}
+/* wall */
+.hx-hero{background:#0C0C0C;color:#E9E7E2;padding:3cqw 3.6cqw 0;position:relative}
+.hx-hrow{display:flex;justify-content:space-between;align-items:center;font:.85cqw var(--m);letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-bottom:2.4cqw}
+.hx-wall{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:1.1cqw .9cqw;padding:0 .4cqw}
+.hx-wall i{display:block;position:relative;cursor:default}
+.hx-wall svg{display:block;width:100%;height:auto;fill:#1c1d21;stroke:#2c2d33;stroke-width:3;transition:fill .5s,transform .5s cubic-bezier(.3,1.5,.5,1),filter .5s}
+.hx-wall i.on svg{fill:#E9E7E2;stroke:none}
+.hx-wall i.new svg{animation:hxnew 1.6s ease-out}
+@keyframes hxnew{0%{fill:#7a0d18;transform:scale(1.35);filter:drop-shadow(0 0 .8cqw rgba(160,20,35,.9))}60%{fill:#a2303b;transform:scale(1.05)}100%{fill:#E9E7E2;transform:scale(1)}}
+.hx-wall i.on:hover svg{fill:#fff;transform:translateY(-.3cqw)}
+.hx-tip{position:absolute;z-index:4;pointer-events:none;background:#E9E7E2;color:#0C0C0C;font:600 .9cqw var(--b);padding:.6cqw .9cqw;border-radius:.4cqw;white-space:nowrap;transform:translate(-50%,-120%);opacity:0;transition:opacity .2s}
+.hx-tip small{display:block;font:.75cqw var(--m);letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin-top:.2cqw}
+.hx-tip.on{opacity:1}
+.hx-under{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:3cqw;padding:3.4cqw 0 2.6cqw}
+.hx-under .rl{font-size:5cqw}
+.hx-under p{font-size:1.15cqw;line-height:1.45;opacity:.7;margin:1cqw 0 0;max-width:30cqw}
+.hx-num{font:500 7.6cqw/1 var(--m);letter-spacing:-.02em;text-align:center}
+.hx-num small{display:block;font-size:.85cqw;letter-spacing:.12em;opacity:.55;margin-top:.8cqw}
+.hx-ctas{display:flex;flex-direction:column;align-items:flex-end;gap:1cqw}
+.hxs .hx-btn{display:inline-flex;align-items:center;gap:.9cqw;background:#E9E7E2;color:#0C0C0C;font:600 1.05cqw var(--b);padding:1.1cqw 2.2cqw;border-radius:99px;text-transform:uppercase;letter-spacing:.04em;transition:background .25s}
+.hxs .hx-btn:hover{background:#fff}
+.hxs .hx-ghost{font:.85cqw var(--m);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(233,231,226,.4);padding-bottom:.2cqw;opacity:.75}
+.hxs .hx-ghost:hover{opacity:1}
+.hx-feed{display:flex;gap:3cqw;overflow:hidden;border-top:1px solid #222;padding:1.2cqw 0;font:.85cqw var(--m);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.hx-feed span{flex:none;opacity:.45;transition:opacity .4s}
+.hx-feed span:first-child{opacity:1}
+.hx-feed span b{color:#E9E7E2;font-weight:500}
+.hx-feed span.in{animation:hxin .6s ease-out}
+@keyframes hxin{from{transform:translateX(-2cqw);opacity:0}}
+.hx-hero.sold .hx-num{color:#E9E7E2}
+/* pieces */
+.hx-sec{padding:4.4cqw 3.6cqw}
+.hx-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw;margin-bottom:2.4cqw}
+.hx-hd .mo{font-size:.85cqw;opacity:.55;margin-bottom:.8cqw}
+.hx-hd .rl{font-size:4cqw}
+.hx-hd p{font-size:1.1cqw;opacity:.6;margin:0;max-width:26cqw;text-align:right;line-height:1.45}
+.hx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
+.hx-cimg{position:relative;display:block;width:100%;aspect-ratio:3/4;background:#E2E0DB;border-radius:.6cqw;overflow:hidden}
+.hx-cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.hx-card:hover .hx-cimg img{transform:scale(1.04)}
+.hx-watch{position:absolute;left:1cqw;bottom:1cqw;display:flex;align-items:center;gap:.6cqw;background:#0C0C0C;color:#E9E7E2;font:600 .85cqw var(--b);text-transform:uppercase;letter-spacing:.04em;padding:.7cqw 1.1cqw;border-radius:99px;opacity:0;transform:translateY(.6cqw);transition:.35s}
+.hx-watch svg{width:1cqw;height:1cqw}
+.hx-card:hover .hx-watch{opacity:1;transform:none}
+.hx-cb{display:flex;justify-content:space-between;gap:1cqw;margin-top:1.2cqw}
+.hx-cb .nm{font:600 1.2cqw var(--b)}
+.hx-cb .mt,.hx-cb .pr{font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-top:.3cqw}
+.hx-left{display:flex;align-items:center;gap:1cqw;margin-top:1cqw;font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase}
+.hx-mini{display:flex;gap:.3cqw}
+.hx-mini b{display:block;width:.8cqw}
+.hx-mini svg{display:block;width:100%;height:auto;fill:#cfccc5}
+.hx-mini b.on svg{fill:#490007}
+/* habit card */
+.hx-habit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4cqw;align-items:center;background:#F1F0ED}
+.hx-habit .rl{font-size:4cqw;margin-bottom:1.4cqw}
+.hx-habit p{font-size:1.15cqw;line-height:1.5;opacity:.7;margin:0 0 1.2cqw;max-width:34cqw}
+.hx-rules{display:grid;gap:.8cqw;margin-top:1.6cqw}
+.hx-rules div{display:flex;gap:1.2cqw;align-items:baseline;font-size:1.05cqw;border-top:1px solid rgba(0,0,0,.1);padding-top:.8cqw}
+.hx-rules .mo{font-size:.8cqw;opacity:.5;min-width:7cqw}
+.hx-cardw{perspective:120cqw;display:grid;place-items:center}
+.hx-hc{position:relative;width:min(100%,40cqw);aspect-ratio:1.586;border-radius:1.6cqw;background:#0C0C0C;color:#E9E7E2;padding:2.4cqw;overflow:hidden;box-shadow:0 2.6cqw 5cqw rgba(0,0,0,.35);transform-style:preserve-3d;transition:transform .2s}
+.hx-hc::before{content:"";position:absolute;inset:0;background:url(assets/pattern.svg) center/cover;opacity:.16}
+.hx-hc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 45%,transparent 60%);transform:translateX(var(--gx,0%))}
+.hx-hc>*{position:relative;z-index:1}
+.hx-hct{display:flex;justify-content:space-between;align-items:center;font:.85cqw var(--m);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.hx-hct .hx-mk{width:2.2cqw;height:2.7cqw;fill:#E9E7E2}
+.hx-hcn{font:600 2.8cqw var(--b);margin-top:3cqw}
+.hx-hcs{font:.8cqw var(--m);letter-spacing:.1em;text-transform:uppercase;opacity:.55;margin-top:.4cqw}
+.hx-hcb{position:absolute;left:2.4cqw;right:2.4cqw;bottom:2.2cqw;display:flex;justify-content:space-between;align-items:flex-end}
+.hx-drops{display:flex;gap:.8cqw;align-items:flex-end}
+.hx-drops span{display:flex;flex-direction:column;align-items:center;gap:.4cqw;font:.6cqw var(--m);letter-spacing:.06em;opacity:.8}
+.hx-drops svg{width:1.6cqw;height:auto;fill:#2a2b30;stroke:#444;stroke-width:4}
+.hx-drops span.on svg{fill:#E9E7E2;stroke:none}
+.hx-ea{font:500 .8cqw var(--m);letter-spacing:.08em;text-transform:uppercase;background:#490007;padding:.6cqw .9cqw;border-radius:.4cqw}
+.hx-foot{background:#0C0C0C;color:#E9E7E2;padding:1.6cqw 3.6cqw;display:flex;justify-content:space-between;font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.hx-foot span{opacity:.6}
+.hx-note{font:11px var(--m);letter-spacing:.06em;opacity:.45;margin:12px 0 0}
+/* product page · rep by rep */
+.hx-pdp{background:#E9E7E2}
+.hx-stick{position:sticky;top:64px;height:52cqw;display:grid;grid-template-columns:auto minmax(0,44cqw);justify-content:center;align-items:center;gap:5cqw;padding:2.4cqw 3.6cqw}
+.hx-stage{position:relative;height:100%;aspect-ratio:9/16;background:#d6d3cc;border-radius:.8cqw;overflow:hidden;box-shadow:0 1.6cqw 3.2cqw rgba(0,0,0,.12)}
+.hx-info{max-width:46cqw;justify-content:center}
+.hx-stage img.hx-fr{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hx-ph{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 45%,#d6d3cc,#c9c6bf)}
+.hx-ph img{position:absolute;left:8%;top:14%;width:84%;height:60%;object-fit:contain;filter:drop-shadow(0 2cqw 2cqw rgba(0,0,0,.18));transition:transform .2s linear}
+.hx-ph .slot{position:absolute;left:1.4cqw;right:1.4cqw;bottom:1.4cqw;background:rgba(12,12,12,.86);color:#E9E7E2;border-radius:.5cqw;padding:1cqw 1.2cqw;font:.8cqw/1.5 var(--m);letter-spacing:.06em;text-transform:uppercase}
+.hx-ph .slot b{display:block;font:500 .75cqw var(--m);letter-spacing:.1em;opacity:.55;margin-bottom:.3cqw}
+.hx-scrub{position:absolute;left:1.4cqw;right:1.4cqw;top:1.4cqw;display:flex;align-items:center;gap:1cqw;font:.75cqw var(--m);letter-spacing:.1em;text-transform:uppercase;z-index:2}
+.hx-scrub .tr{flex:1;height:3px;background:rgba(12,12,12,.15);border-radius:3px;position:relative}
+.hx-scrub .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:#0C0C0C;border-radius:3px}
+.hx-scrub .ph{min-width:5cqw;text-align:right}
+.hx-info{display:flex;flex-direction:column;min-height:0}
+.hx-crumb{font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase;opacity:.5}
+.hx-pn{font:600 2.4cqw var(--b);margin:.8cqw 0 .2cqw}
+.hx-pc{font-size:1.1cqw;opacity:.7}
+.hx-prow{display:flex;justify-content:space-between;align-items:center;margin:1.4cqw 0;padding:1cqw 0;border-top:1px solid rgba(0,0,0,.1);border-bottom:1px solid rgba(0,0,0,.1)}
+.hx-prow .pr{font:500 1.1cqw var(--m);letter-spacing:.06em}
+.hx-prow .left{display:flex;align-items:center;gap:1cqw;font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase}
+.hx-mv{display:flex;gap:.6cqw;margin-bottom:1.4cqw}
+.hx-mv button{flex:1;border:1px solid rgba(0,0,0,.18)!important;border-radius:99px!important;padding:.8cqw 0!important;font:600 .95cqw var(--b)!important;text-transform:uppercase;letter-spacing:.06em}
+.hx-mv button.on{background:#0C0C0C!important;color:#E9E7E2!important;border-color:#0C0C0C!important}
+.hx-mv button[disabled]{opacity:.3;cursor:not-allowed}
+.hx-notes{display:grid;gap:.7cqw;margin-bottom:1.4cqw}
+.hx-notes div{display:flex;gap:1cqw;align-items:center;font-size:1cqw;opacity:.3;transition:opacity .4s}
+.hx-notes div i{width:.7cqw;height:.7cqw;border-radius:50%;border:1px solid #0C0C0C;flex:none;transition:background .3s}
+.hx-notes div.on{opacity:1}.hx-notes div.on i{background:#490007;border-color:#490007}
+.hx-th{display:flex;gap:.8cqw;margin-bottom:1.4cqw}
+.hx-th button{width:4.4cqw;aspect-ratio:3/4;border-radius:.4cqw!important;overflow:hidden;background:#E2E0DB!important;outline:1px solid transparent;outline-offset:2px}
+.hx-th button.on{outline-color:#0C0C0C}
+.hx-th img{width:100%;height:100%;object-fit:contain;display:block}
+.hx-sz{display:grid;grid-template-columns:repeat(5,1fr);gap:.5cqw;margin-bottom:1.2cqw}
+.hx-sz button{border:1px solid rgba(0,0,0,.18)!important;border-radius:.4cqw!important;padding:.8cqw 0!important;font:600 .9cqw var(--b)!important}
+.hx-sz button.on{background:#0C0C0C!important;color:#fff!important}
+.hxs .hx-add{display:flex;justify-content:space-between;align-items:center;width:100%;background:#0C0C0C;color:#E9E7E2;border-radius:99px;padding:1.2cqw 1.8cqw;font:600 1.05cqw var(--b);text-transform:uppercase;letter-spacing:.04em}
+.hxs .hx-add:hover{background:#490007}
+.hx-add span{font:.85cqw var(--m);letter-spacing:.06em;opacity:.7}
+.hx-toast{position:fixed;z-index:30;left:50%;bottom:24px;font-size:13px!important;transform:translate(-50%,200%);background:#0C0C0C;color:#E9E7E2;font:.9cqw var(--m);letter-spacing:.06em;text-transform:uppercase;padding:1cqw 1.6cqw;border-radius:99px;transition:transform .45s cubic-bezier(.2,.85,.25,1);white-space:nowrap}
+.hx-toast{font:13px var(--m)!important;padding:12px 20px!important;opacity:0;visibility:hidden}.hx-toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.hx-wall i.new svg,.hx-cnt i{animation:none}}
+
+@container hx (max-width:640px){
+  .hx-ic{width:20px;height:20px}
+  .hx-bar{padding:14px 18px;gap:14px}.hx-wm{height:14px}.hx-links{display:none}.hx-cnt{font-size:10px;padding:5px 10px;margin-left:auto}.hx-cnt i{width:6px;height:6px}
+  .hx-bagb b{min-width:15px;height:15px;font:600 9px/15px var(--b);right:-7px;top:-6px}
+  .hx-hero{padding:22px 18px 0}.hx-hrow{font-size:10px;margin-bottom:18px}
+  .hx-wall{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px 7px}
+  .hx-tip{font-size:12px;padding:7px 10px}.hx-tip small{font-size:10px}
+  .hx-under{grid-template-columns:1fr;gap:18px;padding:26px 0 20px;text-align:left}
+  .hx-under .rl{font-size:40px}.hx-under p{font-size:14px;max-width:none}
+  .hx-num{font-size:56px;text-align:left}.hx-num small{font-size:10px}
+  .hx-ctas{align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:16px;align-items:center}
+  .hxs .hx-btn{font-size:13px;padding:13px 22px;gap:8px}.hxs .hx-ghost{font-size:11px}
+  .hx-feed{font-size:10px;gap:22px;padding:12px 0}
+  .hx-sec{padding:40px 18px}
+  .hx-hd{flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:18px}.hx-hd .mo{font-size:10px}.hx-hd .rl{font-size:36px}.hx-hd p{font-size:14px;text-align:left;max-width:none}
+  .hx-grid{grid-template-columns:1fr 1fr;gap:14px}
+  .hx-grid .hx-card:last-child{grid-column:1/-1}
+  .hx-cimg{border-radius:8px}.hx-watch{opacity:1;transform:none;font-size:10px;padding:7px 10px;left:8px;bottom:8px}.hx-watch svg{width:12px;height:12px}
+  .hx-cb .nm{font-size:14px}.hx-cb .mt,.hx-cb .pr,.hx-left{font-size:10px}.hx-mini b{width:9px}.hx-mini{gap:3px}
+  .hx-habit{grid-template-columns:1fr;gap:28px}.hx-habit .rl{font-size:36px}.hx-habit p{font-size:14px;max-width:none}
+  .hx-rules div{font-size:14px;gap:14px}.hx-rules .mo{font-size:10px;min-width:70px}
+  .hx-hc{width:100%;border-radius:16px;padding:20px}.hx-hct{font-size:10px}.hx-hct .hx-mk{width:20px;height:25px}
+  .hx-hcn{font-size:26px;margin-top:24px}.hx-hcs{font-size:10px}
+  .hx-hcb{left:20px;right:20px;bottom:18px}.hx-drops svg{width:16px}.hx-drops span{font-size:8px}.hx-ea{font-size:9px;padding:6px 8px}
+  .hx-foot{flex-direction:column;gap:8px;padding:18px;font-size:10px}
+  .hx-pdp{height:auto}
+  .hx-stick{position:relative;top:0;height:auto;grid-template-columns:1fr;justify-content:stretch;gap:18px;padding:18px}
+  .hx-stage{position:relative;height:min(64vh,560px);width:auto;justify-self:center;border-radius:10px}
+  .hx-info{max-width:none}
+  .hx-scrub{font-size:9px;left:12px;right:12px;top:12px}.hx-scrub .ph{min-width:44px}
+  .hx-ph .slot{font-size:10px;padding:10px 12px;left:12px;right:12px;bottom:12px}
+  .hx-ph .slot b{font-size:9px}
+  .hx-crumb{font-size:10px}.hx-pn{font-size:24px}.hx-pc{font-size:14px}
+  .hx-prow .pr{font-size:14px}.hx-prow .left{font-size:10px}
+  .hx-mv button{font-size:12px!important;padding:11px 0!important}
+  .hx-notes div{font-size:14px}.hx-notes div i{width:8px;height:8px}
+  .hx-th button{width:54px}
+  .hx-sz button{font-size:13px!important;padding:11px 0!important}
+  .hxs .hx-add{font-size:14px;padding:15px 20px}.hx-add span{font-size:11px}
+  .hx-toast{font-size:11px;padding:10px 16px;bottom:16px}
+}
+.chips.c4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.chips.c4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.chips.c4{grid-template-columns:1fr}}
+
+/* STORE · OPTION 2 · shop the look */
+.hx-idea b{font-weight:500;background:#E9E7E2;color:#0C0C0C;padding:4px 10px;border-radius:99px}
+.lks{position:relative;container:lk/inline-size;background:#ECEBE8;color:#0C0C0C;overflow:clip;font-family:var(--b)}
+.lks button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.lks svg{display:block}
+.lk-nav{position:absolute;z-index:6;top:1.4cqw;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:1.5cqw;height:3.3cqw;padding:0 1.6cqw;border-radius:99px;background:rgba(248,247,245,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 .4cqw 1.6cqw rgba(0,0,0,.1)}
+.lk-nav svg{width:1.4cqw;height:1.4cqw}
+.lk-nav .lk-mk{width:1.45cqw;height:1.8cqw;fill:#0C0C0C}
+.lk-nav .sep{width:1px;height:1.3cqw;background:rgba(0,0,0,.15)}
+.lk-bag{position:relative}
+.lk-bag b{position:absolute;right:-.6cqw;top:-.5cqw;min-width:1.15cqw;height:1.15cqw;border-radius:99px;background:#0C0C0C;color:#fff;font:600 .72cqw/1.15cqw var(--b);text-align:center;padding:0 .2cqw;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.lk-bag b.on{transform:scale(1)}
+.lk-hero{position:relative;aspect-ratio:1672/941;background:#7b8796;overflow:hidden}
+.lk-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lk-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.45),transparent 45%),linear-gradient(90deg,rgba(0,0,0,.35),transparent 50%)}
+.lk-hc{position:absolute;z-index:2;left:3.6cqw;bottom:3.6cqw;color:#fff}
+.lk-hc h5{font:500 4.4cqw/1 var(--b);letter-spacing:-.02em;margin:0 0 1cqw}
+.lk-hc p{font-size:1.05cqw;opacity:.85;margin:0 0 1.8cqw;max-width:30cqw}
+.lks .lk-btn{display:inline-block;background:#fff;color:#0C0C0C;font:600 .95cqw var(--b);padding:.9cqw 1.8cqw;border-radius:99px}
+.lks .lk-btn:hover{background:#E9E7E2}
+.lk-dots{position:absolute;z-index:2;right:3.6cqw;bottom:3.8cqw;display:flex;gap:.5cqw}
+.lk-dots i{width:.55cqw;height:.55cqw;border-radius:50%;background:rgba(255,255,255,.45)}.lk-dots i.on{background:#fff}
+.lk-looks{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:2.4cqw;padding:3.4cqw 3.6cqw 3.6cqw}
+.lk-head h6{font:400 2.8cqw/1.05 var(--b);letter-spacing:-.02em;margin:0}
+.lk-head p{font-size:.95cqw;opacity:.6;margin:.6cqw 0 0}
+.lk-stage{position:relative;height:40cqw;margin-top:1.6cqw;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.lk-sl{position:absolute;bottom:4cqw;left:50%;height:calc(100% - 4cqw);transform:translateX(-50%) scale(.5);opacity:0;filter:blur(8px);transition:transform .8s cubic-bezier(.2,.85,.25,1),opacity .6s,filter .6s;cursor:pointer;transform-origin:50% 100%}
+.lk-im{position:relative;height:100%;-webkit-box-reflect:below .3cqw linear-gradient(transparent 82%,rgba(255,255,255,.22))}
+.lk-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.lk-card .lk-im{border-radius:.6cqw;overflow:hidden;background:#d8d6d1}
+.lk-sl[data-d="0"]{transform:translateX(-50%) scale(1);opacity:1;filter:none;z-index:5;cursor:default}
+.lk-sl[data-d="1"]{transform:translateX(calc(-50% + 17cqw)) scale(.84);opacity:.85;filter:blur(2.5px);z-index:4}
+.lk-sl[data-d="-1"]{transform:translateX(calc(-50% - 17cqw)) scale(.84);opacity:.85;filter:blur(2.5px);z-index:4}
+.lk-sl[data-d="2"]{transform:translateX(calc(-50% + 28cqw)) scale(.7);opacity:.55;filter:blur(5px);z-index:3}
+.lk-sl[data-d="-2"]{transform:translateX(calc(-50% - 28cqw)) scale(.7);opacity:.55;filter:blur(5px);z-index:3}
+.lk-fig .lk-sl[data-d="1"]{transform:translateX(calc(-50% + 11.5cqw)) scale(.94);opacity:1;filter:blur(2px)}
+.lk-fig .lk-sl[data-d="-1"]{transform:translateX(calc(-50% - 11.5cqw)) scale(.94);opacity:1;filter:blur(2px)}
+.lk-fig .lk-sl[data-d="2"]{transform:translateX(calc(-50% + 22cqw)) scale(.88);opacity:.9;filter:blur(4px)}
+.lk-fig .lk-sl[data-d="-2"]{transform:translateX(calc(-50% - 22cqw)) scale(.88);opacity:.9;filter:blur(4px)}
+.lk-fig .lk-sl{height:100%;bottom:3cqw}
+.lk-fig .lk-stage{height:42cqw}
+.lk-fig .lk-badge{left:calc(50% + 5.5cqw);top:7cqw}
+.lk-badge{position:absolute;z-index:6;left:calc(50% + 10cqw);top:4cqw;width:4.4cqw;height:4.4cqw;border-radius:50%;background:#0C0C0C;color:#fff;display:grid;place-items:center;font:600 .78cqw var(--m);letter-spacing:.08em;text-transform:uppercase;transition:opacity .3s}
+.lk-hs{position:absolute;transform:translate(-50%,-50%);z-index:2;opacity:0;transition:opacity .4s .4s;pointer-events:none}
+.lk-sl[data-d="0"] .lk-hs{opacity:1;pointer-events:auto}
+.lk-hs i{display:grid;place-items:center;width:2cqw;height:2cqw;border-radius:50%;background:#fff;color:#0C0C0C;font:500 1.3cqw/1 var(--b);font-style:normal;animation:lkp 2.2s infinite}
+@keyframes lkp{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}60%{box-shadow:0 0 0 .9cqw rgba(255,255,255,0)}}
+.lk-ctl{display:flex;align-items:center;gap:1.4cqw;margin-top:.4cqw}
+.lk-arw{width:2.8cqw;height:2.8cqw;border-radius:50%!important;display:grid!important;place-items:center}
+.lk-arw svg{width:1.3cqw;height:1.3cqw}
+.lk-arw:hover{background:#0C0C0C!important;color:#fff!important}
+.lk-idx{display:flex;align-items:center;gap:1.3cqw;font:.85cqw var(--m);letter-spacing:.04em;flex:1}
+.lk-idx button{display:flex;align-items:center;gap:.6cqw;opacity:.4;transition:opacity .25s}
+.lk-idx button b{font-weight:500}
+.lk-idx button span{display:none;font:600 .95cqw var(--b);letter-spacing:0}
+.lk-idx button.on{opacity:1}.lk-idx button.on span{display:inline}
+.lk-idx button.on b{display:inline-flex;align-items:center;justify-content:center;border:1px solid #0C0C0C;border-radius:.3cqw;padding:.15cqw .4cqw}
+.lk-bar{height:2px;background:rgba(0,0,0,.1);margin:1cqw 0 0;position:relative}
+.lk-bar i{position:absolute;left:0;top:0;bottom:0;background:#0C0C0C;transition:width .6s cubic-bezier(.2,.85,.25,1)}
+.lk-pan{display:flex;flex-direction:column;padding-top:.4cqw}
+.lk-ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.4cqw}
+.lk-ph b{font:600 1.35cqw var(--b)}
+.lk-ph span{font:.8cqw var(--m);letter-spacing:.08em;text-transform:uppercase;opacity:.5}
+.lk-its{display:grid;gap:1cqw}
+.lk-it{display:grid;grid-template-columns:5.6cqw minmax(0,1fr) auto;gap:1.2cqw;align-items:center;background:#fff;border-radius:.8cqw;padding:.8cqw;box-shadow:0 .3cqw 1.2cqw rgba(0,0,0,.04);transition:box-shadow .3s,transform .3s;animation:lkin .5s cubic-bezier(.2,.85,.25,1) both}
+.lk-it:nth-child(2){animation-delay:.07s}.lk-it:nth-child(3){animation-delay:.14s}
+@keyframes lkin{from{opacity:0;transform:translateY(.8cqw)}}
+.lk-it.hl{box-shadow:0 0 0 2px #0C0C0C}
+.lk-it .th{aspect-ratio:3/4;background:#ECEBE8;border-radius:.5cqw;overflow:hidden}
+.lk-it .th img{width:100%;height:100%;object-fit:contain;display:block}
+.lk-it .nm{font:600 1.05cqw var(--b)}
+.lk-it .mt{font:.8cqw var(--b);opacity:.55;margin-top:.2cqw}
+.lk-it .pr{font:500 .95cqw var(--b);margin-top:.6cqw}
+.lk-add{width:2.4cqw;height:2.4cqw;border-radius:50%!important;border:1px solid rgba(0,0,0,.15)!important;font:400 1.4cqw/1 var(--b)!important;display:grid!important;place-items:center}
+.lk-add:hover{background:#0C0C0C!important;color:#fff!important}
+.lk-pf{margin-top:auto;padding-top:1.6cqw}
+.lk-pf .row{display:flex;justify-content:space-between;font:600 1.1cqw var(--b);margin-bottom:1cqw}
+.lks .lk-full{width:100%;display:flex;justify-content:center;align-items:center;gap:1cqw;background:#0C0C0C;color:#fff;border-radius:99px;padding:1.2cqw;font:600 .9cqw var(--b);text-transform:uppercase;letter-spacing:.06em}
+.lks .lk-full:hover{background:#490007}
+.lk-full svg{width:1.2cqw;height:1.2cqw}
+.lk-toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translate(-50%,200%);background:#0C0C0C;color:#E9E7E2;font:13px var(--m);letter-spacing:.06em;text-transform:uppercase;padding:12px 20px;border-radius:99px;transition:transform .45s cubic-bezier(.2,.85,.25,1);opacity:0;visibility:hidden;white-space:nowrap}
+.lk-toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.lk-hs i{animation:none}.lk-sl{transition:none}}
+@container lk (max-width:640px){
+  .lk-nav{top:12px;height:42px;gap:14px;padding:0 16px}.lk-nav svg{width:18px;height:18px}.lk-nav .lk-mk{width:18px;height:22px}.lk-nav .sep{height:16px}
+  .lk-bag b{min-width:15px;height:15px;font:600 9px/15px var(--b);right:-7px;top:-6px}
+  .lk-hero{aspect-ratio:1672/941}
+  .lk-hc{left:16px;bottom:16px}.lk-hc h5{font-size:28px;margin-bottom:8px}.lk-hc p{display:none}.lks .lk-btn{font-size:12px;padding:9px 16px}.lk-dots{display:none}
+  .lk-looks{grid-template-columns:1fr;gap:20px;padding:28px 18px}
+  .lk-head h6{font-size:28px}.lk-head p{font-size:13px;margin-top:6px}
+  .lk-stage{height:430px;margin-top:14px}
+  .lk-sl{bottom:30px;height:calc(100% - 30px)}
+  .lk-sl[data-d="1"]{transform:translateX(calc(-50% + 46%)) scale(.78)}.lk-sl[data-d="-1"]{transform:translateX(calc(-50% - 46%)) scale(.78)}
+  .lk-sl[data-d="2"],.lk-sl[data-d="-2"]{opacity:0}
+  .lk-fig .lk-stage{height:460px}.lk-fig .lk-sl{height:calc(100% - 20px);bottom:20px}
+  .lk-fig .lk-sl[data-d="1"]{transform:translateX(calc(-50% + 30%)) scale(.9);opacity:.85}.lk-fig .lk-sl[data-d="-1"]{transform:translateX(calc(-50% - 30%)) scale(.9);opacity:.85}
+  .lk-fig .lk-sl[data-d="2"],.lk-fig .lk-sl[data-d="-2"]{opacity:0}
+  .lk-fig .lk-badge{left:auto;right:12px;top:12px}
+  .lk-badge{width:44px;height:44px;font-size:9px;left:auto;right:8px;top:10px}
+  .lk-hs i{width:26px;height:26px;font-size:18px}
+  .lk-ctl{gap:10px}.lk-arw{width:36px;height:36px}.lk-arw svg{width:16px;height:16px}
+  .lk-idx{font-size:11px;gap:10px}.lk-idx button span{font-size:12px}
+  .lk-ph b{font-size:17px}.lk-ph span{font-size:10px}
+  .lk-its{gap:10px}.lk-it{grid-template-columns:60px 1fr auto;gap:12px;padding:8px;border-radius:10px}
+  .lk-it .nm{font-size:14px}.lk-it .mt{font-size:12px}.lk-it .pr{font-size:13px}
+  .lk-add{width:34px;height:34px;font-size:20px!important}
+  .lk-pf{padding-top:18px}.lk-pf .row{font-size:14px;margin-bottom:10px}
+  .lks .lk-full{font-size:13px;padding:14px}.lk-full svg{width:16px;height:16px}
+}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mk" viewBox="343.215 231.926 121.520 150.855"><path d="M 349.609375 316.375 C 347.808594 317.550781 346.003906 318.722656 344.125 319.945312 C 343.914062 318.921875 343.816406 318.066406 344.457031 317.132812 C 346.933594 313.546875 349.515625 310.058594 352.609375 306.972656 C 352.753906 306.824219 352.882812 306.65625 352.929688 306.324219 C 349.761719 307.707031 346.59375 309.09375 343.296875 310.53125 C 343.296875 308.574219 343.214844 306.671875 343.320312 304.78125 C 343.480469 301.824219 343.789062 298.878906 344 295.929688 C 344.0625 295.082031 344.355469 294.671875 345.261719 294.476562 C 348.332031 293.808594 351.378906 293.019531 354.4375 292.277344 C 354.601562 292.234375 354.765625 292.167969 355.191406 292.023438 C 351.648438 291.421875 348.382812 290.871094 344.953125 290.289062 C 345.328125 288.703125 345.574219 287.121094 346.082031 285.628906 C 347.277344 282.097656 348.597656 278.609375 349.855469 275.101562 C 350.105469 274.402344 350.429688 274.128906 351.277344 274.316406 C 354.074219 274.929688 356.902344 275.414062 359.714844 275.945312 C 359.851562 275.972656 359.992188 275.972656 360.210938 275.839844 C 357.601562 273.953125 354.988281 272.066406 352.300781 270.125 C 355.527344 264.289062 359.398438 259.003906 364.144531 254.265625 C 366.984375 256.511719 369.753906 258.703125 372.527344 260.898438 C 372.574219 260.867188 372.621094 260.832031 372.664062 260.800781 C 371.792969 259.269531 370.925781 257.738281 370.054688 256.207031 C 369.289062 254.867188 368.550781 253.515625 367.75 252.199219 C 367.390625 251.605469 367.480469 251.277344 368.015625 250.835938 C 373.1875 246.605469 378.910156 243.308594 385.039062 240.695312 C 385.9375 240.308594 386.835938 239.921875 387.816406 239.5 C 389.300781 243.148438 390.753906 246.722656 392.207031 250.292969 L 392.433594 250.25 C 392.335938 247.496094 392.242188 244.742188 392.144531 241.988281 C 392.105469 240.878906 392.03125 239.769531 392.039062 238.660156 C 392.039062 238.40625 392.253906 237.984375 392.457031 237.921875 C 396.304688 236.710938 400.160156 235.542969 404.019531 234.371094 C 404.101562 234.347656 404.199219 234.367188 404.410156 234.367188 C 404.886719 237.445312 405.359375 240.535156 405.835938 243.625 C 405.890625 243.632812 405.945312 243.640625 406 243.652344 C 406.234375 242.445312 406.480469 241.238281 406.691406 240.027344 C 407.027344 238.117188 407.339844 236.203125 407.667969 234.289062 C 407.738281 233.871094 407.78125 233.507812 408.378906 233.402344 C 413.457031 232.488281 418.566406 231.925781 423.734375 231.929688 C 423.851562 231.929688 423.972656 231.957031 424.203125 231.984375 C 423.308594 235.664062 422.425781 239.296875 421.542969 242.933594 C 421.574219 242.953125 421.609375 242.972656 421.644531 242.992188 C 421.75 242.855469 421.871094 242.722656 421.957031 242.574219 C 423.867188 239.226562 425.765625 235.871094 427.703125 232.539062 C 427.859375 232.269531 428.308594 231.992188 428.605469 232.007812 C 435.285156 232.324219 441.796875 233.601562 448.335938 235.410156 C 445.820312 239.1875 443.347656 242.894531 440.875 246.605469 L 440.960938 246.71875 C 441.136719 246.59375 441.316406 246.480469 441.480469 246.34375 C 445.011719 243.355469 448.535156 240.355469 452.082031 237.386719 C 452.339844 237.167969 452.835938 236.976562 453.109375 237.074219 C 457.25 238.585938 461.046875 240.722656 464.734375 243.453125 C 463.816406 243.875 463.023438 244.246094 462.222656 244.605469 C 457.515625 246.722656 452.847656 248.957031 449.035156 252.515625 C 446.792969 254.605469 444.820312 256.996094 442.820312 259.332031 C 442.316406 259.917969 441.996094 260.019531 441.316406 259.746094 C 434.800781 257.109375 428.070312 255.40625 421.015625 255.238281 C 413.511719 255.0625 406.28125 256.503906 399.335938 259.292969 C 388.214844 263.761719 379.355469 271.035156 372.847656 281.101562 C 368.023438 288.566406 365.125 296.761719 363.941406 305.566406 C 363.3125 310.25 363.046875 314.953125 363.296875 319.683594 C 363.3125 320.019531 363.179688 320.410156 363 320.707031 C 359.304688 326.910156 357.59375 333.695312 357.085938 340.828125 C 356.375 350.742188 357.757812 360.453125 359.953125 370.082031 C 360.601562 372.921875 361.332031 375.742188 361.921875 378.628906 C 361.015625 377.0625 360.074219 375.515625 359.203125 373.925781 C 351.699219 360.195312 347.234375 345.5 345.351562 329.996094 C 345.335938 329.871094 345.339844 329.746094 345.3125 329.628906 C 344.332031 325.714844 346.019531 322.457031 347.886719 319.261719 C 348.441406 318.308594 349.113281 317.425781 349.730469 316.515625 C 349.691406 316.46875 349.652344 316.421875 349.609375 316.375 "/><path d="M 460.660156 269.765625 C 460.660156 271.941406 460.695312 274.011719 460.65625 276.082031 C 460.496094 284.300781 460.171875 292.515625 460.203125 300.734375 C 460.214844 304.535156 460.792969 308.351562 461.324219 312.132812 C 462.351562 319.496094 463.527344 326.839844 464.640625 334.191406 C 464.679688 334.457031 464.695312 334.722656 464.734375 335.101562 C 464.511719 334.976562 464.359375 334.917969 464.238281 334.816406 C 462.234375 333.183594 460.214844 331.5625 458.246094 329.882812 C 457.925781 329.609375 457.765625 329.070312 457.667969 328.628906 C 456.503906 323.277344 455.34375 317.925781 454.238281 312.566406 C 454.078125 311.785156 453.75 311.292969 453.027344 311.0625 C 450.28125 310.195312 447.558594 309.21875 444.765625 308.523438 C 440.976562 307.582031 437.128906 306.863281 433.304688 306.058594 C 432.984375 305.992188 432.652344 305.980469 432.175781 305.925781 C 432.347656 307.160156 432.496094 308.335938 432.675781 309.507812 C 432.890625 310.90625 433.171875 312.296875 433.347656 313.695312 C 433.457031 314.539062 433.839844 315.117188 434.507812 315.617188 C 436.800781 317.339844 439.433594 318.371094 442.074219 319.386719 C 444.546875 320.335938 447.027344 321.265625 449.519531 322.171875 C 450.054688 322.367188 450.320312 322.617188 450.421875 323.222656 C 452.980469 338.355469 455.5625 353.484375 458.148438 368.609375 C 458.855469 372.734375 459.585938 376.855469 460.296875 380.976562 C 460.398438 381.554688 460.464844 382.136719 460.382812 382.78125 C 458.519531 380.753906 456.683594 378.699219 454.789062 376.703125 C 448.699219 370.28125 442.597656 363.867188 436.480469 357.472656 C 429.347656 350.011719 423.269531 341.871094 419.6875 332.050781 C 417.988281 327.390625 416.117188 322.789062 414.234375 318.199219 C 413.667969 316.820312 412.875 315.507812 412.023438 314.277344 C 411.609375 313.679688 410.871094 313.230469 410.191406 312.90625 C 407.941406 311.828125 405.660156 310.816406 403.375 309.816406 C 402.59375 309.476562 402.199219 308.929688 402.136719 308.105469 C 402.015625 306.429688 401.90625 304.753906 401.765625 303.074219 C 401.714844 302.484375 401.941406 302.152344 402.46875 301.878906 C 405.75 300.171875 409.035156 298.476562 412.28125 296.699219 C 422.546875 291.074219 432.8125 285.445312 443.046875 279.761719 C 448.644531 276.648438 454.179688 273.414062 459.746094 270.238281 C 460.03125 270.074219 460.324219 269.9375 460.660156 269.765625 "/><path d="M 382.578125 298.714844 C 385.296875 284.621094 400.425781 270.898438 419.492188 272.988281 C 404.070312 275.492188 389.582031 284.871094 382.578125 298.714844 M 442.796875 377.269531 C 441.644531 373.691406 440.5 370.113281 439.324219 366.542969 C 438.539062 364.167969 437.300781 362.089844 435.496094 360.308594 C 433.65625 358.488281 431.925781 356.558594 430.234375 354.597656 C 425.859375 349.515625 421.953125 344.109375 419.140625 337.976562 C 416.640625 332.527344 414.492188 326.933594 412.789062 321.195312 C 411.789062 317.832031 409.804688 315.511719 406.734375 313.980469 C 405.171875 313.199219 403.609375 312.417969 402.109375 311.527344 C 401.527344 311.179688 400.804688 310.597656 400.691406 310.015625 C 400.21875 307.546875 399.894531 305.046875 399.628906 302.542969 C 399.53125 301.609375 400.007812 300.863281 400.914062 300.347656 C 405.652344 297.660156 410.371094 294.945312 415.078125 292.207031 C 422.726562 287.753906 430.367188 283.289062 437.996094 278.804688 C 439.277344 278.054688 440.480469 277.175781 441.777344 276.316406 C 441.414062 275.996094 441.175781 275.765625 440.917969 275.566406 C 440.414062 275.183594 439.917969 274.785156 439.382812 274.453125 C 430.652344 269.027344 421.144531 267.472656 411.109375 269.078125 C 401.863281 270.558594 393.96875 274.78125 387.605469 281.671875 C 379.527344 290.421875 375.832031 300.683594 377.710938 312.59375 C 378.613281 318.320312 379.949219 323.980469 381.125 329.664062 C 381.464844 331.296875 381.929688 332.90625 382.316406 334.441406 C 384 333.917969 385.542969 333.3125 387.148438 332.976562 C 388.753906 332.636719 390.398438 332.769531 392.265625 333.433594 C 385.078125 335.152344 380.15625 339.238281 377.167969 345.9375 C 377.601562 345.785156 377.832031 345.71875 378.050781 345.628906 C 382.792969 343.648438 387.53125 341.660156 392.273438 339.683594 C 399.183594 336.792969 404.5625 332.089844 408.632812 325.847656 C 409.535156 324.460938 410.382812 323.042969 411.257812 321.644531 C 411.316406 321.820312 411.289062 321.964844 411.25 322.105469 C 409.308594 329.128906 405.175781 334.566406 399.03125 338.386719 C 395.769531 340.414062 392.332031 342.167969 388.917969 343.941406 C 383.824219 346.582031 378.933594 349.515625 374.691406 353.421875 C 373.9375 354.113281 373.253906 354.875 372.539062 355.605469 C 372.960938 355.703125 373.253906 355.652344 373.539062 355.585938 C 378.363281 354.449219 383.253906 353.824219 388.207031 353.753906 C 397.980469 353.617188 407.222656 355.945312 416.136719 359.816406 C 425.296875 363.796875 433.339844 369.449219 440.703125 376.125 C 441.410156 376.769531 442.121094 377.402344 443.015625 378.203125 C 442.90625 377.722656 442.867188 377.492188 442.796875 377.269531 "/><path d="M 418.222656 259.84375 C 404.828125 259.84375 392.234375 265.027344 382.761719 274.445312 C 376.988281 280.1875 372.796875 287.085938 370.40625 294.613281 L 375.53125 294.613281 C 381.78125 277.171875 398.558594 264.652344 418.222656 264.652344 C 424.160156 264.652344 429.832031 265.796875 435.03125 267.871094 C 435.136719 267.757812 435.238281 267.648438 435.335938 267.53125 C 435.332031 267.535156 435.566406 267.238281 435.664062 267.117188 C 435.761719 266.984375 435.890625 266.820312 435.914062 266.785156 C 436.101562 266.53125 436.289062 266.277344 436.472656 266.023438 C 436.78125 265.59375 437.082031 265.160156 437.382812 264.726562 C 437.582031 264.4375 437.78125 264.144531 437.980469 263.851562 C 431.820312 261.226562 425.128906 259.84375 418.222656 259.84375 "/></symbol><symbol id="wm" viewBox="1263 837.9 279.2 60.6"><path transform="translate(1263.100 898.461)" d="M 60.58 0 L 45.42 0 L 45.42 -22.72 L 15.14 -22.72 L 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 L 15.14 -37.86 L 45.42 -37.86 L 45.42 -60.58 L 60.58 -60.58 Z M 60.58 0 "/><path transform="translate(1330.015 898.461)" d="M 56.78 -60.58 L 56.78 -45.42 L 15.14 -45.42 L 15.14 -37.86 L 53 -37.86 L 53 -22.72 L 15.14 -22.72 L 15.14 -15.14 L 56.78 -15.14 L 56.78 0 L 0 0 L 0 -60.58 Z M 56.78 -60.58 "/><path transform="translate(1393.132 898.461)" d="M 40.05 -30.28 L 64.36 0 L 44.83 0 L 30.28 -18.14 L 15.75 0 L -3.78 0 L 20.52 -30.28 L -3.78 -60.58 L 15.75 -60.58 L 30.28 -42.44 L 44.83 -60.58 L 64.36 -60.58 Z M 40.05 -30.28 "/><path transform="translate(1460.048 898.461)" d="M 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 Z M 15.14 0 "/><path transform="translate(1481.526 898.461)" d="M 41.64 0 L 0 0 L 0 -15.14 L 41.64 -15.14 C 42.67 -15.14 43.55 -15.51 44.30 -16.25 C 45.05 -17 45.42 -17.89 45.42 -18.92 C 45.42 -19.96 45.05 -20.85 44.30 -21.59 C 43.55 -22.34 42.67 -22.72 41.64 -22.72 L 18.92 -22.72 C 13.70 -22.72 9.24 -24.57 5.55 -28.27 C 1.85 -31.96 0 -36.42 0 -41.64 C 0 -46.87 1.85 -51.33 5.55 -55.03 C 9.24 -58.73 13.70 -60.58 18.92 -60.58 L 60.58 -60.58 L 60.58 -45.42 L 18.92 -45.42 C 17.89 -45.42 17 -45.05 16.25 -44.30 C 15.51 -43.55 15.14 -42.67 15.14 -41.64 C 15.14 -40.61 15.51 -39.72 16.25 -38.97 C 17 -38.23 17.89 -37.86 18.92 -37.86 L 41.64 -37.86 C 46.87 -37.86 51.33 -36.01 55.03 -32.31 C 58.73 -28.61 60.58 -24.15 60.58 -18.92 C 60.58 -13.70 58.73 -9.24 55.03 -5.55 C 51.33 -1.85 46.87 0 41.64 0 Z M 41.64 0 "/></symbol><symbol id="lk" viewBox="1254 495.7 288 403"><use href="#mk" x="1254" y="495.7" width="267.6" height="332.3"/><path transform="translate(1263.100 898.461)" d="M 60.58 0 L 45.42 0 L 45.42 -22.72 L 15.14 -22.72 L 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 L 15.14 -37.86 L 45.42 -37.86 L 45.42 -60.58 L 60.58 -60.58 Z M 60.58 0 "/><path transform="translate(1330.015 898.461)" d="M 56.78 -60.58 L 56.78 -45.42 L 15.14 -45.42 L 15.14 -37.86 L 53 -37.86 L 53 -22.72 L 15.14 -22.72 L 15.14 -15.14 L 56.78 -15.14 L 56.78 0 L 0 0 L 0 -60.58 Z M 56.78 -60.58 "/><path transform="translate(1393.132 898.461)" d="M 40.05 -30.28 L 64.36 0 L 44.83 0 L 30.28 -18.14 L 15.75 0 L -3.78 0 L 20.52 -30.28 L -3.78 -60.58 L 15.75 -60.58 L 30.28 -42.44 L 44.83 -60.58 L 64.36 -60.58 Z M 40.05 -30.28 "/><path transform="translate(1460.048 898.461)" d="M 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 Z M 15.14 0 "/><path transform="translate(1481.526 898.461)" d="M 41.64 0 L 0 0 L 0 -15.14 L 41.64 -15.14 C 42.67 -15.14 43.55 -15.51 44.30 -16.25 C 45.05 -17 45.42 -17.89 45.42 -18.92 C 45.42 -19.96 45.05 -20.85 44.30 -21.59 C 43.55 -22.34 42.67 -22.72 41.64 -22.72 L 18.92 -22.72 C 13.70 -22.72 9.24 -24.57 5.55 -28.27 C 1.85 -31.96 0 -36.42 0 -41.64 C 0 -46.87 1.85 -51.33 5.55 -55.03 C 9.24 -58.73 13.70 -60.58 18.92 -60.58 L 60.58 -60.58 L 60.58 -45.42 L 18.92 -45.42 C 17.89 -45.42 17 -45.05 16.25 -44.30 C 15.51 -43.55 15.14 -42.67 15.14 -41.64 C 15.14 -40.61 15.51 -39.72 16.25 -38.97 C 17 -38.23 17.89 -37.86 18.92 -37.86 L 41.64 -37.86 C 46.87 -37.86 51.33 -36.01 55.03 -32.31 C 58.73 -28.61 60.58 -24.15 60.58 -18.92 C 60.58 -13.70 58.73 -9.24 55.03 -5.55 C 51.33 -1.85 46.87 0 41.64 0 Z M 41.64 0 "/></symbol><pattern id="pa2g" patternUnits="userSpaceOnUse" width="87.50" height="142.37"><use href="#bl" x="-43.75" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="43.75" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="131.24" y="-71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="-87.50" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="0.00" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="87.50" y="0.00" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="-43.75" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="43.75" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/><use href="#bl" x="131.24" y="71.19" width="83.33" height="98.87" fill="#5E0B12"/></pattern><symbol id="bl" viewBox="0 0 166.66 197.74"><path d="M 157.89 83.91 C 160.36 82.33 162.83 80.75 165.41 79.10 C 165.70 80.48 165.83 81.63 164.95 82.89 C 161.56 87.72 158.02 92.43 153.78 96.59 C 153.57 96.79 153.40 97.01 153.33 97.46 C 157.68 95.59 162.02 93.73 166.54 91.79 C 166.54 94.43 166.66 96.99 166.52 99.54 C 166.29 103.52 165.87 107.49 165.58 111.47 C 165.50 112.61 165.09 113.17 163.86 113.43 C 159.64 114.33 155.46 115.39 151.27 116.39 C 151.04 116.45 150.82 116.54 150.23 116.73 C 155.09 117.54 159.57 118.29 164.27 119.07 C 163.76 121.21 163.42 123.34 162.73 125.36 C 161.09 130.12 159.28 134.82 157.55 139.55 C 157.21 140.48 156.77 140.86 155.60 140.61 C 151.76 139.78 147.89 139.12 144.03 138.41 C 143.84 138.37 143.65 138.37 143.35 138.55 C 146.93 141.09 150.51 143.64 154.20 146.25 C 149.77 154.12 144.46 161.24 137.95 167.63 C 134.06 164.60 130.26 161.64 126.46 158.69 C 126.39 158.73 126.33 158.78 126.27 158.82 C 127.46 160.88 128.66 162.95 129.85 165.01 C 130.90 166.82 131.91 168.64 133.01 170.41 C 133.50 171.21 133.38 171.66 132.64 172.25 C 125.55 177.95 117.71 182.40 109.30 185.92 C 108.07 186.44 106.84 186.96 105.49 187.53 C 103.45 182.61 101.46 177.80 99.46 172.98 C 99.36 173.00 99.26 173.02 99.16 173.04 C 99.29 176.75 99.42 180.47 99.55 184.18 C 99.61 185.68 99.71 187.17 99.70 188.66 C 99.70 189.01 99.41 189.57 99.13 189.66 C 93.85 191.29 88.56 192.86 83.27 194.45 C 83.16 194.48 83.02 194.45 82.73 194.45 C 82.08 190.30 81.43 186.14 80.78 181.97 C 80.70 181.96 80.63 181.95 80.55 181.94 C 80.23 183.56 79.89 185.19 79.60 186.82 C 79.14 189.39 78.71 191.98 78.26 194.55 C 78.16 195.12 78.11 195.61 77.29 195.75 C 70.32 196.98 63.32 197.74 56.23 197.73 C 56.07 197.73 55.91 197.70 55.59 197.66 C 56.81 192.70 58.02 187.80 59.23 182.90 C 59.19 182.88 59.14 182.85 59.10 182.82 C 58.95 183.01 58.79 183.19 58.67 183.39 C 56.05 187.90 53.45 192.42 50.79 196.91 C 50.57 197.28 49.96 197.65 49.55 197.63 C 40.39 197.20 31.46 195.48 22.49 193.05 C 25.94 187.95 29.33 182.95 32.72 177.95 L 32.61 177.80 C 32.37 177.97 32.11 178.12 31.89 178.31 C 27.05 182.34 22.21 186.38 17.35 190.38 C 17.00 190.67 16.32 190.94 15.94 190.80 C 10.27 188.77 5.05 185.89 0.00 182.20 C 1.26 181.64 2.35 181.14 3.45 180.65 C 9.90 177.79 16.30 174.79 21.53 169.99 C 24.61 167.17 27.31 163.95 30.05 160.80 C 30.75 160.01 31.18 159.87 32.12 160.25 C 41.05 163.80 50.29 166.09 59.96 166.32 C 70.25 166.55 80.16 164.61 89.69 160.85 C 104.95 154.83 117.09 145.03 126.02 131.46 C 132.63 121.39 136.61 110.35 138.23 98.48 C 139.10 92.16 139.46 85.83 139.12 79.45 C 139.09 79.00 139.28 78.47 139.52 78.07 C 144.59 69.71 146.94 60.56 147.64 50.95 C 148.61 37.59 146.71 24.50 143.70 11.52 C 142.82 7.70 141.81 3.89 141.00 0.00 C 142.25 2.11 143.54 4.20 144.73 6.34 C 155.02 24.85 161.15 44.65 163.73 65.55 C 163.75 65.72 163.74 65.89 163.79 66.05 C 165.13 71.32 162.82 75.71 160.25 80.02 C 159.49 81.30 158.57 82.49 157.72 83.72 C 157.78 83.79 157.83 83.85 157.89 83.91"/></symbol></defs></svg>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="crestSym" viewBox="660 455 345 415"><path d="M 682.648438 693.085938 C 677.675781 696.320312 672.703125 699.554688 667.523438 702.925781 C 666.941406 700.101562 666.667969 697.742188 668.441406 695.171875 C 675.261719 685.277344 682.390625 675.660156 690.917969 667.144531 C 691.324219 666.738281 691.679688 666.277344 691.804688 665.363281 C 683.066406 669.179688 674.328125 672.992188 665.242188 676.960938 C 665.242188 671.570312 665.007812 666.320312 665.296875 661.101562 C 665.746094 652.957031 666.597656 644.828125 667.175781 636.6875 C 667.34375 634.355469 668.15625 633.21875 670.648438 632.679688 C 679.125 630.835938 687.527344 628.667969 695.957031 626.613281 C 696.417969 626.503906 696.859375 626.316406 698.042969 625.921875 C 688.269531 624.265625 679.257812 622.734375 669.808594 621.132812 C 670.839844 616.765625 671.523438 612.402344 672.917969 608.277344 C 676.210938 598.542969 679.851562 588.921875 683.328125 579.242188 C 684.015625 577.320312 684.90625 576.566406 687.25 577.082031 C 694.964844 578.769531 702.757812 580.105469 710.519531 581.574219 C 710.898438 581.644531 711.289062 581.652344 711.886719 581.28125 C 704.683594 576.078125 697.480469 570.875 690.066406 565.523438 C 698.96875 549.429688 709.648438 534.847656 722.734375 521.773438 C 730.566406 527.972656 738.210938 534.023438 745.855469 540.074219 C 745.984375 539.984375 746.109375 539.894531 746.238281 539.804688 C 743.835938 535.582031 741.433594 531.355469 739.03125 527.132812 C 736.925781 523.441406 734.890625 519.710938 732.679688 516.082031 C 731.683594 514.445312 731.933594 513.53125 733.417969 512.320312 C 747.675781 500.652344 763.457031 491.5625 780.359375 484.347656 C 782.839844 483.289062 785.316406 482.222656 788.019531 481.0625 C 792.117188 491.121094 796.125 500.972656 800.136719 510.824219 C 800.34375 510.78125 800.550781 510.742188 800.757812 510.703125 C 800.492188 503.105469 800.234375 495.511719 799.964844 487.917969 C 799.855469 484.855469 799.648438 481.796875 799.667969 478.738281 C 799.671875 478.035156 800.257812 476.878906 800.820312 476.703125 C 811.429688 473.367188 822.070312 470.144531 832.710938 466.910156 C 832.9375 466.84375 833.207031 466.902344 833.792969 466.902344 C 835.097656 475.390625 836.414062 483.910156 837.722656 492.429688 C 837.875 492.453125 838.027344 492.480469 838.179688 492.507812 C 838.816406 489.175781 839.496094 485.851562 840.082031 482.515625 C 841.011719 477.242188 841.871094 471.960938 842.777344 466.683594 C 842.972656 465.527344 843.089844 464.53125 844.742188 464.234375 C 858.746094 461.714844 872.835938 460.160156 887.082031 460.179688 C 887.410156 460.179688 887.738281 460.253906 888.375 460.328125 C 885.914062 470.476562 883.476562 480.5 881.042969 490.527344 C 881.132812 490.582031 881.226562 490.632812 881.320312 490.6875 C 881.609375 490.304688 881.949219 489.949219 882.183594 489.535156 C 887.453125 480.300781 892.683594 471.046875 898.03125 461.859375 C 898.464844 461.113281 899.699219 460.351562 900.527344 460.390625 C 918.941406 461.269531 936.90625 464.789062 954.941406 469.773438 C 948 480.191406 941.179688 490.421875 934.363281 500.652344 C 934.441406 500.757812 934.519531 500.859375 934.597656 500.964844 C 935.078125 500.617188 935.585938 500.304688 936.035156 499.925781 C 945.769531 491.683594 955.488281 483.417969 965.269531 475.226562 C 965.984375 474.628906 967.351562 474.089844 968.109375 474.367188 C 979.519531 478.53125 990 484.421875 1000.167969 491.957031 C 997.632812 493.121094 995.441406 494.144531 993.238281 495.136719 C 980.253906 500.980469 967.378906 507.140625 956.871094 516.949219 C 950.6875 522.722656 945.246094 529.3125 939.722656 535.75 C 938.335938 537.367188 937.457031 537.652344 935.574219 536.890625 C 917.613281 529.621094 899.042969 524.921875 879.585938 524.464844 C 858.890625 523.980469 838.957031 527.957031 819.796875 535.652344 C 789.121094 547.972656 764.6875 568.027344 746.742188 595.796875 C 733.433594 616.386719 725.4375 638.984375 722.171875 663.265625 C 720.4375 676.191406 719.710938 689.160156 720.394531 702.203125 C 720.441406 703.136719 720.070312 704.210938 719.578125 705.03125 C 709.382812 722.140625 704.667969 740.855469 703.261719 760.53125 C 701.308594 787.867188 705.117188 814.652344 711.171875 841.207031 C 712.960938 849.035156 714.980469 856.816406 716.609375 864.777344 C 714.105469 860.457031 711.503906 856.191406 709.109375 851.808594 C 688.414062 813.9375 676.09375 773.414062 670.90625 730.644531 C 670.867188 730.308594 670.871094 729.960938 670.789062 729.632812 C 668.089844 718.84375 672.738281 709.859375 677.886719 701.039062 C 679.417969 698.417969 681.277344 695.984375 682.984375 693.464844 C 682.871094 693.339844 682.757812 693.210938 682.648438 693.085938 "/></symbol></defs></svg>
-<header class="chrome"><span class="mono">Full Circle × HEXIS</span><span class="reps" id="reps" aria-label="Reading progress"></span></header>
-<section class="cover" id="cover">
- <div class="ghostword" aria-hidden="true">HEXIS</div>
- <div>
-  <svg class="build" viewBox="660 455 351 434" role="img" aria-label="HEXIS emblem">
-   <path id="crest" d="M 682.648438 693.085938 C 677.675781 696.320312 672.703125 699.554688 667.523438 702.925781 C 666.941406 700.101562 666.667969 697.742188 668.441406 695.171875 C 675.261719 685.277344 682.390625 675.660156 690.917969 667.144531 C 691.324219 666.738281 691.679688 666.277344 691.804688 665.363281 C 683.066406 669.179688 674.328125 672.992188 665.242188 676.960938 C 665.242188 671.570312 665.007812 666.320312 665.296875 661.101562 C 665.746094 652.957031 666.597656 644.828125 667.175781 636.6875 C 667.34375 634.355469 668.15625 633.21875 670.648438 632.679688 C 679.125 630.835938 687.527344 628.667969 695.957031 626.613281 C 696.417969 626.503906 696.859375 626.316406 698.042969 625.921875 C 688.269531 624.265625 679.257812 622.734375 669.808594 621.132812 C 670.839844 616.765625 671.523438 612.402344 672.917969 608.277344 C 676.210938 598.542969 679.851562 588.921875 683.328125 579.242188 C 684.015625 577.320312 684.90625 576.566406 687.25 577.082031 C 694.964844 578.769531 702.757812 580.105469 710.519531 581.574219 C 710.898438 581.644531 711.289062 581.652344 711.886719 581.28125 C 704.683594 576.078125 697.480469 570.875 690.066406 565.523438 C 698.96875 549.429688 709.648438 534.847656 722.734375 521.773438 C 730.566406 527.972656 738.210938 534.023438 745.855469 540.074219 C 745.984375 539.984375 746.109375 539.894531 746.238281 539.804688 C 743.835938 535.582031 741.433594 531.355469 739.03125 527.132812 C 736.925781 523.441406 734.890625 519.710938 732.679688 516.082031 C 731.683594 514.445312 731.933594 513.53125 733.417969 512.320312 C 747.675781 500.652344 763.457031 491.5625 780.359375 484.347656 C 782.839844 483.289062 785.316406 482.222656 788.019531 481.0625 C 792.117188 491.121094 796.125 500.972656 800.136719 510.824219 C 800.34375 510.78125 800.550781 510.742188 800.757812 510.703125 C 800.492188 503.105469 800.234375 495.511719 799.964844 487.917969 C 799.855469 484.855469 799.648438 481.796875 799.667969 478.738281 C 799.671875 478.035156 800.257812 476.878906 800.820312 476.703125 C 811.429688 473.367188 822.070312 470.144531 832.710938 466.910156 C 832.9375 466.84375 833.207031 466.902344 833.792969 466.902344 C 835.097656 475.390625 836.414062 483.910156 837.722656 492.429688 C 837.875 492.453125 838.027344 492.480469 838.179688 492.507812 C 838.816406 489.175781 839.496094 485.851562 840.082031 482.515625 C 841.011719 477.242188 841.871094 471.960938 842.777344 466.683594 C 842.972656 465.527344 843.089844 464.53125 844.742188 464.234375 C 858.746094 461.714844 872.835938 460.160156 887.082031 460.179688 C 887.410156 460.179688 887.738281 460.253906 888.375 460.328125 C 885.914062 470.476562 883.476562 480.5 881.042969 490.527344 C 881.132812 490.582031 881.226562 490.632812 881.320312 490.6875 C 881.609375 490.304688 881.949219 489.949219 882.183594 489.535156 C 887.453125 480.300781 892.683594 471.046875 898.03125 461.859375 C 898.464844 461.113281 899.699219 460.351562 900.527344 460.390625 C 918.941406 461.269531 936.90625 464.789062 954.941406 469.773438 C 948 480.191406 941.179688 490.421875 934.363281 500.652344 C 934.441406 500.757812 934.519531 500.859375 934.597656 500.964844 C 935.078125 500.617188 935.585938 500.304688 936.035156 499.925781 C 945.769531 491.683594 955.488281 483.417969 965.269531 475.226562 C 965.984375 474.628906 967.351562 474.089844 968.109375 474.367188 C 979.519531 478.53125 990 484.421875 1000.167969 491.957031 C 997.632812 493.121094 995.441406 494.144531 993.238281 495.136719 C 980.253906 500.980469 967.378906 507.140625 956.871094 516.949219 C 950.6875 522.722656 945.246094 529.3125 939.722656 535.75 C 938.335938 537.367188 937.457031 537.652344 935.574219 536.890625 C 917.613281 529.621094 899.042969 524.921875 879.585938 524.464844 C 858.890625 523.980469 838.957031 527.957031 819.796875 535.652344 C 789.121094 547.972656 764.6875 568.027344 746.742188 595.796875 C 733.433594 616.386719 725.4375 638.984375 722.171875 663.265625 C 720.4375 676.191406 719.710938 689.160156 720.394531 702.203125 C 720.441406 703.136719 720.070312 704.210938 719.578125 705.03125 C 709.382812 722.140625 704.667969 740.855469 703.261719 760.53125 C 701.308594 787.867188 705.117188 814.652344 711.171875 841.207031 C 712.960938 849.035156 714.980469 856.816406 716.609375 864.777344 C 714.105469 860.457031 711.503906 856.191406 709.109375 851.808594 C 688.414062 813.9375 676.09375 773.414062 670.90625 730.644531 C 670.867188 730.308594 670.871094 729.960938 670.789062 729.632812 C 668.089844 718.84375 672.738281 709.859375 677.886719 701.039062 C 679.417969 698.417969 681.277344 695.984375 682.984375 693.464844 C 682.871094 693.339844 682.757812 693.210938 682.648438 693.085938 "/>
-   <path id="face" d="M 995.019531 565.199219 C 995.019531 571.34375 995.117188 577.199219 995 583.046875 C 994.550781 606.265625 993.628906 629.480469 993.71875 652.695312 C 993.757812 663.441406 995.390625 674.222656 996.886719 684.90625 C 999.796875 705.710938 1003.117188 726.457031 1006.261719 747.230469 C 1006.375 747.976562 1006.417969 748.734375 1006.523438 749.804688 C 1005.898438 749.449219 1005.46875 749.28125 1005.125 749 C 999.457031 744.378906 993.75 739.804688 988.191406 735.050781 C 987.289062 734.28125 986.832031 732.765625 986.558594 731.511719 C 983.265625 716.398438 979.992188 701.277344 976.871094 686.125 C 976.414062 683.925781 975.484375 682.527344 973.449219 681.886719 C 965.683594 679.4375 957.992188 676.664062 950.101562 674.707031 C 939.394531 672.050781 928.527344 670.023438 917.722656 667.746094 C 916.816406 667.554688 915.878906 667.523438 914.535156 667.371094 C 915.015625 670.855469 915.4375 674.179688 915.949219 677.492188 C 916.554688 681.441406 917.351562 685.363281 917.847656 689.324219 C 918.144531 691.703125 919.234375 693.332031 921.117188 694.746094 C 927.597656 699.621094 935.042969 702.53125 942.503906 705.398438 C 949.492188 708.082031 956.5 710.707031 963.53125 713.265625 C 965.046875 713.816406 965.796875 714.527344 966.089844 716.242188 C 973.316406 758.996094 980.613281 801.738281 987.917969 844.476562 C 989.910156 856.128906 991.976562 867.773438 993.988281 879.421875 C 994.269531 881.054688 994.460938 882.699219 994.226562 884.523438 C 988.960938 878.789062 983.777344 872.988281 978.421875 867.339844 C 961.21875 849.199219 943.980469 831.082031 926.699219 813.015625 C 906.535156 791.933594 889.367188 768.929688 879.246094 741.175781 C 874.445312 728.011719 869.160156 715.011719 863.835938 702.042969 C 862.238281 698.144531 859.996094 694.441406 857.59375 690.96875 C 856.421875 689.277344 854.339844 688.011719 852.414062 687.085938 C 846.058594 684.039062 839.609375 681.191406 833.152344 678.363281 C 830.953125 677.402344 829.832031 675.859375 829.664062 673.53125 C 829.320312 668.792969 829.011719 664.050781 828.605469 659.316406 C 828.464844 657.640625 829.109375 656.707031 830.589844 655.9375 C 839.863281 651.109375 849.15625 646.320312 858.320312 641.300781 C 887.328125 625.410156 916.332031 609.503906 945.242188 593.4375 C 961.066406 584.640625 976.707031 575.503906 992.433594 566.53125 C 993.230469 566.074219 994.070312 565.6875 995.019531 565.199219 "/>
-   <path id="helmet" d="M 774.398438 646.988281 C 782.074219 607.171875 824.828125 568.398438 878.695312 574.304688 C 835.117188 581.375 794.1875 607.882812 774.398438 646.988281 M 944.542969 868.945312 C 941.28125 858.839844 938.050781 848.726562 934.726562 838.644531 C 932.515625 831.933594 929.019531 826.058594 923.914062 821.015625 C 918.71875 815.882812 913.820312 810.421875 909.050781 804.882812 C 896.679688 790.527344 885.652344 775.253906 877.707031 757.925781 C 870.644531 742.523438 864.570312 726.726562 859.75 710.507812 C 856.925781 701.007812 851.320312 694.445312 842.644531 690.121094 C 838.234375 687.921875 833.816406 685.707031 829.585938 683.191406 C 827.9375 682.214844 825.894531 680.566406 825.578125 678.925781 C 824.234375 671.949219 823.320312 664.878906 822.574219 657.808594 C 822.296875 655.175781 823.644531 653.058594 826.210938 651.605469 C 839.59375 644.019531 852.929688 636.339844 866.226562 628.601562 C 887.839844 616.027344 909.425781 603.410156 930.980469 590.738281 C 934.59375 588.613281 937.996094 586.136719 941.664062 583.710938 C 940.632812 582.804688 939.964844 582.144531 939.226562 581.585938 C 937.804688 580.503906 936.402344 579.386719 934.890625 578.445312 C 910.222656 563.109375 883.359375 558.722656 855.011719 563.261719 C 828.882812 567.441406 806.578125 579.367188 788.601562 598.839844 C 765.777344 623.566406 755.339844 652.554688 760.640625 686.207031 C 763.191406 702.386719 766.964844 718.378906 770.289062 734.433594 C 771.246094 739.054688 772.566406 743.601562 773.65625 747.933594 C 778.410156 746.457031 782.777344 744.75 787.304688 743.792969 C 791.847656 742.832031 796.488281 743.21875 801.765625 745.089844 C 781.460938 749.949219 767.554688 761.488281 759.105469 780.417969 C 760.339844 779.988281 760.984375 779.800781 761.601562 779.542969 C 775 773.949219 788.390625 768.339844 801.785156 762.742188 C 821.316406 754.585938 836.507812 741.292969 848.007812 723.648438 C 850.558594 719.738281 852.964844 715.734375 855.433594 711.773438 C 855.589844 712.277344 855.519531 712.683594 855.410156 713.078125 C 849.917969 732.929688 838.25 748.285156 820.882812 759.085938 C 811.667969 764.816406 801.953125 769.773438 792.308594 774.773438 C 777.914062 782.238281 764.09375 790.523438 752.105469 801.5625 C 749.984375 803.515625 748.054688 805.667969 746.03125 807.730469 C 747.222656 808.007812 748.046875 807.871094 748.859375 807.679688 C 762.488281 804.46875 776.300781 802.707031 790.296875 802.507812 C 817.914062 802.113281 844.03125 808.691406 869.214844 819.636719 C 895.09375 830.882812 917.820312 846.84375 938.625 865.714844 C 940.621094 867.527344 942.636719 869.320312 945.15625 871.589844 C 944.84375 870.226562 944.746094 869.570312 944.542969 868.945312 "/>
-   <path id="arc" d="M 875.105469 537.164062 C 837.257812 537.164062 801.679688 551.816406 774.917969 578.417969 C 758.597656 594.644531 746.757812 614.132812 740 635.40625 L 754.480469 635.40625 C 772.144531 586.128906 819.542969 550.753906 875.105469 550.753906 C 891.878906 550.753906 907.910156 553.984375 922.605469 559.84375 C 922.894531 559.527344 923.1875 559.214844 923.464844 558.886719 C 923.453125 558.902344 924.113281 558.0625 924.390625 557.714844 C 924.667969 557.34375 925.023438 556.871094 925.09375 556.78125 C 925.625 556.0625 926.148438 555.34375 926.667969 554.621094 C 927.539062 553.410156 928.394531 552.1875 929.242188 550.960938 C 929.808594 550.140625 930.371094 549.3125 930.929688 548.488281 C 913.519531 541.070312 894.617188 537.164062 875.105469 537.164062 "/>
-  </svg>
-  <div class="count mono">Rep <b id="rep">00</b> / 12</div>
-  <h1 class="wm">HEXIS</h1>
-  <p class="for mono">Prepared for HEXIS by Full Circle</p>
- </div>
- <p class="cue mono">Scroll</p>
-</section>
+<header class="top">
+  <svg class="lw" viewBox="0 0 279.2 60.6" aria-label="HEXIS"><use href="#wm"/></svg>
+  <nav><a href="#name">The name</a><a href="#system">System</a><a href="#set01">SET 01</a><a href="#campaign">Campaign</a><a href="#content">Content</a><a href="#store">Store</a></nav>
+</header>
 
 <section class="open" aria-label="HEXIS">
   <img src="img/statue.jpg" alt="Marble statue of a Greek warrior, from the HEXIS brand file" width="1600" height="1252">
-  <div class="in"><svg class="lk" viewBox="0 0 288 403" role="img" aria-label="HEXIS logo"><use href="#lk"/></svg></div>
+  <div class="in"><svg class="lk" viewBox="1254 495.7 288 403" role="img" aria-label="HEXIS logo"><svg class="lkm" x="1254" y="495.7" width="267.6" height="332.3" viewBox="343.215 231.926 121.520 150.855"><path class="p-crest" d="M 349.609375 316.375 C 347.808594 317.550781 346.003906 318.722656 344.125 319.945312 C 343.914062 318.921875 343.816406 318.066406 344.457031 317.132812 C 346.933594 313.546875 349.515625 310.058594 352.609375 306.972656 C 352.753906 306.824219 352.882812 306.65625 352.929688 306.324219 C 349.761719 307.707031 346.59375 309.09375 343.296875 310.53125 C 343.296875 308.574219 343.214844 306.671875 343.320312 304.78125 C 343.480469 301.824219 343.789062 298.878906 344 295.929688 C 344.0625 295.082031 344.355469 294.671875 345.261719 294.476562 C 348.332031 293.808594 351.378906 293.019531 354.4375 292.277344 C 354.601562 292.234375 354.765625 292.167969 355.191406 292.023438 C 351.648438 291.421875 348.382812 290.871094 344.953125 290.289062 C 345.328125 288.703125 345.574219 287.121094 346.082031 285.628906 C 347.277344 282.097656 348.597656 278.609375 349.855469 275.101562 C 350.105469 274.402344 350.429688 274.128906 351.277344 274.316406 C 354.074219 274.929688 356.902344 275.414062 359.714844 275.945312 C 359.851562 275.972656 359.992188 275.972656 360.210938 275.839844 C 357.601562 273.953125 354.988281 272.066406 352.300781 270.125 C 355.527344 264.289062 359.398438 259.003906 364.144531 254.265625 C 366.984375 256.511719 369.753906 258.703125 372.527344 260.898438 C 372.574219 260.867188 372.621094 260.832031 372.664062 260.800781 C 371.792969 259.269531 370.925781 257.738281 370.054688 256.207031 C 369.289062 254.867188 368.550781 253.515625 367.75 252.199219 C 367.390625 251.605469 367.480469 251.277344 368.015625 250.835938 C 373.1875 246.605469 378.910156 243.308594 385.039062 240.695312 C 385.9375 240.308594 386.835938 239.921875 387.816406 239.5 C 389.300781 243.148438 390.753906 246.722656 392.207031 250.292969 L 392.433594 250.25 C 392.335938 247.496094 392.242188 244.742188 392.144531 241.988281 C 392.105469 240.878906 392.03125 239.769531 392.039062 238.660156 C 392.039062 238.40625 392.253906 237.984375 392.457031 237.921875 C 396.304688 236.710938 400.160156 235.542969 404.019531 234.371094 C 404.101562 234.347656 404.199219 234.367188 404.410156 234.367188 C 404.886719 237.445312 405.359375 240.535156 405.835938 243.625 C 405.890625 243.632812 405.945312 243.640625 406 243.652344 C 406.234375 242.445312 406.480469 241.238281 406.691406 240.027344 C 407.027344 238.117188 407.339844 236.203125 407.667969 234.289062 C 407.738281 233.871094 407.78125 233.507812 408.378906 233.402344 C 413.457031 232.488281 418.566406 231.925781 423.734375 231.929688 C 423.851562 231.929688 423.972656 231.957031 424.203125 231.984375 C 423.308594 235.664062 422.425781 239.296875 421.542969 242.933594 C 421.574219 242.953125 421.609375 242.972656 421.644531 242.992188 C 421.75 242.855469 421.871094 242.722656 421.957031 242.574219 C 423.867188 239.226562 425.765625 235.871094 427.703125 232.539062 C 427.859375 232.269531 428.308594 231.992188 428.605469 232.007812 C 435.285156 232.324219 441.796875 233.601562 448.335938 235.410156 C 445.820312 239.1875 443.347656 242.894531 440.875 246.605469 L 440.960938 246.71875 C 441.136719 246.59375 441.316406 246.480469 441.480469 246.34375 C 445.011719 243.355469 448.535156 240.355469 452.082031 237.386719 C 452.339844 237.167969 452.835938 236.976562 453.109375 237.074219 C 457.25 238.585938 461.046875 240.722656 464.734375 243.453125 C 463.816406 243.875 463.023438 244.246094 462.222656 244.605469 C 457.515625 246.722656 452.847656 248.957031 449.035156 252.515625 C 446.792969 254.605469 444.820312 256.996094 442.820312 259.332031 C 442.316406 259.917969 441.996094 260.019531 441.316406 259.746094 C 434.800781 257.109375 428.070312 255.40625 421.015625 255.238281 C 413.511719 255.0625 406.28125 256.503906 399.335938 259.292969 C 388.214844 263.761719 379.355469 271.035156 372.847656 281.101562 C 368.023438 288.566406 365.125 296.761719 363.941406 305.566406 C 363.3125 310.25 363.046875 314.953125 363.296875 319.683594 C 363.3125 320.019531 363.179688 320.410156 363 320.707031 C 359.304688 326.910156 357.59375 333.695312 357.085938 340.828125 C 356.375 350.742188 357.757812 360.453125 359.953125 370.082031 C 360.601562 372.921875 361.332031 375.742188 361.921875 378.628906 C 361.015625 377.0625 360.074219 375.515625 359.203125 373.925781 C 351.699219 360.195312 347.234375 345.5 345.351562 329.996094 C 345.335938 329.871094 345.339844 329.746094 345.3125 329.628906 C 344.332031 325.714844 346.019531 322.457031 347.886719 319.261719 C 348.441406 318.308594 349.113281 317.425781 349.730469 316.515625 C 349.691406 316.46875 349.652344 316.421875 349.609375 316.375 "/><path class="p-face" d="M 460.660156 269.765625 C 460.660156 271.941406 460.695312 274.011719 460.65625 276.082031 C 460.496094 284.300781 460.171875 292.515625 460.203125 300.734375 C 460.214844 304.535156 460.792969 308.351562 461.324219 312.132812 C 462.351562 319.496094 463.527344 326.839844 464.640625 334.191406 C 464.679688 334.457031 464.695312 334.722656 464.734375 335.101562 C 464.511719 334.976562 464.359375 334.917969 464.238281 334.816406 C 462.234375 333.183594 460.214844 331.5625 458.246094 329.882812 C 457.925781 329.609375 457.765625 329.070312 457.667969 328.628906 C 456.503906 323.277344 455.34375 317.925781 454.238281 312.566406 C 454.078125 311.785156 453.75 311.292969 453.027344 311.0625 C 450.28125 310.195312 447.558594 309.21875 444.765625 308.523438 C 440.976562 307.582031 437.128906 306.863281 433.304688 306.058594 C 432.984375 305.992188 432.652344 305.980469 432.175781 305.925781 C 432.347656 307.160156 432.496094 308.335938 432.675781 309.507812 C 432.890625 310.90625 433.171875 312.296875 433.347656 313.695312 C 433.457031 314.539062 433.839844 315.117188 434.507812 315.617188 C 436.800781 317.339844 439.433594 318.371094 442.074219 319.386719 C 444.546875 320.335938 447.027344 321.265625 449.519531 322.171875 C 450.054688 322.367188 450.320312 322.617188 450.421875 323.222656 C 452.980469 338.355469 455.5625 353.484375 458.148438 368.609375 C 458.855469 372.734375 459.585938 376.855469 460.296875 380.976562 C 460.398438 381.554688 460.464844 382.136719 460.382812 382.78125 C 458.519531 380.753906 456.683594 378.699219 454.789062 376.703125 C 448.699219 370.28125 442.597656 363.867188 436.480469 357.472656 C 429.347656 350.011719 423.269531 341.871094 419.6875 332.050781 C 417.988281 327.390625 416.117188 322.789062 414.234375 318.199219 C 413.667969 316.820312 412.875 315.507812 412.023438 314.277344 C 411.609375 313.679688 410.871094 313.230469 410.191406 312.90625 C 407.941406 311.828125 405.660156 310.816406 403.375 309.816406 C 402.59375 309.476562 402.199219 308.929688 402.136719 308.105469 C 402.015625 306.429688 401.90625 304.753906 401.765625 303.074219 C 401.714844 302.484375 401.941406 302.152344 402.46875 301.878906 C 405.75 300.171875 409.035156 298.476562 412.28125 296.699219 C 422.546875 291.074219 432.8125 285.445312 443.046875 279.761719 C 448.644531 276.648438 454.179688 273.414062 459.746094 270.238281 C 460.03125 270.074219 460.324219 269.9375 460.660156 269.765625 "/><path class="p-helmet" d="M 382.578125 298.714844 C 385.296875 284.621094 400.425781 270.898438 419.492188 272.988281 C 404.070312 275.492188 389.582031 284.871094 382.578125 298.714844 M 442.796875 377.269531 C 441.644531 373.691406 440.5 370.113281 439.324219 366.542969 C 438.539062 364.167969 437.300781 362.089844 435.496094 360.308594 C 433.65625 358.488281 431.925781 356.558594 430.234375 354.597656 C 425.859375 349.515625 421.953125 344.109375 419.140625 337.976562 C 416.640625 332.527344 414.492188 326.933594 412.789062 321.195312 C 411.789062 317.832031 409.804688 315.511719 406.734375 313.980469 C 405.171875 313.199219 403.609375 312.417969 402.109375 311.527344 C 401.527344 311.179688 400.804688 310.597656 400.691406 310.015625 C 400.21875 307.546875 399.894531 305.046875 399.628906 302.542969 C 399.53125 301.609375 400.007812 300.863281 400.914062 300.347656 C 405.652344 297.660156 410.371094 294.945312 415.078125 292.207031 C 422.726562 287.753906 430.367188 283.289062 437.996094 278.804688 C 439.277344 278.054688 440.480469 277.175781 441.777344 276.316406 C 441.414062 275.996094 441.175781 275.765625 440.917969 275.566406 C 440.414062 275.183594 439.917969 274.785156 439.382812 274.453125 C 430.652344 269.027344 421.144531 267.472656 411.109375 269.078125 C 401.863281 270.558594 393.96875 274.78125 387.605469 281.671875 C 379.527344 290.421875 375.832031 300.683594 377.710938 312.59375 C 378.613281 318.320312 379.949219 323.980469 381.125 329.664062 C 381.464844 331.296875 381.929688 332.90625 382.316406 334.441406 C 384 333.917969 385.542969 333.3125 387.148438 332.976562 C 388.753906 332.636719 390.398438 332.769531 392.265625 333.433594 C 385.078125 335.152344 380.15625 339.238281 377.167969 345.9375 C 377.601562 345.785156 377.832031 345.71875 378.050781 345.628906 C 382.792969 343.648438 387.53125 341.660156 392.273438 339.683594 C 399.183594 336.792969 404.5625 332.089844 408.632812 325.847656 C 409.535156 324.460938 410.382812 323.042969 411.257812 321.644531 C 411.316406 321.820312 411.289062 321.964844 411.25 322.105469 C 409.308594 329.128906 405.175781 334.566406 399.03125 338.386719 C 395.769531 340.414062 392.332031 342.167969 388.917969 343.941406 C 383.824219 346.582031 378.933594 349.515625 374.691406 353.421875 C 373.9375 354.113281 373.253906 354.875 372.539062 355.605469 C 372.960938 355.703125 373.253906 355.652344 373.539062 355.585938 C 378.363281 354.449219 383.253906 353.824219 388.207031 353.753906 C 397.980469 353.617188 407.222656 355.945312 416.136719 359.816406 C 425.296875 363.796875 433.339844 369.449219 440.703125 376.125 C 441.410156 376.769531 442.121094 377.402344 443.015625 378.203125 C 442.90625 377.722656 442.867188 377.492188 442.796875 377.269531 "/><path class="p-arc" d="M 418.222656 259.84375 C 404.828125 259.84375 392.234375 265.027344 382.761719 274.445312 C 376.988281 280.1875 372.796875 287.085938 370.40625 294.613281 L 375.53125 294.613281 C 381.78125 277.171875 398.558594 264.652344 418.222656 264.652344 C 424.160156 264.652344 429.832031 265.796875 435.03125 267.871094 C 435.136719 267.757812 435.238281 267.648438 435.335938 267.53125 C 435.332031 267.535156 435.566406 267.238281 435.664062 267.117188 C 435.761719 266.984375 435.890625 266.820312 435.914062 266.785156 C 436.101562 266.53125 436.289062 266.277344 436.472656 266.023438 C 436.78125 265.59375 437.082031 265.160156 437.382812 264.726562 C 437.582031 264.4375 437.78125 264.144531 437.980469 263.851562 C 431.820312 261.226562 425.128906 259.84375 418.222656 259.84375 "/></svg><g class="lkw"><path transform="translate(1263.100 898.461)" d="M 60.58 0 L 45.42 0 L 45.42 -22.72 L 15.14 -22.72 L 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 L 15.14 -37.86 L 45.42 -37.86 L 45.42 -60.58 L 60.58 -60.58 Z M 60.58 0 "/><path transform="translate(1330.015 898.461)" d="M 56.78 -60.58 L 56.78 -45.42 L 15.14 -45.42 L 15.14 -37.86 L 53 -37.86 L 53 -22.72 L 15.14 -22.72 L 15.14 -15.14 L 56.78 -15.14 L 56.78 0 L 0 0 L 0 -60.58 Z M 56.78 -60.58 "/><path transform="translate(1393.132 898.461)" d="M 40.05 -30.28 L 64.36 0 L 44.83 0 L 30.28 -18.14 L 15.75 0 L -3.78 0 L 20.52 -30.28 L -3.78 -60.58 L 15.75 -60.58 L 30.28 -42.44 L 44.83 -60.58 L 64.36 -60.58 Z M 40.05 -30.28 "/><path transform="translate(1460.048 898.461)" d="M 15.14 0 L 0 0 L 0 -60.58 L 15.14 -60.58 Z M 15.14 0 "/><path transform="translate(1481.526 898.461)" d="M 41.64 0 L 0 0 L 0 -15.14 L 41.64 -15.14 C 42.67 -15.14 43.55 -15.51 44.30 -16.25 C 45.05 -17 45.42 -17.89 45.42 -18.92 C 45.42 -19.96 45.05 -20.85 44.30 -21.59 C 43.55 -22.34 42.67 -22.72 41.64 -22.72 L 18.92 -22.72 C 13.70 -22.72 9.24 -24.57 5.55 -28.27 C 1.85 -31.96 0 -36.42 0 -41.64 C 0 -46.87 1.85 -51.33 5.55 -55.03 C 9.24 -58.73 13.70 -60.58 18.92 -60.58 L 60.58 -60.58 L 60.58 -45.42 L 18.92 -45.42 C 17.89 -45.42 17 -45.05 16.25 -44.30 C 15.51 -43.55 15.14 -42.67 15.14 -41.64 C 15.14 -40.61 15.51 -39.72 16.25 -38.97 C 17 -38.23 17.89 -37.86 18.92 -37.86 L 41.64 -37.86 C 46.87 -37.86 51.33 -36.01 55.03 -32.31 C 58.73 -28.61 60.58 -24.15 60.58 -18.92 C 60.58 -13.70 58.73 -9.24 55.03 -5.55 C 51.33 -1.85 46.87 0 41.64 0 Z M 41.64 0 "/></g></svg></div>
   <div class="tl m"><span>Prepared for HEXIS</span><span>Full Circle Studio · Cairo</span></div>
 </section>
+<script>
+(function(){
+  var o=document.querySelector('.open'),svg=o&&o.querySelector('.lk');if(!svg||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var g=svg.querySelector('.lkm'),ctm=g.querySelector('path').getScreenCTM(),u=ctm&&ctm.a||1;
+  /* the outline is as thin on screen as the intro's at every size (1.6 units at 250px there, about 1.1px) */
+  o.style.setProperty('--sw',(1.14/u).toFixed(3));
+  g.querySelectorAll('path').forEach(function(p){try{p.style.setProperty('--L',Math.ceil(p.getTotalLength()))}catch(e){p.style.setProperty('--L',3000)}});
+  o.classList.add('anim');requestAnimationFrame(function(){o.classList.add('go')});
+  /* when the letters are in, the logo goes back to the plain static one */
+  svg.querySelector('.lkw').addEventListener('animationend',function(){o.classList.remove('anim','go')});
+})();
+</script>
 
 <!-- 01 THE NAME -->
 <section class="band" id="name">
@@ -319,6 +791,7 @@ p{margin:0 0 1em;max-width:60ch}
     <svg class="word" viewBox="0 0 279.2 60.6" role="img" aria-label="HEXIS"><use href="#wm"/></svg>
     <div class="def">
       <div class="m muted">Ancient Greek · noun</div>
+      <p class="big">A state you hold because you built it, one repetition at a time.</p>
     </div>
 
     <div class="chain" aria-label="HEXIS became habitus, then habit">
@@ -365,13 +838,14 @@ p{margin:0 0 1em;max-width:60ch}
     <div class="typ">
       <div><span class="m">Headlines</span><span class="s" style="font-family:var(--d)">Aa</span><span><b>Relidux</b> <span class="muted">· short, uppercase, never body text</span></span></div>
       <div><span class="m">Body</span><span class="s" style="font-family:var(--b);font-weight:500">Aa</span><span><b>Barlow</b> <span class="muted">· everything you read</span></span></div>
+      <div><span class="m">Specs</span><span class="s" style="font-family:var(--m)">Aa</span><span><b>IBM Plex Mono</b> <span class="muted">· sizes, codes, counts</span></span></div>
     </div>
   </div>
 </section>
 <div class="pband" aria-label="The HEXIS crest pattern"><div class="run"><img src="assets/pattern.svg" alt=""><img src="assets/pattern.svg" alt=""></div></div>
 <section class="band" id="pattern-b" style="padding-top:clamp(40px,6vw,72px)">
   <div class="wrap">
-    <div class="sec m"><span>Pattern · option B</span></div>
+    <div class="sec m"><span>Pattern · option B</span><span>A suggestion</span></div>
     <h2 class="d" style="font-size:clamp(32px,5vw,64px);margin-bottom:clamp(24px,4vw,40px)">Armour.</h2>
     <div class="arm">
       <svg viewBox="0 0 600 400" role="img" aria-label="Armour pattern, tone on tone in Onyx"><defs><pattern id="pa1" patternUnits="userSpaceOnUse" width="87.50" height="142.37"><use href="#bl" x="-43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="0.00" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/></pattern></defs><rect width="600" height="400" fill="#0C0C0C"/><rect width="600" height="400" fill="url(#pa1)"/></svg>
@@ -390,16 +864,134 @@ p{margin:0 0 1em;max-width:60ch}
 <!-- 03 SET 01 -->
 <section class="band" id="set01">
   <div class="wrap">
-    <div class="sec m"><span>03 · SET 01</span><span>Campaign</span></div>
+    <div class="sec m"><span>03 · SET 01</span><span>The shoot</span></div>
     <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">The arena.</h2>
-    <div class="camp"><figure class="w"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"></figure><div class="c2 r"><img src="img/c_sprint.jpg" alt="Athlete sprinting up the steps of a stone amphitheatre" width="1672" height="941" loading="lazy"><img src="img/c_bust.jpg" alt="Marble bust wearing the HEXIS oxblood tee on a plinth of weight plates" width="1040" height="1300" loading="lazy"></div><div class="c3"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell" width="1045" height="1400" loading="lazy"><img src="img/c_street.jpg" alt="Athlete leaving the gym at dawn with a HEXIS duffel" width="1050" height="1400" loading="lazy"><img src="img/c_back.jpg" alt="The back of the oxblood HEXIS tee after a set" width="1050" height="1400" loading="lazy"></div></div>
+    <div class="camp"><figure class="w"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"></figure><div class="c3"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell" width="1045" height="1400" loading="lazy"><img src="img/c_street.jpg" alt="Athlete leaving the gym at dawn with a HEXIS duffel" width="1050" height="1400" loading="lazy"><img src="img/c_back.jpg" alt="The back of the oxblood HEXIS tee after a set" width="1050" height="1400" loading="lazy"></div><div class="c2"><img src="img/c_bust.jpg" alt="Marble bust wearing the HEXIS oxblood tee on a plinth of weight plates" width="1040" height="1300" loading="lazy"><img src="img/c_sprint.jpg" alt="Athlete sprinting up the steps of a stone amphitheatre" width="1672" height="941" loading="lazy"></div></div>
   </div>
 </section>
 
-<!-- 04 CONTENT -->
+<!-- 04 CAMPAIGN -->
+<section class="band cv" id="campaign">
+  <div class="wrap">
+    <div class="sec m"><span>04 · Campaign</span><span>A film series in four episodes</span></div>
+    <h2 class="d cvh">Arcs end.<br>Habits don<span class="ap">’</span>t.</h2>
+    <div class="lbox" data-go role="img" aria-label="Teaser: the iron gate of a stone arena opens onto first light">
+      <div class="dawn"></div>
+      <div class="gate"><i><span class="pl"><span class="pt">Opens</span><span class="m">5:00 AM</span></span></i><i></i></div>
+      <span class="tc" style="z-index:2">EP 00 · The sound · 00:01</span>
+      <div class="sbt"><span class="y">Thirty-one years. Same gate. Every morning.</span></div>
+    </div>
+    <div class="cvl">
+      <p class="big">Every November, the internet starts a winter arc. By February, the gyms are empty again.</p>
+      <div><p class="muted">The ones still there at 5 AM in February are not on an arc. They are in a habit, which is exactly what HEXIS means. Four short films, told by the man who has unlocked the same arena every morning for thirty-one years.</p>
+      <p class="src">Strava’s data puts the biggest drop in workouts in the second week of January. They call it Quitter’s Day.</p></div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">Every gym film tells the same story.</h3>
+      <div class="vsg">
+        <div class="hd m"></div><div class="hd m">The usual</div><div class="hd m">HEXIS</div>
+        <div class="k m">The story</div><div class="u">A bad week, then a transformation.</div><div class="h">The same morning, for thirty-one years.</div>
+        <div class="k m">The mentor</div><div class="u">A stranger with a nice car.</div><div class="h">Am Fathy, 64. He has unlocked the arena gate every morning for thirty-one years.</div>
+        <div class="k m">The product</div><div class="u">Revealed in the last ten seconds, black on black.</div><div class="h">Handed out as a uniform. Only to the ones still here in February.</div>
+        <div class="k m">The drop</div><div class="u">Tomorrow, 9 PM.</div><div class="h">5:00 AM. If you are up, you are in.</div>
+      </div>
+    </div>
+
+    <div class="cvb twin fat">
+      <figure class="fr p45"><span class="tc">Am Fathy · 64</span><img src="img/k5_keyart.jpg" width="1280" height="1589" alt="Am Fathy from behind, unlocking the arena gate at dawn" loading="lazy"></figure>
+      <div>
+        <h3 class="d cvt">Am Fathy.</h3>
+        <p>Sixty-four. The keeper of the arena. For thirty-one years he has unlocked its gate before sunrise.</p>
+        <p class="muted">He did not buy his way here. He repeated his way here. He is not the coach of the story. He is the habit.</p>
+        <div class="facts">
+          <div><span class="m">On screen</span><span>His hands, his back, his keys. Almost never his face.</span></div>
+          <div><span class="m">His voice</span><span>Real. Recorded, never generated.</span></div>
+          <div><span class="m">His arena</span><span>The stone arena from SET 01. The steps are worn hollow in the middle. Nobody did that in one day.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">Same frame.<br>Four Mondays.</h3>
+      <p class="cvs">One camera on the top rim of the arena, the same minute, four Mondays from January 4 to February 1. Nobody has to say anything.</p>
+      <div class="wks"><figure class="fr"><span class="tc">Jan 4 · 47</span><img src="img/k2_w1.jpg" width="1920" height="1072" alt="Jan 4, 47 people" loading="lazy"></figure><figure class="fr"><span class="tc">Jan 11 · 31</span><img src="img/k2_w2.jpg" width="1920" height="1072" alt="Jan 11, 31 people" loading="lazy"></figure><figure class="fr"><span class="tc">Jan 18 · 12</span><img src="img/k2_w3.jpg" width="1920" height="1072" alt="Jan 18, 12 people" loading="lazy"></figure><figure class="fr"><span class="tc">Feb 1 · 3</span><img src="img/k2_w4.jpg" width="1920" height="1072" alt="Feb 1, 3 people" loading="lazy"></figure></div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">Four episodes.</h3>
+      <p class="cvs">Every episode opens on the same shot: the gate opening at dawn. Same frame, same sound, four times. The format is a habit too. And on the stone ledge by the gate, the same sealed box with the HEXIS mark, in every episode. It only opens in EP 04.</p>
+      <div class="eps"><article class="ep"><figure class="fr"><span class="tc">EP 01 · Jan 4</span><img src="img/k2_w1.jpg" width="1920" height="1072" alt="EP 01, January." loading="lazy"><div class="sbt"><span class="y">Every January it fills up. And honestly, I am glad they came.</span></div></figure><div class="meta m"><span>EP 01 · Jan 4</span><span>40 sec</span></div><h4 class="d">January.</h4><p>The gate opens on a packed arena. Runners on every row, new clothes with the tags still on, everyone filming Day 1. Am Fathy is genuinely glad to see them. He has seen thirty-one Januaries.</p></article><article class="ep"><figure class="fr"><span class="tc">EP 02 · Jan 4 to Feb 1</span><img src="img/k2_w3.jpg" width="1920" height="1072" alt="EP 02, February." loading="lazy"><div class="sbt"><span class="y">I never lock anyone out. The gate opens at five. Every day.</span></div></figure><div class="meta m"><span>EP 02 · Jan 4 to Feb 1 · same frame</span><span>35 sec</span></div><h4 class="d">February.</h4><p>One camera on the rim, the same minute on four Mondays. Forty-seven people, then thirty-one, then twelve, then three. It needs no comment. He gives one anyway.</p></article><article class="ep"><figure class="fr"><span class="tc">EP 03 · Feb 2</span><img src="img/k2_w4.jpg" width="1920" height="1072" alt="EP 03, Nobody sees." loading="lazy"><div class="sbt"><span class="y">None of them is proving anything to anyone.</span></div></figure><div class="meta m"><span>EP 03 · Feb 2</span><span>45 sec</span></div><h4 class="d">Nobody sees.</h4><p>Marwa, a nurse, straight off a night shift. Sayed, a delivery rider, his phone face down on the stone. Omar, who has had his own key to the side gate for five years. Nobody films them. None of them is on an arc.</p></article><article class="ep"><figure class="fr"><span class="tc">EP 04 · Feb 4</span><img src="img/k4_uniform.jpg" width="1920" height="1072" alt="EP 04, The uniform." loading="lazy"><div class="sbt"><span class="y">Not a gift... a uniform. For the ones still here in February.</span></div></figure><div class="meta m"><span>EP 04 · Feb 4 · drop day</span><span>55 sec</span></div><h4 class="d">The uniform.</h4><p>Am Fathy sets a box down on the stone. Not a gift. A uniform, for the ones still here in February, numbered REP 001 to REP 100. The next morning, someone else unlocks the gate.</p></article></div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">The stills.</h3>
+      <p class="cvs">One arena, one gate, one hour. The same world in every frame of the series.</p>
+      <div class="stls"><div class="stl"><figure style="flex:1.7917 1 0;aspect-ratio:1600/893"><img src="img/s_gate.jpg" width="1600" height="893" alt="EP 00 · The gate at dawn" loading="lazy"><figcaption>EP 00 · The gate at dawn</figcaption></figure><figure style="flex:0.5581 1 0;aspect-ratio:893/1600"><img src="img/s_bars.jpg" width="893" height="1600" alt="EP 00 · Through the bars" loading="lazy"><figcaption>EP 00 · Through the bars</figcaption></figure></div><div class="stl"><figure style="flex:1.7917 1 0;aspect-ratio:1600/893"><img src="img/s_steps.jpg" width="1600" height="893" alt="EP 00 · This stone did not wear down in a day" loading="lazy"><figcaption>EP 00 · This stone did not wear down in a day</figcaption></figure><figure style="flex:1.0000 1 0;aspect-ratio:1600/1600"><img src="img/s_fabric.jpg" width="1600" height="1600" alt="EP 04 · The uniform, up close" loading="lazy"><figcaption>EP 04 · The uniform, up close</figcaption></figure></div></div>
+    </div>
+
+    <div class="cvb">
+      <div class="sec m"><span>EP 04 · The uniform</span><span>Full script · 55 sec</span></div>
+      <div class="scr"><div class="r hd"><span>Time</span><span>Picture</span><span>Sound · subtitles</span></div><div class="r"><span>00:00</span><span>Black. A heavy key turns, an iron gate swings open.</span><span class="sil">Natural sound.</span></div><div class="r"><span>00:03</span><span>The same locked-off frame that opens every episode: the arena gate swings open onto the stone at first light.</span><span class="sil">Natural sound.</span></div><div class="r"><span>00:07</span><span>Inside. Three people warming up on the lowest row. Marwa, Sayed, Omar. Breath in the cold air.</span><div class="vo"><b>AM FATHY · voice over</b>February. Down to these three.</div></div><div class="r"><span>00:13</span><span>Close on his hands carrying a cardboard box down the steps. He sets it on a stone step worn hollow in the middle.</span><span class="sil">Natural sound.</span></div><div class="r"><span>00:17</span><span>His hands open the flaps. Folded HEXIS, Onyx and Chartreuse. The camera never leaves the hands.</span><div class="vo"><b>AM FATHY</b>It is not a gift...</div></div><div class="r"><span>00:21</span><span>He lifts one tee. The hang tag swings into frame: REP 001.</span><div class="vo"><b>AM FATHY</b>It is a uniform. For the ones still here in February.</div></div><div class="r"><span>00:27</span><span>Three hands, three tags. REP 001. REP 002. REP 003.</span><span class="sil">Natural sound.</span></div><div class="r"><span>00:33</span><span>They train in it. Locked-off wide from the rim. The arena is almost empty and feels full.</span><div class="vo"><b>AM FATHY · voice over</b>Every year, the arc ends.</div></div><div class="r"><span>00:41</span><span>Next morning. The same frame. The gate opens again, but the hand on the key is Omar’s.</span><div class="vo"><b>AM FATHY · voice over</b>The habit does not.</div></div><div class="r"><span>00:47</span><span>Super: Arcs end. Habits don’t.</span><span class="sil">Natural sound.</span></div><div class="r"><span>00:51</span><span>Super: HEXIS · SET 01 · The uniform. Feb 4, 5:00 AM.</span><span class="sil">Natural sound.</span></div></div>
+    </div>
+
+    <div class="cvb cv2">
+      <div>
+        <h3 class="d cvt">The uniform.</h3>
+        <p>SET 01 is not sold as new clothes for a new year. It is handed out as a uniform for the ones who stayed.</p>
+        <p class="muted">The first hundred orders carry a numbered tag, REP 001 to REP 100. The first three go to the three people in EP 03.</p>
+      </div>
+      <div class="tags"><div class="tg" style="background:#490007;color:#E9E7E2"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg><span class="r">REP</span><span class="n">001</span><span class="o">/ 100</span><span class="f">SET 01 · Uniform</span></div><div class="tg" style="background:#0C0C0C;color:#E9E7E2"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg><span class="r">REP</span><span class="n">002</span><span class="o">/ 100</span><span class="f">SET 01 · Uniform</span></div><div class="tg" style="background:#E9E7E2;color:#0C0C0C"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg><span class="r">REP</span><span class="n">003</span><span class="o">/ 100</span><span class="f">SET 01 · Uniform</span></div></div>
+    </div>
+
+    <div class="cvb cv2">
+      <div>
+        <figure class="shop" data-go><div class="bar"><i></i><i></i><i></i><span>hexis.store</span></div>
+          <div class="in"><img src="img/c_hero.jpg" width="1672" height="941" alt="SET 01 in the stone arena" loading="lazy"><div class="hd2"><p class="d">The uniform.</p><p class="m">SET 01 · REP 001 to REP 100</p><b>Shop</b></div><div class="gate"><i><span class="pl"><span class="pt">Opens</span><span class="m">5:00 AM</span></span></i><i></i></div></div>
+          </figure>
+        <button class="rpl" type="button" data-replay>Replay</button>
+      </div>
+      <div>
+        <h3 class="d cvt">The store opens like the gate.</h3>
+        <p>Before the drop, the store is the arena gate, locked, with the opening time on a brass plate. At 5:00 AM it swings open, and the store is live.</p>
+        <p class="muted">No countdown. Just a time you either wake up for, or you do not.</p>
+      </div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">January said.</h3>
+      <p class="cvs">A poster series for the second week of January, when the promises start to break.</p>
+      <div class="xps"><div class="xp" style="background:#0C0C0C;color:#E9E7E2"><div class="t"><span>HEXIS</span><span>January said</span></div><div class="en" style="font-size:14.0cqw">New year.<br>New me.<i style="background:#490007"></i></div><div class="ft"><span>Jan 1</span><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></div></div><div class="xp" style="background:#490007;color:#E9E7E2"><div class="t"><span>HEXIS</span><span>January said</span></div><div class="en" style="font-size:13.0cqw">Starting<br>Saturday.<i style="background:#0C0C0C"></i></div><div class="ft"><span>Jan 4</span><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></div></div><div class="xp" style="background:#E9E7E2;color:#0C0C0C"><div class="t"><span>HEXIS</span><span>January said</span></div><div class="en" style="font-size:13.0cqw">This year<br>is<br>different.<i style="background:#490007"></i></div><div class="ft"><span>Jan 12</span><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></div></div><div class="xp" style="background:#3D3F4B;color:#E9E7E2"><div class="t"><span>HEXIS</span><span>January said</span></div><div class="en" style="font-size:22.0cqw">Day 1.<i style="background:#0C0C0C"></i></div><div class="ft"><span>Feb 1</span><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></div></div></div>
+    </div>
+
+    <div class="cvb">
+      <h3 class="d cvt">The drop.</h3>
+      <p class="cvs">Nothing goes out at 9 PM. Everything goes out at 5 AM.</p>
+      <div class="rls r6"><div><span class="n">01</span><span class="w m">New Year’s Eve</span><h4>The sound.</h4><p>A black screen. A key turns, an iron gate opens. Nothing else.</p></div><div><span class="n">02</span><span class="w m">Jan 4 · 5 AM</span><h4>EP 01 · January.</h4><p>Posted at the minute the gate opens, while every gym in Egypt is at its fullest.</p></div><div><span class="n">03</span><span class="w m">Jan 12</span><h4>Still here?</h4><p>The second week of January is when most people quit. That morning we ask one thing: post your gym, right now.</p></div><div><span class="n">04</span><span class="w m">Feb 1 and Feb 2</span><h4>EP 02 and EP 03.</h4><p>The same frame four weeks later, then the three nobody sees.</p></div><div><span class="n">05</span><span class="w m">Feb 4 · 5 AM</span><h4>EP 04 and the gate opens.</h4><p>SET 01 goes live with the last film. If you are up, you are in. The first hundred orders are numbered, REP 001 to REP 100.</p></div><div><span class="n">06</span><span class="w m">Ramadan</span><h4>Same habit. New time.</h4><p>The gate opens after taraweeh, lanterns along the rows. The time changes. The habit does not.</p></div><p class="fn">Dates for 2027. The drop lands before Ramadan, expected around 8 or 9 February, pending the moon sighting.</p></div>
+      <div class="stories3"><div class="st" style="background:#0C0C0C"><div class="sbar"><i class="on"></i><i></i><i></i></div><div class="shd"><span class="av2"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></span><b>hexis</b><small>5:00</small></div><div class="sin"><div class="mo" style="text-align:center;margin-top:10cqw;opacity:.55">Jan 12 · Quitter’s Day</div><div class="rel" style="font-size:19cqw;text-align:center;margin-top:3cqw">Still<br>here.</div><div class="ays"><div class="h">ADD YOURS</div><div class="p">Your gym. Right now.</div><div class="b">Add yours</div></div></div></div><div class="st alst"><div class="sbar"><i class="on"></i><i></i><i></i></div><div class="shd"><span class="av2"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></span><b>hexis</b><small>11 PM</small></div><div class="sin"><div class="mo" style="text-align:center;margin-top:12cqw;opacity:.55">Alarm</div><div class="alt">5:00<small>AM</small></div><div class="mo" style="text-align:center;opacity:.8">SET 01 · The uniform</div><div class="alb"><span class="sz">Snooze</span><span class="gu">Get up</span></div><div class="mo" style="text-align:center;margin:auto 0 10cqw;opacity:.5">Screenshot. Set it. Share it.</div></div></div><div class="st stl2" style="background:#E8E7E2"><div class="sbar"><i class="on"></i><i></i><i></i></div><div class="shd"><span class="av2"><svg viewBox="0 0 121.520 150.855"><use href="#mk"/></svg></span><b>hexis</b><small>5:01</small></div><div class="sin" style="color:#0C0C0C"><div class="rel" style="font-size:21cqw;text-align:center;margin-top:7cqw">Open.</div><div class="mo" style="text-align:center;opacity:.6;margin-top:1.4cqw">The gate is open</div><div class="lvim"><img src="img/p1.jpg" width="900" height="1200" alt="SET 01 Chartreuse tee" loading="lazy"></div><div class="lnk mo">hexis.store</div></div></div></div>
+    </div>
+
+    <div class="cvb prod">
+      <p class="d pdh">One arena. One camera.<br>One real voice.</p>
+      <div class="m pdl"><span>Voice over only, no lip-sync</span><span>Buildable with AI from the key frames</span><span>Am Fathy’s voice recorded, never generated</span></div>
+      <div class="m pdl muted"><span>EP 02 is one fixed point on the rim, four Mondays</span><span>No music until EP 04</span><span>English subtitles on everything</span></div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var els=document.querySelectorAll('[data-go]');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('go')});return;}
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){var t=x.target;setTimeout(function(){t.classList.add('go')},700);io.unobserve(t);}})},{threshold:.45});
+  els.forEach(function(e){io.observe(e)});
+  document.querySelectorAll('[data-replay]').forEach(function(b){b.addEventListener('click',function(){var s=b.parentNode.querySelector('.shop');s.classList.remove('go');setTimeout(function(){s.classList.add('go')},1400);});});
+})();
+</script>
+
+<!-- 05 CONTENT -->
 <section class="band" id="content" style="background:#121212">
   <div class="wrap">
-    <div class="sec m"><span>04 · Content</span><span>Five pillars · one world</span></div>
+    <div class="sec m"><span>05 · Content</span><span>Five pillars · one world</span></div>
     <h2 class="d h2">How HEXIS<br><span style="color:var(--sil)">posts.</span></h2>
     <div class="pills m"><span>Campaign</span><span>Product</span><span>Community</span><span>Culture</span><span>Behind the scenes</span></div>
 
@@ -427,28 +1019,102 @@ p{margin:0 0 1em;max-width:60ch}
     <p class="m muted" style="margin-top:clamp(32px,5vw,56px);max-width:none">Example content made for this proposal · names, specs and dates are placeholders</p>
   </div>
 </section>
-<!-- 05 STORE -->
+<!-- 06 STORE -->
 <section class="band" id="store">
   <div class="wrap">
-    <div class="sec m"><span>05 · The store</span><span>Shopify · built for Egypt</span></div>
-    <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">Ready to sell<br><span style="color:var(--sil)">from day one.</span></h2>
-    <div class="browser">
-      <div class="bar"><i></i><i></i><i></i><span>hexis.store</span></div>
-      <div class="site">
-        <div class="snav"><svg viewBox="0 0 279.2 60.6"><use href="#wm"/></svg><span>Set 01</span><span>Shop</span><span class="r">Bag (0)</span></div>
-        <div class="shero"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"><div class="shade"></div><div class="ov"><p class="d">Wear the habit.</p><span class="pbtn">Shop SET 01</span></div></div>
-        <div class="prods">
-          <div><div class="pimg"><img src="img/p1.jpg" alt="HEXIS compression tee in Chartreuse" width="900" height="1200" loading="lazy"></div><p>Compression Tee · Chartreuse</p></div>
-          <div><div class="pimg"><img src="img/p2.jpg" alt="HEXIS compression tee in Onyx" width="900" height="1200" loading="lazy"></div><p>Compression Tee · Onyx</p></div>
-          <div><div class="pimg" style="background:#E3E1DD"><img src="img/p3.jpg" alt="HEXIS heavy sweatpants in Charcoal" width="960" height="1200" loading="lazy"></div><p>Heavy Sweatpants · Charcoal</p></div>
-        </div>
+    <div class="sec m"><span>06 · The store</span><span>Shopify · built for Egypt</span></div>
+    <h2 class="d h2" style="margin-bottom:clamp(20px,3vw,32px)">A store worth<br><span style="color:var(--sil)">waking up for.</span></h2>
+    <p class="cvs" style="max-width:660px">Two directions for the HEXIS store. Option 1 is built on the brand itself: a wall of the hundred numbered pieces that lights up with every order, and product pages that move through a full rep as you scroll. Option 2 is a lookbook store: switch between full outfits and buy the whole look in one tap.</p>
+
+    <p class="hx-idea"><b>Option 1</b> The wall + Rep by rep</p>
+    <div class="hx hx-p1">
+      <div class="hx-top"><i></i><i></i><i></i><span>hexis.store</span></div>
+      <div class="hxs">
+        <header class="hx-bar"><svg viewBox="0 0 279.2 60.6" class="hx-wm"><use href="#wm"/></svg><nav class="hx-links"><span>Shop</span><span>SET 01</span><span>The wall</span><span>Habit card</span></nav>
+          <span class="hx-cnt mo"><i></i><b>063 / 100</b></span><button type="button" class="hx-bagb" aria-label="Bag"><svg viewBox="0 0 24 24" class="hx-ic"><path d="M5 8.5h14l-1 12H6z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><b>0</b></button></header>
+
+        <section class="hx-hero">
+          <div class="hx-hrow"><span>SET 01 · The uniform · Gate opened 5:00 AM</span><span>Live</span></div>
+          <div class="hx-wall" aria-label="The wall, one hundred numbered pieces"><i data-n="1"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="2"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="3"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="4"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="5"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="6"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="7"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="8"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="9"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="10"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="11"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="12"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="13"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="14"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="15"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="16"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="17"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="18"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="19"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="20"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="21"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="22"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="23"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="24"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="25"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="26"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="27"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="28"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="29"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="30"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="31"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="32"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="33"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="34"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="35"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="36"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="37"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="38"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="39"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="40"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="41"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="42"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="43"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="44"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="45"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="46"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="47"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="48"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="49"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="50"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="51"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="52"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="53"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="54"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="55"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="56"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="57"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="58"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="59"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="60"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="61"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="62"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="63"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="64"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="65"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="66"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="67"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="68"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="69"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="70"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="71"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="72"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="73"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="74"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="75"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="76"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="77"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="78"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="79"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="80"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="81"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="82"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="83"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="84"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="85"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="86"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="87"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="88"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="89"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="90"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="91"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="92"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="93"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="94"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="95"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="96"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="97"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="98"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="99"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i><i data-n="100"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></i></div>
+          <div class="hx-tip"></div>
+          <div class="hx-under">
+            <div><div class="rl">The wall.</div><p>One hundred numbered pieces. Every order lights one, with a first name and a city. Hover a blade to see who was up.</p></div>
+            <div class="hx-num"><b>063</b><small>Taken since the gate opened</small></div>
+            <div class="hx-ctas"><button type="button" class="hx-btn hx-take">Take a rep <svg viewBox="0 0 24 24" class="hx-ic"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="hx-ghost hx-sold">Sold-out view</button></div>
+          </div>
+          <div class="hx-feed" aria-live="polite"></div>
+        </section>
+
+        <section class="hx-sec" id="hx-pieces">
+          <div class="hx-hd"><div><div class="mo">SET 01 · Three pieces</div><div class="rl">The pieces.</div></div><p>Every card shows how many are left on the wall. Open one to watch it move.</p></div>
+          <div class="hx-grid"><article class="hx-card" data-p="onyx"><button type="button" class="hx-cimg" aria-label="Open Compression Tee, Onyx"><img src="img/p2.jpg" width="900" height="1200" alt="Compression Tee, Onyx" loading="lazy"><span class="hx-watch">Watch it move <svg viewBox="0 0 24 24" class="hx-ic"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="hx-cb"><div><div class="nm">Compression Tee</div><div class="mt">Onyx</div></div><div class="pr">EGP · · ·</div></div><div class="hx-left"><span class="hx-mini"><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b></span><span>14 left</span></div></article><article class="hx-card" data-p="chart"><button type="button" class="hx-cimg" aria-label="Open Compression Tee, Chartreuse"><img src="img/p1.jpg" width="900" height="1200" alt="Compression Tee, Chartreuse" loading="lazy"><span class="hx-watch">Watch it move <svg viewBox="0 0 24 24" class="hx-ic"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="hx-cb"><div><div class="nm">Compression Tee</div><div class="mt">Chartreuse</div></div><div class="pr">EGP · · ·</div></div><div class="hx-left"><span class="hx-mini"><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b></span><span>9 left</span></div></article><article class="hx-card" data-p="pants"><button type="button" class="hx-cimg" aria-label="Open Heavy Sweatpants, Charcoal"><img src="img/p3.jpg" width="960" height="1200" alt="Heavy Sweatpants, Charcoal" loading="lazy"><span class="hx-watch">Watch it move <svg viewBox="0 0 24 24" class="hx-ic"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="hx-cb"><div><div class="nm">Heavy Sweatpants</div><div class="mt">Charcoal</div></div><div class="pr">EGP · · ·</div></div><div class="hx-left"><span class="hx-mini"><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b></span><span>17 left</span></div></article></div>
+        </section>
+
+        <section class="hx-sec hx-habit">
+          <div><div class="rl">Your habit card.</div>
+            <p>Every customer gets one. Each drop you take adds a blade. Keep the streak and the gate opens early for you.</p>
+            <div class="hx-rules"><div><span class="mo">1 drop</span><span>Your REP number, printed on your tag</span></div><div><span class="mo">3 in a row</span><span>Early access to the next drop</span></div><div><span class="mo">Miss one</span><span>The streak starts again. Like a real habit.</span></div></div></div>
+          <div class="hx-cardw"><div class="hx-hc" role="img" aria-label="Habit card example">
+            <div class="hx-hct"><span>Habit card</span><svg viewBox="0 0 121.520 150.855" class="hx-mk"><use href="#mk"/></svg></div>
+            <div class="hx-hcn">Omar</div><div class="hx-hcs">REP 017 · Alexandria</div>
+            <div class="hx-hcb"><div class="hx-drops"><span class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg>SET 01</span><span class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg>SET 02</span><span class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg>SET 03</span><span class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg>SET 04</span><span class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg>SET 05</span></div><span class="hx-ea">Early access</span></div>
+          </div></div>
+        </section>
+        <footer class="hx-foot"><span>Cash on delivery · InstaPay · Cards · Meeza</span><span>hexis.store</span></footer>
       </div>
     </div>
-    <ul class="chips">
-      <li><b>Cash on delivery</b>Every order confirmed on WhatsApp before it ships.</li>
-      <li><b>InstaPay &amp; cards</b>Paymob checkout, Egyptian couriers.</li>
-      <li><b>Drop pages</b>Countdown, waitlist first, sold-out states.</li>
-    </ul>
+
+    <p class="hx-idea">The product page · scroll to play the rep</p>
+    <div class="hx hx-p2">
+      <div class="hx-top"><i></i><i></i><i></i><span>hexis.store/products/compression-tee-onyx</span></div>
+      <div class="hxs hx-pdp">
+        <div class="hx-stick">
+          <div class="hx-stage">
+            <div class="hx-scrub"><span>Rep</span><span class="tr"><i></i></span><span class="ph">Down</span></div>
+            <img class="hx-fr" alt="" style="display:none">
+            <div class="hx-ph"><img src="img/r_onyx.webp" alt=""><div class="slot"></div></div>
+          </div>
+          <div class="hx-info">
+            <div class="hx-crumb">SET 01 · Tops</div><div class="hx-pn">Compression Tee</div><div class="hx-pc">Onyx</div>
+            <div class="hx-prow"><span class="pr">EGP · · ·</span><span class="left"><span class="hx-mini"><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class="on"><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b><b class=""><svg viewBox="0 0 166.66 197.74"><use href="#bl"/></svg></b></span><span class="hx-lc">14 left</span></span></div>
+            <div class="hx-mv"><button type="button" data-m="lift">Lift</button><button type="button" data-m="run">Run</button><button type="button" data-m="pull">Pull</button></div>
+            <div class="hx-notes"></div>
+            <div class="hx-th"><button type="button" data-p="onyx" aria-label="Compression Tee, Onyx"><img src="img/p2.jpg" alt="" loading="lazy"></button><button type="button" data-p="chart" aria-label="Compression Tee, Chartreuse"><img src="img/p1.jpg" alt="" loading="lazy"></button><button type="button" data-p="pants" aria-label="Heavy Sweatpants, Charcoal"><img src="img/p3.jpg" alt="" loading="lazy"></button></div>
+            <div class="hx-sz"><button type="button">XS</button><button type="button">S</button><button type="button" class="on">M</button><button type="button">L</button><button type="button">XL</button></div>
+            <button type="button" class="hx-add">Add to bag <span>Your tag · REP 064</span></button>
+          </div>
+        </div>
+        <div class="hx-toast" role="status"></div>
+      </div>
+    </div>
+
+    <p class="hx-idea"><b>Option 2</b> Shop the look · switch between outfits</p>
+    <div class="hx hx-o2">
+      <div class="hx-top"><i></i><i></i><i></i><span>hexis.store</span></div>
+      <div class="lks lk-fig">
+        <nav class="lk-nav" aria-label="Store"><button type="button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button><span class="sep"></span><svg viewBox="0 0 121.520 150.855" class="lk-mk"><use href="#mk"/></svg><span class="sep"></span>
+          <button type="button" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><button type="button" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4.5 20.5c1.2-4 4-5.8 7.5-5.8s6.3 1.8 7.5 5.8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+          <button type="button" class="lk-bag" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5 8.5h14l-1 12H6z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><b>0</b></button></nav>
+        <section class="lk-hero"><img src="img/c_hero.jpg" width="1672" height="941" alt="HEXIS SET 01 in the stone arena at sunrise" loading="lazy">
+          <div class="lk-hc"><h5>The uniform.</h5><p>Three pieces, styled five ways. For the ones still here in February.</p><button type="button" class="lk-btn">Shop the looks</button></div>
+          <div class="lk-dots"><i class="on"></i><i></i><i></i></div></section>
+        <section class="lk-looks">
+          <div>
+            <div class="lk-head"><h6>SET 01 Looks</h6><p>Styled head to toe. Switch looks, tap a piece to find it.</p></div>
+            <div class="lk-stage"><div class="lk-sl" data-i="0"><div class="lk-im" style="aspect-ratio:800/1200"><img src="img/look1.webp" width="800" height="1200" alt="Look 01, The uniform" loading="lazy" draggable="false"><button type="button" class="lk-hs" data-p="onyx" style="left:44%;top:25%" aria-label="Compression Tee, Onyx"><i>+</i></button><button type="button" class="lk-hs" data-p="pants" style="left:45%;top:63%" aria-label="Heavy Sweatpants, Charcoal"><i>+</i></button></div></div><div class="lk-sl" data-i="1"><div class="lk-im" style="aspect-ratio:800/1200"><img src="img/look2.webp" width="800" height="1200" alt="Look 02, Oxblood day" loading="lazy" draggable="false"><button type="button" class="lk-hs" data-p="chart" style="left:44%;top:24%" aria-label="Compression Tee, Chartreuse"><i>+</i></button><button type="button" class="lk-hs" data-p="pants" style="left:45%;top:62%" aria-label="Heavy Sweatpants, Charcoal"><i>+</i></button></div></div><div class="lk-sl" data-i="2"><div class="lk-im" style="aspect-ratio:800/1200"><img src="img/look3.webp" width="800" height="1200" alt="Look 03, Short session" loading="lazy" draggable="false"><button type="button" class="lk-hs" data-p="chart" style="left:45%;top:26%" aria-label="Compression Tee, Chartreuse"><i>+</i></button></div></div><div class="lk-sl" data-i="3"><div class="lk-im" style="aspect-ratio:800/1200"><img src="img/look4.webp" width="800" height="1200" alt="Look 04, Second skin" loading="lazy" draggable="false"><button type="button" class="lk-hs" data-p="onyx" style="left:45%;top:26%" aria-label="Compression Tee, Onyx"><i>+</i></button></div></div><div class="lk-sl" data-i="4"><div class="lk-im" style="aspect-ratio:800/1200"><img src="img/look5.webp" width="800" height="1200" alt="Look 05, Rest day" loading="lazy" draggable="false"><button type="button" class="lk-hs" data-p="onyx" style="left:50%;top:30%" aria-label="Compression Tee, Onyx"><i>+</i></button><button type="button" class="lk-hs" data-p="pants" style="left:45%;top:68%" aria-label="Heavy Sweatpants, Charcoal"><i>+</i></button></div></div><span class="lk-badge">New</span></div>
+            <div class="lk-ctl"><button type="button" class="lk-arw lk-prev" aria-label="Previous look"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6l-6 6 6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="lk-idx"><button type="button" data-i="0"><b>01</b><span>The uniform</span></button><button type="button" data-i="1"><b>02</b><span>Oxblood day</span></button><button type="button" data-i="2"><b>03</b><span>Short session</span></button><button type="button" data-i="3"><b>04</b><span>Second skin</span></button><button type="button" data-i="4"><b>05</b><span>Rest day</span></button></div>
+              <button type="button" class="lk-arw lk-next" aria-label="Next look"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <div class="lk-bar"><i></i></div>
+          </div>
+          <aside class="lk-pan"><div class="lk-ph"><b>In this look</b><span class="lk-pc"></span></div><div class="lk-its"></div>
+            <div class="lk-pf"><div class="row"><span>Complete the look</span><span>EGP · · ·</span></div><button type="button" class="lk-full">Add full look to bag <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></aside>
+        </section>
+      </div>
+    </div>
+    <div class="lk-toast" role="status"></div>
+    <p class="hx-note">Store preview. Names, cities, prices and fit notes are placeholders until HEXIS confirms them.</p>
+
   </div>
 </section>
 
@@ -459,18 +1125,108 @@ p{margin:0 0 1em;max-width:60ch}
     <p class="m muted" style="margin:28px auto 0">Prepared for HEXIS · Full Circle Studio</p>
   </div>
 </section>
+
 <script>
-{
-const CREST='<svg viewBox="0 0 345 415" aria-hidden="true"><use href="#crestSym" width="345" height="415"/></svg>';
-const reps=document.getElementById('reps');reps.innerHTML=Array.from({length:12},()=>CREST).join('');
-const icons=[...reps.children];
-const onScroll=()=>{const h=document.documentElement;const p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);const k=Math.round(p*12);icons.forEach((s,i)=>s.classList.toggle('on',i<k))};
-addEventListener('scroll',onScroll,{passive:true});onScroll();
-const cover=document.getElementById('cover');const rep=document.getElementById('rep');
-cover.querySelectorAll('.build path').forEach(p=>{try{p.style.setProperty('--L',Math.ceil(p.getTotalLength()))}catch(e){p.style.setProperty('--L',3000)}});
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){rep.textContent='12';cover.classList.add('done')}
-else{requestAnimationFrame(()=>cover.classList.add('go'));let r=0;const t=setInterval(()=>{r++;rep.textContent=String(r).padStart(2,'0');if(r>=12){clearInterval(t);cover.classList.add('done')}},210)}
-}
+(function(){
+  var D={"P": {"onyx": {"n": "Compression Tee", "c": "Onyx", "img": "img/p2.jpg", "cut": "img/r_onyx.webp", "left": 14, "moves": ["lift", "pull"], "slug": "compression-tee-onyx"}, "chart": {"n": "Compression Tee", "c": "Chartreuse", "img": "img/p1.jpg", "cut": "img/r_chart.webp", "left": 9, "moves": ["lift", "run"], "slug": "compression-tee-chartreuse"}, "pants": {"n": "Heavy Sweatpants", "c": "Charcoal", "img": "img/p3.jpg", "cut": "img/r_pants.webp", "left": 17, "moves": ["lift", "run"], "slug": "heavy-sweatpants-charcoal"}}, "M": {"lift": {"n": "Lift", "what": "one full squat", "notes": [[0.28, "Waistband stays put at full depth"], [0.52, "Fabric stretches with the knee, then recovers"], [0.8, "Back panel does not ride up on the way up"]]}, "run": {"n": "Run", "what": "one sprint drill, knees high", "notes": [[0.25, "Nothing flaps at full stride"], [0.55, "Seams move with the hip"], [0.82, "Sits back in place on landing"]]}, "pull": {"n": "Pull", "what": "one full pull-up", "notes": [[0.3, "Hem stays down at full reach"], [0.56, "Shoulders move without pulling the neck"], [0.84, "Holds its shape on the way down"]]}}, "C": {"onyx": {"lift": ["img/rep/m_squat/f_001.webp", "img/rep/m_squat/f_002.webp", "img/rep/m_squat/f_003.webp", "img/rep/m_squat/f_004.webp", "img/rep/m_squat/f_005.webp", "img/rep/m_squat/f_006.webp", "img/rep/m_squat/f_007.webp", "img/rep/m_squat/f_008.webp", "img/rep/m_squat/f_009.webp", "img/rep/m_squat/f_010.webp", "img/rep/m_squat/f_011.webp", "img/rep/m_squat/f_012.webp", "img/rep/m_squat/f_013.webp", "img/rep/m_squat/f_014.webp", "img/rep/m_squat/f_015.webp", "img/rep/m_squat/f_016.webp", "img/rep/m_squat/f_017.webp", "img/rep/m_squat/f_018.webp", "img/rep/m_squat/f_019.webp", "img/rep/m_squat/f_020.webp", "img/rep/m_squat/f_021.webp", "img/rep/m_squat/f_022.webp", "img/rep/m_squat/f_023.webp", "img/rep/m_squat/f_024.webp", "img/rep/m_squat/f_025.webp", "img/rep/m_squat/f_026.webp", "img/rep/m_squat/f_027.webp", "img/rep/m_squat/f_028.webp", "img/rep/m_squat/f_029.webp", "img/rep/m_squat/f_030.webp", "img/rep/m_squat/f_031.webp", "img/rep/m_squat/f_032.webp", "img/rep/m_squat/f_033.webp", "img/rep/m_squat/f_034.webp", "img/rep/m_squat/f_035.webp", "img/rep/m_squat/f_036.webp", "img/rep/m_squat/f_037.webp", "img/rep/m_squat/f_038.webp", "img/rep/m_squat/f_039.webp", "img/rep/m_squat/f_040.webp", "img/rep/m_squat/f_041.webp", "img/rep/m_squat/f_042.webp", "img/rep/m_squat/f_043.webp", "img/rep/m_squat/f_044.webp", "img/rep/m_squat/f_045.webp", "img/rep/m_squat/f_046.webp", "img/rep/m_squat/f_047.webp"], "pull": ["img/rep/m_pull/f_001.webp", "img/rep/m_pull/f_002.webp", "img/rep/m_pull/f_003.webp", "img/rep/m_pull/f_004.webp", "img/rep/m_pull/f_005.webp", "img/rep/m_pull/f_006.webp", "img/rep/m_pull/f_007.webp", "img/rep/m_pull/f_008.webp", "img/rep/m_pull/f_009.webp", "img/rep/m_pull/f_010.webp", "img/rep/m_pull/f_011.webp", "img/rep/m_pull/f_012.webp", "img/rep/m_pull/f_013.webp", "img/rep/m_pull/f_014.webp", "img/rep/m_pull/f_015.webp", "img/rep/m_pull/f_016.webp", "img/rep/m_pull/f_017.webp", "img/rep/m_pull/f_018.webp", "img/rep/m_pull/f_019.webp", "img/rep/m_pull/f_020.webp", "img/rep/m_pull/f_021.webp", "img/rep/m_pull/f_022.webp", "img/rep/m_pull/f_023.webp", "img/rep/m_pull/f_024.webp", "img/rep/m_pull/f_025.webp", "img/rep/m_pull/f_026.webp", "img/rep/m_pull/f_027.webp", "img/rep/m_pull/f_028.webp", "img/rep/m_pull/f_029.webp", "img/rep/m_pull/f_030.webp", "img/rep/m_pull/f_031.webp", "img/rep/m_pull/f_032.webp", "img/rep/m_pull/f_033.webp", "img/rep/m_pull/f_034.webp", "img/rep/m_pull/f_035.webp", "img/rep/m_pull/f_036.webp", "img/rep/m_pull/f_037.webp", "img/rep/m_pull/f_038.webp", "img/rep/m_pull/f_039.webp", "img/rep/m_pull/f_040.webp", "img/rep/m_pull/f_041.webp", "img/rep/m_pull/f_042.webp", "img/rep/m_pull/f_043.webp", "img/rep/m_pull/f_044.webp", "img/rep/m_pull/f_045.webp", "img/rep/m_pull/f_046.webp", "img/rep/m_pull/f_047.webp"]}, "chart": {"lift": ["img/rep/w_squat/f_001.webp", "img/rep/w_squat/f_002.webp", "img/rep/w_squat/f_003.webp", "img/rep/w_squat/f_004.webp", "img/rep/w_squat/f_005.webp", "img/rep/w_squat/f_006.webp", "img/rep/w_squat/f_007.webp", "img/rep/w_squat/f_008.webp", "img/rep/w_squat/f_009.webp", "img/rep/w_squat/f_010.webp", "img/rep/w_squat/f_011.webp", "img/rep/w_squat/f_012.webp", "img/rep/w_squat/f_013.webp", "img/rep/w_squat/f_014.webp", "img/rep/w_squat/f_015.webp", "img/rep/w_squat/f_016.webp", "img/rep/w_squat/f_017.webp", "img/rep/w_squat/f_018.webp", "img/rep/w_squat/f_019.webp", "img/rep/w_squat/f_020.webp", "img/rep/w_squat/f_021.webp", "img/rep/w_squat/f_022.webp", "img/rep/w_squat/f_023.webp", "img/rep/w_squat/f_024.webp", "img/rep/w_squat/f_025.webp", "img/rep/w_squat/f_026.webp", "img/rep/w_squat/f_027.webp", "img/rep/w_squat/f_028.webp", "img/rep/w_squat/f_029.webp", "img/rep/w_squat/f_030.webp", "img/rep/w_squat/f_031.webp", "img/rep/w_squat/f_032.webp", "img/rep/w_squat/f_033.webp", "img/rep/w_squat/f_034.webp", "img/rep/w_squat/f_035.webp", "img/rep/w_squat/f_036.webp", "img/rep/w_squat/f_037.webp", "img/rep/w_squat/f_038.webp", "img/rep/w_squat/f_039.webp", "img/rep/w_squat/f_040.webp", "img/rep/w_squat/f_041.webp", "img/rep/w_squat/f_042.webp", "img/rep/w_squat/f_043.webp", "img/rep/w_squat/f_044.webp", "img/rep/w_squat/f_045.webp", "img/rep/w_squat/f_046.webp", "img/rep/w_squat/f_047.webp"], "run": ["img/rep/m_run/f_001.webp", "img/rep/m_run/f_002.webp", "img/rep/m_run/f_003.webp", "img/rep/m_run/f_004.webp", "img/rep/m_run/f_005.webp", "img/rep/m_run/f_006.webp", "img/rep/m_run/f_007.webp", "img/rep/m_run/f_008.webp", "img/rep/m_run/f_009.webp", "img/rep/m_run/f_010.webp", "img/rep/m_run/f_011.webp", "img/rep/m_run/f_012.webp", "img/rep/m_run/f_013.webp", "img/rep/m_run/f_014.webp", "img/rep/m_run/f_015.webp", "img/rep/m_run/f_016.webp", "img/rep/m_run/f_017.webp", "img/rep/m_run/f_018.webp", "img/rep/m_run/f_019.webp", "img/rep/m_run/f_020.webp", "img/rep/m_run/f_021.webp", "img/rep/m_run/f_022.webp", "img/rep/m_run/f_023.webp", "img/rep/m_run/f_024.webp", "img/rep/m_run/f_025.webp", "img/rep/m_run/f_026.webp", "img/rep/m_run/f_027.webp", "img/rep/m_run/f_028.webp", "img/rep/m_run/f_029.webp", "img/rep/m_run/f_030.webp", "img/rep/m_run/f_031.webp", "img/rep/m_run/f_032.webp", "img/rep/m_run/f_033.webp", "img/rep/m_run/f_034.webp", "img/rep/m_run/f_035.webp", "img/rep/m_run/f_036.webp", "img/rep/m_run/f_037.webp", "img/rep/m_run/f_038.webp", "img/rep/m_run/f_039.webp", "img/rep/m_run/f_040.webp", "img/rep/m_run/f_041.webp", "img/rep/m_run/f_042.webp", "img/rep/m_run/f_043.webp", "img/rep/m_run/f_044.webp", "img/rep/m_run/f_045.webp", "img/rep/m_run/f_046.webp", "img/rep/m_run/f_047.webp"]}, "pants": {"lift": ["img/rep/m_squat/f_001.webp", "img/rep/m_squat/f_002.webp", "img/rep/m_squat/f_003.webp", "img/rep/m_squat/f_004.webp", "img/rep/m_squat/f_005.webp", "img/rep/m_squat/f_006.webp", "img/rep/m_squat/f_007.webp", "img/rep/m_squat/f_008.webp", "img/rep/m_squat/f_009.webp", "img/rep/m_squat/f_010.webp", "img/rep/m_squat/f_011.webp", "img/rep/m_squat/f_012.webp", "img/rep/m_squat/f_013.webp", "img/rep/m_squat/f_014.webp", "img/rep/m_squat/f_015.webp", "img/rep/m_squat/f_016.webp", "img/rep/m_squat/f_017.webp", "img/rep/m_squat/f_018.webp", "img/rep/m_squat/f_019.webp", "img/rep/m_squat/f_020.webp", "img/rep/m_squat/f_021.webp", "img/rep/m_squat/f_022.webp", "img/rep/m_squat/f_023.webp", "img/rep/m_squat/f_024.webp", "img/rep/m_squat/f_025.webp", "img/rep/m_squat/f_026.webp", "img/rep/m_squat/f_027.webp", "img/rep/m_squat/f_028.webp", "img/rep/m_squat/f_029.webp", "img/rep/m_squat/f_030.webp", "img/rep/m_squat/f_031.webp", "img/rep/m_squat/f_032.webp", "img/rep/m_squat/f_033.webp", "img/rep/m_squat/f_034.webp", "img/rep/m_squat/f_035.webp", "img/rep/m_squat/f_036.webp", "img/rep/m_squat/f_037.webp", "img/rep/m_squat/f_038.webp", "img/rep/m_squat/f_039.webp", "img/rep/m_squat/f_040.webp", "img/rep/m_squat/f_041.webp", "img/rep/m_squat/f_042.webp", "img/rep/m_squat/f_043.webp", "img/rep/m_squat/f_044.webp", "img/rep/m_squat/f_045.webp", "img/rep/m_squat/f_046.webp", "img/rep/m_squat/f_047.webp"], "run": []}}}, P=D.P, M=D.M, C=D.C;
+  var root=document.getElementById('store'); if(!root) return;
+  var $=function(q,r){return (r||root).querySelector(q)}, $$=function(q,r){return Array.prototype.slice.call((r||root).querySelectorAll(q))};
+  var pad=function(n){return ('00'+n).slice(-3)};
+  /* ---------- the wall ---------- */
+  var names=['Omar','Nour','Youssef','Marwa','Karim','Salma','Ahmed','Mariam','Hassan','Laila','Ali','Farida','Mostafa','Hana','Ziad','Malak','Seif','Jana','Adham','Habiba','Sayed','Yara','Tarek','Dina'];
+  var cities=['Cairo','Alexandria','Giza','Mansoura','Tanta','Zagazig','Ismailia','Port Said','Suez','Assiut','Minya','Luxor','Aswan','Damietta','Hurghada','New Cairo','October','Zayed'];
+  var seed=17;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+  var log=[], t0=4*60+58, taken=0, cap=86, sold=false;
+  var blades=$$('.hx-wall i'), feed=$('.hx-feed'), num=$('.hx-num b'), cnt=$('.hx-cnt b'), tip=$('.hx-tip');
+  function stamp(i){var m=t0+Math.floor(i*1.3);return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
+  function entry(i){return {n:names[Math.floor(rnd()*names.length)],c:cities[Math.floor(rnd()*cities.length)],t:stamp(i)}}
+  function light(i,anim){var b=blades[i];if(!b||b.classList.contains('on'))return;var e=entry(i);log[i]=e;b.classList.add('on');if(anim){b.classList.remove('new');void b.offsetWidth;b.classList.add('new')}taken=i+1;
+    num.textContent=pad(taken);cnt.textContent=pad(taken)+' / 100';
+    var s=document.createElement('span');s.className=anim?'in':'';s.innerHTML='<b>REP '+pad(i+1)+'</b> · '+e.n+' · '+e.c+' · '+e.t;feed.insertBefore(s,feed.firstChild);while(feed.children.length>6)feed.removeChild(feed.lastChild);
+    nextRep();}
+  for(var i=0;i<63;i++)light(i,false);
+  var timer=null;
+  function tick(){if(sold||taken>=cap)return;light(taken,true)}
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){if(!timer)timer=setInterval(tick,2600)}else{clearInterval(timer);timer=null}})},{threshold:.3});io.observe($('.hx-hero'))}
+  blades.forEach(function(b,i){b.addEventListener('mouseenter',function(){if(!b.classList.contains('on'))return;var e=log[i];var r=b.getBoundingClientRect(),h=$('.hx-hero').getBoundingClientRect();
+    tip.innerHTML='REP '+pad(i+1)+' · '+e.n+'<small>'+e.c+' · '+e.t+' AM</small>';tip.style.left=(r.left-h.left+r.width/2)+'px';tip.style.top=(r.top-h.top)+'px';tip.classList.add('on')});
+    b.addEventListener('mouseleave',function(){tip.classList.remove('on')})});
+  $('.hx-sold').addEventListener('click',function(){var btn=this;
+    if(!sold){sold=true;var k=taken;(function go(){if(k<100){light(k,true);k++;setTimeout(go,22)}else{$('.hx-hero').classList.add('sold');$('.hx-under .rl').innerHTML='Sold out.';$('.hx-under p').textContent='These hundred were up at 5 AM. The wall stays up as their record.';$('.hx-num small').textContent='Sold out at 06:12';btn.textContent='Back to live'}})()}
+    else{sold=false;blades.forEach(function(b,i){if(i>=63)b.classList.remove('on','new')});taken=63;log.length=63;num.textContent='063';cnt.textContent='063 / 100';$('.hx-hero').classList.remove('sold');$('.hx-under .rl').innerHTML='The wall.';$('.hx-under p').textContent=intro;$('.hx-num small').textContent='Taken since the gate opened';btn.textContent='Sold-out view';nextRep()}});
+  var intro=$('.hx-under p').textContent;
+  /* ---------- bag ---------- */
+  var bag=0;function toast(t){var x=$('.hx-toast',$('.hx-p2'));x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(function(){x.classList.remove('on')},2200)}
+  function nextRep(){var n=$('.hx-add span');if(n)n.textContent='Your tag · REP '+pad(Math.min(taken+1,100))}
+  /* ---------- product page · rep by rep ---------- */
+  var cur='onyx', mv='lift', size='M', frames=[], imgs={}, pdp=$('.hx-pdp'), stage=$('.hx-stage');
+  function setProduct(k){cur=k;var p=P[k];
+    $('.hx-pn').textContent=p.n;$('.hx-pc').textContent=p.c;$('.hx-crumb').textContent='SET 01 · '+(k==='pants'?'Bottoms':'Tops');
+    $('.hx-p2 .hx-top span').textContent='hexis.store/products/'+p.slug;
+    $('.hx-lc').textContent=p.left+' left';var mi=$('.hx-prow .hx-mini');var on=Math.max(1,Math.round(p.left/30*10));$$('b',mi).forEach(function(x,j){x.classList.toggle('on',j<on)});
+    $$('.hx-th button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-p')===k)});
+    var cl=C[k]||{},any=p.moves.some(function(m){return cl[m]&&cl[m].length});
+    var ok=function(m){return p.moves.indexOf(m)>=0&&(!any||(cl[m]&&cl[m].length))};
+    if(!ok(mv))mv=p.moves.filter(ok)[0];
+    $$('.hx-mv button').forEach(function(b){var m=b.getAttribute('data-m');b.disabled=!ok(m);b.classList.toggle('on',m===mv)});
+    setMove(mv);}
+  function setMove(m){mv=m;$$('.hx-mv button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===m)});
+    var mm=M[m];$('.hx-notes').innerHTML=mm.notes.map(function(n){return '<div data-at="'+n[0]+'"><i></i><span>'+n[1]+'</span></div>'}).join('');
+    frames=(C[cur]&&C[cur][m])||[];
+    var ph=$('.hx-ph'),fr=$('.hx-fr');
+    if(frames.length){ph.style.display='none';fr.style.display='block';frames.forEach(function(f){if(!imgs[f]){var im=new Image();im.src=f;imgs[f]=im}})}
+    else{ph.style.display='grid';fr.style.display='none';$('.hx-ph img').src=P[cur].cut;$('.hx-ph .slot').innerHTML='<b>Motion clip · coming</b>'+mm.what+' in the '+P[cur].n+', '+P[cur].c+'. Scroll plays it.'}
+    update();}
+  function phase(p){return p<.35?'Down':p<.6?'Hold':p<.95?'Up':'Rep done'}
+  function update(){var r=pdp.getBoundingClientRect(),h=$('.hx-stick').offsetHeight,tot=pdp.offsetHeight-h;var p=tot>0?Math.min(1,Math.max(0,(64-r.top)/tot)):0;
+    if(pdp.offsetWidth<=640){var sr=stage.getBoundingClientRect(),vh=window.innerHeight;var s0=Math.max(vh-sr.height-20,120);p=Math.min(1,Math.max(0,(s0-sr.top)/(s0-56)))}
+    $('.hx-scrub .tr i').style.width=(p*100)+'%';$('.hx-scrub .ph').textContent=phase(p);
+    $$('.hx-notes div').forEach(function(d){d.classList.toggle('on',p>=parseFloat(d.getAttribute('data-at')))});
+    var q=p<.5?p*2:(1-p)*2;
+    if(frames.length){var idx=Math.round(p*(frames.length-1));$('.hx-fr').src=frames[idx]}
+    else{$('.hx-ph img').style.transform='translateY('+(q*3)+'%) scaleY('+(1-q*.035)+')'}}
+  function fitPdp(){pdp.style.height=pdp.offsetWidth>640?($('.hx-stick').offsetHeight*2.6)+'px':''}
+  fitPdp();window.addEventListener('scroll',function(){requestAnimationFrame(update)},{passive:true});window.addEventListener('resize',function(){fitPdp();update()});
+  $$('.hx-mv button').forEach(function(b){b.addEventListener('click',function(){if(!b.disabled)setMove(b.getAttribute('data-m'))})});
+  $$('.hx-th button').forEach(function(b){b.addEventListener('click',function(){setProduct(b.getAttribute('data-p'))})});
+  $$('.hx-sz button').forEach(function(b){b.addEventListener('click',function(){$$('.hx-sz button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');size=b.textContent})});
+  $('.hx-add').addEventListener('click',function(){bag++;$$('.hx-bagb b').forEach(function(x){x.textContent=bag;x.classList.add('on')});toast('In the bag · '+P[cur].c+' · '+size+' · REP '+pad(Math.min(taken+1,100))+' held for you')});
+  function openP(k){setProduct(k);var y=$('.hx-p2').getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'})}
+  $$('.hx-card').forEach(function(c){$('.hx-cimg',c).addEventListener('click',function(){openP(c.getAttribute('data-p'))})});
+  $('.hx-take').addEventListener('click',function(){var y=$('#hx-pieces').getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'})});
+  /* habit card tilt */
+  var hc=$('.hx-hc');hc.addEventListener('mousemove',function(e){var r=hc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hc.style.transform='rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg)';hc.style.setProperty('--gx',(x*80)+'%')});
+  hc.addEventListener('mouseleave',function(){hc.style.transform='';hc.style.setProperty('--gx','0%')});
+  setProduct('onyx');
+})();
+</script>
+
+<script>
+(function(){
+  var D={"P": {"onyx": {"n": "Compression Tee", "c": "Onyx", "img": "img/p2.jpg"}, "chart": {"n": "Compression Tee", "c": "Chartreuse", "img": "img/p1.jpg"}, "pants": {"n": "Heavy Sweatpants", "c": "Charcoal", "img": "img/p3.jpg"}}, "L": [{"t": "The uniform", "items": ["onyx", "pants"]}, {"t": "Oxblood day", "items": ["chart", "pants"]}, {"t": "Short session", "items": ["chart"]}, {"t": "Second skin", "items": ["onyx"]}, {"t": "Rest day", "items": ["pants", "onyx"]}]},P=D.P,L=D.L;var R=document.querySelector('.lks');if(!R)return;
+  var $=function(q,r){return (r||R).querySelector(q)},$$=function(q,r){return Array.prototype.slice.call((r||R).querySelectorAll(q))};
+  var sl=$$('.lk-sl'),n=sl.length,cur=0,bag=0;
+  function toast(t){var x=document.querySelector('.lk-toast');x.textContent=t;x.classList.add('on');clearTimeout(x._t);x._t=setTimeout(function(){x.classList.remove('on')},2000)}
+  function addBag(c){bag+=c;var b=$('.lk-bag b');b.textContent=bag;b.classList.add('on')}
+  function card(k){var p=P[k];return '<div class="lk-it" data-k="'+k+'"><div class="th"><img src="'+p.img+'" alt=""></div><div><div class="nm">'+p.n+'</div><div class="mt">'+p.c+'</div><div class="pr">EGP · · ·</div></div><button type="button" class="lk-add" aria-label="Add '+p.n+', '+p.c+'">+</button></div>'}
+  function go(i){cur=(i+n)%n;
+    sl.forEach(function(s,j){var d=j-cur;if(d>n/2)d-=n;if(d<-n/2)d+=n;s.setAttribute('data-d',Math.abs(d)>2?(d>0?3:-3):d)});
+    $$('.lk-idx button').forEach(function(b,j){b.classList.toggle('on',j===cur)});
+    $('.lk-bar i').style.width=((cur+1)/n*100)+'%';
+    var it=L[cur].items;$('.lk-its').innerHTML=it.map(card).join('');$('.lk-pc').textContent=it.length+(it.length===1?' piece':' pieces');
+    $$('.lk-it').forEach(function(c){$('.lk-add',c).addEventListener('click',function(){addBag(1);toast('Added · '+P[c.getAttribute('data-k')].n+' · '+P[c.getAttribute('data-k')].c)})});
+    var bd=$('.lk-badge');bd.style.opacity=0;setTimeout(function(){bd.style.opacity=1},450);}
+  sl.forEach(function(s,j){s.addEventListener('click',function(){if(s.getAttribute('data-d')!=='0')go(j)})});
+  $$('.lk-hs').forEach(function(h){h.addEventListener('click',function(e){e.stopPropagation();var k=h.getAttribute('data-p');$$('.lk-it').forEach(function(c){c.classList.toggle('hl',c.getAttribute('data-k')===k)})})});
+  $('.lk-prev').addEventListener('click',function(){go(cur-1)});$('.lk-next').addEventListener('click',function(){go(cur+1)});
+  $$('.lk-idx button').forEach(function(b,j){b.addEventListener('click',function(){go(j)})});
+  $('.lk-full').addEventListener('click',function(){addBag(L[cur].items.length);toast('Full look added · '+L[cur].t)});
+  $('.lk-btn').addEventListener('click',function(){var y=$('.lk-looks').getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:'smooth'})});
+  var x0;$('.lk-stage').addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  $('.lk-stage').addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)go(cur+(d<0?1:-1))});
+  document.addEventListener('keydown',function(e){var r=R.getBoundingClientRect();if(r.top>window.innerHeight||r.bottom<0)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+  go(0);
+})();
 </script>
 </body>
 </html>
