@@ -82,7 +82,7 @@ p{margin:0 0 1em;max-width:60ch}
 .sw .sp{writing-mode:vertical-rl;transform:rotate(180deg);font:500 clamp(10px,1vw,12.5px)/1.5 var(--m);letter-spacing:.06em;text-transform:uppercase;align-self:flex-end;opacity:.8;white-space:nowrap}
 .sw .pc{position:absolute;right:clamp(10px,1.4vw,18px);top:clamp(10px,1.4vw,18px);font:500 12px var(--m)}
 @media(max-width:600px){.cols{gap:5px}.sw .sp{display:none}.sw .pc{font-size:10px;writing-mode:vertical-rl}.sw .nm{font-size:clamp(22px,7vw,34px)}.sw .nm2,.sw .nm3{font-size:clamp(16px,5vw,26px)}}
-.typ{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2px;background:#cfccc5;margin-top:clamp(40px,6vw,72px)}
+.typ{display:grid;grid-template-columns:1.4fr 1fr;gap:2px;background:#cfccc5;margin-top:clamp(40px,6vw,72px)}
 .typ>div{background:var(--ghost);padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:230px}
 .typ .s{font-size:clamp(52px,7vw,104px);line-height:.9}
 @media(max-width:760px){.typ{grid-template-columns:1fr}}
@@ -107,7 +107,8 @@ p{margin:0 0 1em;max-width:60ch}
 .camp figure{margin:0}
 .camp .c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,16px)}
 .camp .c2{display:grid;grid-template-columns:minmax(0,.45fr) minmax(0,1fr);gap:clamp(8px,1.2vw,16px)}
-@media(max-width:700px){.camp .c3,.camp .c2{grid-template-columns:1fr}}
+.camp .c2.r{grid-template-columns:minmax(0,1fr) minmax(0,.45fr)}
+@media(max-width:700px){.camp .c3,.camp .c2,.camp .c2.r{grid-template-columns:1fr}}
 .pimg{aspect-ratio:3/4;background:#E8E7E2;display:grid;place-items:center}
 .pimg img{width:100%;height:100%;object-fit:contain}
 .shero .shade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
@@ -185,7 +186,6 @@ p{margin:0 0 1em;max-width:60ch}
     <svg class="word" viewBox="0 0 279.2 60.6" role="img" aria-label="HEXIS"><use href="#wm"/></svg>
     <div class="def">
       <div class="m muted">Ancient Greek · noun</div>
-      <p class="big">A state you hold because you built it, one repetition at a time.</p>
     </div>
 
     <div class="chain" aria-label="HEXIS became habitus, then habit">
@@ -232,14 +232,13 @@ p{margin:0 0 1em;max-width:60ch}
     <div class="typ">
       <div><span class="m">Headlines</span><span class="s" style="font-family:var(--d)">Aa</span><span><b>Relidux</b> <span class="muted">· short, uppercase, never body text</span></span></div>
       <div><span class="m">Body</span><span class="s" style="font-family:var(--b);font-weight:500">Aa</span><span><b>Barlow</b> <span class="muted">· everything you read</span></span></div>
-      <div><span class="m">Specs</span><span class="s" style="font-family:var(--m)">Aa</span><span><b>IBM Plex Mono</b> <span class="muted">· sizes, codes, counts</span></span></div>
     </div>
   </div>
 </section>
 <div class="pband" aria-label="The HEXIS crest pattern"><div class="run"><img src="assets/pattern.svg" alt=""><img src="assets/pattern.svg" alt=""></div></div>
 <section class="band" id="pattern-b" style="padding-top:clamp(40px,6vw,72px)">
   <div class="wrap">
-    <div class="sec m"><span>Pattern · option B</span><span>A suggestion</span></div>
+    <div class="sec m"><span>Pattern · option B</span></div>
     <h2 class="d" style="font-size:clamp(32px,5vw,64px);margin-bottom:clamp(24px,4vw,40px)">Armour.</h2>
     <div class="arm">
       <svg viewBox="0 0 600 400" role="img" aria-label="Armour pattern, tone on tone in Onyx"><defs><pattern id="pa1" patternUnits="userSpaceOnUse" width="87.50" height="142.37"><use href="#bl" x="-43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="-71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="0.00" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="87.50" y="0.00" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="-43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="43.75" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/><use href="#bl" x="131.24" y="71.19" width="83.33" height="98.87" fill="#1D1D21"/></pattern></defs><rect width="600" height="400" fill="#0C0C0C"/><rect width="600" height="400" fill="url(#pa1)"/></svg>
@@ -260,7 +259,7 @@ p{margin:0 0 1em;max-width:60ch}
   <div class="wrap">
     <div class="sec m"><span>03 · SET 01</span><span>Campaign</span></div>
     <h2 class="d h2" style="margin-bottom:clamp(28px,4vw,48px)">The arena.</h2>
-    <div class="camp"><figure class="w"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"></figure><div class="c3"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell" width="1045" height="1400" loading="lazy"><img src="img/c_street.jpg" alt="Athlete leaving the gym at dawn with a HEXIS duffel" width="1050" height="1400" loading="lazy"><img src="img/c_back.jpg" alt="The back of the oxblood HEXIS tee after a set" width="1050" height="1400" loading="lazy"></div><div class="c2"><img src="img/c_bust.jpg" alt="Marble bust wearing the HEXIS oxblood tee on a plinth of weight plates" width="1040" height="1300" loading="lazy"><img src="img/c_sprint.jpg" alt="Athlete sprinting up the steps of a stone amphitheatre" width="1672" height="941" loading="lazy"></div></div>
+    <div class="camp"><figure class="w"><img src="img/c_hero.jpg" alt="Athlete in the HEXIS oxblood tee at the top of a stone amphitheatre at sunrise" width="1672" height="941" loading="lazy"></figure><div class="c2 r"><img src="img/c_sprint.jpg" alt="Athlete sprinting up the steps of a stone amphitheatre" width="1672" height="941" loading="lazy"><img src="img/c_bust.jpg" alt="Marble bust wearing the HEXIS oxblood tee on a plinth of weight plates" width="1040" height="1300" loading="lazy"></div><div class="c3"><img src="img/c_grip.jpg" alt="Chalked hands gripping a barbell" width="1045" height="1400" loading="lazy"><img src="img/c_street.jpg" alt="Athlete leaving the gym at dawn with a HEXIS duffel" width="1050" height="1400" loading="lazy"><img src="img/c_back.jpg" alt="The back of the oxblood HEXIS tee after a set" width="1050" height="1400" loading="lazy"></div></div>
   </div>
 </section>
 
