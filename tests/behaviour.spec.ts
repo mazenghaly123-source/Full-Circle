@@ -7,7 +7,7 @@ import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, p
 import { ERRORS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
-import { LANDINGS } from '../src/data/site';
+import { LANDINGS, WA_HELLO } from '../src/data/site';
 
 // Software WebGL in headless Chromium needs seconds to draw the 3D hero mark and blocks the page
 // meanwhile, so tests that are not about it get the flat-mark fallback (three.js refuses to load).
@@ -620,10 +620,10 @@ test('book a call: at the floor, by phone or online, from the Home hero, the hea
   if (!isPhone(info)) await expect(page.locator('header a.book-link')).toHaveClass(/on/);
   const kinds = page.locator('#bookKinds a[data-book]');
   await expect(kinds).toHaveText(['Book a visit', 'Book a call', 'Book a meeting']);
-  for (const [i, ask] of [[0, 'a visit to the floor'], [1, 'a phone call'], [2, 'an online meeting']] as const) {
+  for (const [i, ask] of [[0, 'زيارة للمصنع'], [1, 'مكالمة تليفون'], [2, 'ميتينج أونلاين']] as const) {
     const href = (await kinds.nth(i).getAttribute('href'))!;
     expect(href.startsWith('https://wa.me/201011435406?text=')).toBe(true);
-    expect(decodeURIComponent(href.split('text=')[1])).toBe(`Hi Full Circle, I'd like to book ${ask} (30 minutes). My brand: `);
+    expect(decodeURIComponent(href.split('text=')[1])).toBe(`${WA_HELLO} وعايز أحجز ${ask} (نص ساعة). البراند: `);
     await expect(kinds.nth(i)).toHaveAttribute('target', '_blank');
   }
   await expect(page.locator('.book-how')).toHaveText('You pick the time with us on WhatsApp.');
@@ -680,8 +680,22 @@ test('book a call on the page: how, the day, a free time and the details go into
   await expect(page.locator('#bSentH')).toBeVisible();
   await expect(page.locator('#bSentLine')).toHaveText('Monday 16 November, 10:30, Cairo time. The invite is on its way to sara@kind.studio. We send the video link on WhatsApp before the call.');
   expect(postedData(sent[0])).toMatchObject({ kind: 'online', start: days[1].slots[3], name: 'Sara', phone: '0101 143 5406', email: 'Sara@Kind.Studio', brand: 'Kind', notice: BOOKING_NOTICE.version, turnstile: 'XXXX.DUMMY.TOKEN.XXXX' });
-  await expect(page.locator('#bSentWa')).toHaveAttribute('href', /wa\.me\/201011435406\?text=/);
+  // WhatsApp carries on in Arabic, with the booking ready to send
+  await expect(page.locator('#bSentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه حاجز ميتينج أونلاين: Monday 16 November, 10:30 (Kind).')}`);
   expect(errors).toEqual([]);
+});
+
+test('WhatsApp opens in Arabic, saying where the visitor came from and what about', async ({ page }) => {
+  const text = async (sel: string) => decodeURIComponent((await page.locator(sel).first().getAttribute('href'))!.split('text=')[1]);
+  await page.goto('/jeans-manufacturer-egypt');
+  expect(await text('#mbarWa')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  expect(await text('footer a[href^="https://wa.me/"]')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  expect(await text('#hdr .mfoot a[href^="https://wa.me/"]')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  // the phone bar stays from page to page: its message follows the page
+  await page.locator('footer a', { hasText: 'Contact' }).click();
+  await page.waitForURL('**/contact');
+  await expect(page.locator('#mbarWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent(`${WA_HELLO}.`)}`);
+  expect(await text('.cv[href^="https://wa.me/"]')).toBe(`${WA_HELLO}.`);
 });
 
 test('a time taken meanwhile is said so, and the free times come again without it', async ({ page }) => {
@@ -1169,7 +1183,7 @@ test.describe('the forms send to the backend', () => {
     // once sent, the conversation carries on on WhatsApp, with the code ready to send
     await expect(page.locator('#sentWa')).toBeVisible();
     await expect(page.locator('#sentWa')).toHaveText('Continue on WhatsApp');
-    await expect(page.locator('#sentWa')).toHaveAttribute('href', 'https://wa.me/201011435406?text=Hi%20Full%20Circle%2C%20I%20just%20sent%20sample%20request%20FC-2501%20(Acme%20Studio).');
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501 (Acme Studio).')}`);
     await expect(page.locator('#sentWa')).toHaveAttribute('target', '_blank');
     await expect(page.locator('#sentBook')).toBeVisible();
     await expect(page.locator('#sentBook')).toHaveAttribute('href', '/book-a-call');
@@ -1268,7 +1282,7 @@ test.describe('the forms send to the backend', () => {
     await page.waitForURL((u) => u.pathname === '/request-a-sample');
     await expect(page.locator('#sentCode')).toHaveText('FC-2501');
     await expect(page.locator('.sent-box')).toBeVisible();
-    await expect(page.locator('#sentWa')).toHaveAttribute('href', 'https://wa.me/201011435406?text=Hi%20Full%20Circle%2C%20I%20just%20sent%20sample%20request%20FC-2501%20(Acme%20Studio).');
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501 (Acme Studio).')}`);
   });
 
   test('contact: the message goes to the function, with a WhatsApp line for a number', async ({ page }) => {

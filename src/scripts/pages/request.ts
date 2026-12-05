@@ -13,7 +13,7 @@ import { arrival } from '../core/nav';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
-import { REQUEST_QUESTIONS, whatsappLink, type RequestKey } from '../../data/site';
+import { REQUEST_QUESTIONS, waSent, type RequestKey } from '../../data/site';
 import { ERRORS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
 import { updGo } from '../shell/mbar';
 
@@ -35,7 +35,7 @@ const onWhatsApp = () => readContact(request.contact)?.channel === 'whatsapp';
 function showSent(doc: Document) {
   const g = byId(doc);
   g('sentCode').textContent = request.code; g('reqCode').textContent = request.code; g('summary').classList.add('is-sent');
-  (g('sentWa') as HTMLAnchorElement).href = whatsappLink(`Hi Full Circle, I just sent sample request ${request.code} (${request.brand.trim()}).`);
+  (g('sentWa') as HTMLAnchorElement).href = waSent(`لسه باعتلكم طلب عينة ${request.code}`, request.brand.trim());
   // the server opened a sign-in for the email, so it can be followed on Track from today
   g('sentTrack').hidden = !request.track;
   // the questions after sending, once the server has given the key that goes with them

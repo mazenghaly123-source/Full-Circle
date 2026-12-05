@@ -7,7 +7,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, WHATSAPP_URL, bookingHref } from '../data/site';
+import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, bookingHref, waPage } from '../data/site';
 import { BOOKING_NOTICE } from '../../supabase/functions/_shared/booking';
 import { PRIVACY } from '../data/backend';
 ---
@@ -53,7 +53,7 @@ import { PRIVACY } from '../data/backend';
           <span class="mono errline" id="bErr" role="alert"></span>
           <p class="notice">{BOOKING_NOTICE.text} <a href={PRIVACY}>Privacy notice</a></p>
         </div>
-        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">Booked.</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={WHATSAPP_URL} target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">Booked.</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={waPage('book')} target="_blank" rel="noopener">Message us on WhatsApp</a></div>
       </aside>
     </div>
   </div>
@@ -62,6 +62,6 @@ import { PRIVACY } from '../data/backend';
     <dt>Hours</dt><dd>{SITE.hours}, Cairo time</dd>
     <dt>Bring</dt><dd>Sketches, references or a garment you sell</dd>
   </dl>
-  <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={WHATSAPP_URL} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
+  <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={waPage('book')} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
 </section>
 </Base>

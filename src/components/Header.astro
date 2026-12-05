@@ -1,5 +1,5 @@
 ---
-import { ROUTES, WHATSAPP_URL, type PageKey } from '../data/site';
+import { ROUTES, waPage, type PageKey } from '../data/site';
 
 interface Props {
   current: PageKey;
@@ -39,6 +39,6 @@ const here = (key: string) => (key === current ? 'page' : undefined);
   </div>
   <nav class="mmenu" aria-label="Mobile">
     {MENU.map((n, i) => <a href={ROUTES[n.key]} aria-current={here(n.key)}>{n.label}<span class="mono dim">{String(i).padStart(2, '0')}</span></a>)}
-    <div class="mfoot"><a href={ROUTES.start} class="btn btn-red">Request a sample</a><a href={WHATSAPP_URL} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
+    <div class="mfoot"><a href={ROUTES.start} class="btn btn-red">Request a sample</a><a href={waPage(current)} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
   </nav>
 </header>

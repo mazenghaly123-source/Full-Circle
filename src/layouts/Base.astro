@@ -5,7 +5,7 @@ import Sprite from '../components/Sprite.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import { PAGES, WHATSAPP_URL, type PageKey } from '../data/site';
+import { PAGES, waPage, type PageKey } from '../data/site';
 import { structuredData } from '../data/structured-data';
 import { mdFile } from '../md/registry';
 import '../styles/global.css';
@@ -88,8 +88,8 @@ const structured = structuredData(page, Astro.site!);
 <slot />
 </main>
 
-<Footer />
-<div class="mbar" id="mbar" role="region" aria-label="Quick actions" transition:persist="mbar"><button class="btn btn-red go" id="mbarGo">Request a sample</button><a href={WHATSAPP_URL} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
+<Footer current={page} />
+<div class="mbar" id="mbar" role="region" aria-label="Quick actions" transition:persist="mbar"><button class="btn btn-red go" id="mbarGo">Request a sample</button><a href={waPage(page)} id="mbarWa" target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
 <div class="wipe" id="wipe" aria-hidden="true" transition:persist="wipe"><svg class="wipe-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg><svg class="wipe-mark" viewBox="0 0 256.86 262.30"><use href="#fc-mark"/></svg></div>
 <div class="c-ring" id="cRing" hidden transition:persist="c-ring"></div><div class="c-dot" id="cDot" hidden transition:persist="c-dot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" transition:persist="toast"></div>

@@ -9,7 +9,7 @@ import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
-import { BOOKING, whatsappLink } from '../../data/site';
+import { BOOKING, waSent } from '../../data/site';
 import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
@@ -78,7 +78,7 @@ function showSent(doc: Document) {
   const g = byId(doc);
   const where = book.kind === 'visit' ? 'See you at the floor in Gisr El Suez.' : book.kind === 'phone' ? `We call you on ${book.phone.trim()}.` : book.meet ? 'The video link is in the invite.' : 'We send the video link on WhatsApp before the call.';
   g('bSentLine').textContent = `${book.when}, Cairo time. The invite is on its way to ${book.email.trim().toLowerCase()}. ${where}`;
-  (g('bSentWa') as HTMLAnchorElement).href = whatsappLink(`Hi Full Circle, I just booked ${kindName(book.kind).toLowerCase()} for ${book.when} (${book.brand.trim()}).`);
+  (g('bSentWa') as HTMLAnchorElement).href = waSent(`لسه حاجز ${BOOKING.find((b) => b.kind === book.kind)?.ask ?? 'مكالمة'}: ${book.when}`, book.brand.trim());
   g('bkBox').classList.add('is-sent');
   g('bookKinds').inert = true; doc.querySelector<HTMLElement>('.bk-pick')!.inert = true;
 }

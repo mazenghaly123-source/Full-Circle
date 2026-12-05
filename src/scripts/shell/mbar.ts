@@ -3,7 +3,7 @@ import { navigate } from 'astro:transitions/client';
 import type { Feature } from '../core/lifecycle';
 import { $, page, rm, vib } from '../core/util';
 import { picked, request, yo } from '../core/state';
-import { REQUEST_QUESTIONS, ROUTES } from '../../data/site';
+import { REQUEST_QUESTIONS, ROUTES, waPage } from '../../data/site';
 
 const mbar = $('mbar'), goBtn = $<HTMLButtonElement>('mbarGo');
 
@@ -29,5 +29,9 @@ goBtn.addEventListener('click', () => {
 });
 
 export const mbarFeature: Feature = {
-  mount() { updGo(); updBar(); },
+  mount() {
+    // the bar stays from page to page, so its WhatsApp message follows the page
+    $<HTMLAnchorElement>('mbarWa').href = waPage(page());
+    updGo(); updBar();
+  },
 };

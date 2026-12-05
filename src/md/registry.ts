@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { DENIM_NOTE, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
-  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
+  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, waPage, landing, sampleLine, type Landing, type PageKey,
 } from '../data/site';
 import { abs, b, day, h2, h3, link, list, ordered, page, table } from './format';
 
@@ -205,7 +205,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
       'Thirty minutes with us, at the floor, on the phone or online. The first call is free.',
       ...BOOKING.map((k) => `${h2(k.n)}\n${k.line} ${link(k.go, bookingHref(k))}`),
       list([`Length: ${BOOKING_LENGTH}`, `Hours: ${SITE.hours}, Cairo time`, 'Bring: Sketches, references or a garment you sell']),
-      `Rather write? ${link('Request a sample', abs(site, ROUTES.start))} or ${link('message us on WhatsApp', WHATSAPP_URL)}.`,
+      `Rather write? ${link('Request a sample', abs(site, ROUTES.start))} or ${link('message us on WhatsApp', waPage('book'))}.`,
     ],
   },
   {

@@ -8,7 +8,28 @@ import type { IconName } from './icons';
 
 /** A WhatsApp chat with Full Circle, opened with a message ready to send. */
 export const whatsappLink = (text: string) => `https://wa.me/201011435406?text=${encodeURIComponent(text)}`;
-export const WHATSAPP_URL = whatsappLink('Hi Full Circle, I found you through your website.');
+
+/**
+ * WhatsApp opens in Arabic, with where the visitor came from and what about (Mazen, 5 Dec 2026), so the reply can
+ * start from there: "أهلاً Full Circle، وصلتلكم من الموقع وعايز أعرف عن خدمة التك باك." Every link goes through waLink.
+ */
+export const WA_HELLO = 'أهلاً Full Circle، وصلتلكم من الموقع';
+export const waLink = (about?: string) => whatsappLink(about ? `${WA_HELLO} وعايز أعرف عن ${about}.` : `${WA_HELLO}.`);
+/** What a page's WhatsApp links ask about; a page left out sends the plain hello. */
+export const WA_ABOUT: Partial<Record<PageKey, string>> = {
+  how: 'طريقة الشغل',
+  make: 'التصنيع',
+  start: 'طلب عينة',
+  book: 'حجز مكالمة',
+  track: 'متابعة طلبي',
+  egypt: 'التصنيع',
+  jeans: 'تصنيع الجينز',
+  privatelabel: 'البرايفت ليبل',
+  hoodies: 'تصنيع الهوديز',
+};
+/** A page's own WhatsApp link. */
+export const waPage = (p: PageKey) => waLink(WA_ABOUT[p]);
+export const WHATSAPP_URL = waLink();
 export const WHATSAPP = '+20 101 143 5406';
 export const PHONE = '+20 2 2698 7277';
 export const PHONE_URL = 'tel:+20226987277';
@@ -55,14 +76,17 @@ export const SITE = {
  * request ready if the calendar cannot be reached.
  */
 export const BOOKING = [
-  { kind: 'visit', n: 'At the floor', icon: 'pin', line: 'Come to Gisr El Suez, Cairo. See the cutting room, the fabrics and real samples.', go: 'Book a visit', ask: 'a visit to the floor' },
-  { kind: 'phone', n: 'Phone call', icon: 'phone', line: 'We call you at the time you pick.', go: 'Book a call', ask: 'a phone call' },
-  { kind: 'online', n: 'Online meeting', icon: 'video', line: 'A video call, wherever you are. We send the link on WhatsApp before the call.', go: 'Book a meeting', ask: 'an online meeting' },
-] as const satisfies readonly { kind: BookingKind; n: string; icon: IconName; line: string; go: string; ask: string }[];
+  { kind: 'visit', n: 'At the floor', icon: 'pin', line: 'Come to Gisr El Suez, Cairo. See the cutting room, the fabrics and real samples.', go: 'Book a visit', ask: 'زيارة للمصنع' },
+  { kind: 'phone', n: 'Phone call', icon: 'phone', line: 'We call you at the time you pick.', go: 'Book a call', ask: 'مكالمة تليفون' },
+  { kind: 'online', n: 'Online meeting', icon: 'video', line: 'A video call, wherever you are. We send the link on WhatsApp before the call.', go: 'Book a meeting', ask: 'ميتينج أونلاين' },
+] as const satisfies readonly { kind: BookingKind; n: string; icon: IconName; line: string; go: string; /** the kind, in the WhatsApp message (Arabic) */ ask: string }[];
 export const BOOKING_LENGTH = '30 minutes';
 
 /** A kind's WhatsApp booking, with the request ready, for when the calendar cannot be reached. */
-export const bookingHref = (b: { ask: string }) => whatsappLink(`Hi Full Circle, I'd like to book ${b.ask} (${BOOKING_LENGTH}). My brand: `);
+export const bookingHref = (b: { ask: string }) => whatsappLink(`${WA_HELLO} وعايز أحجز ${b.ask} (نص ساعة). البراند: `);
+
+/** The WhatsApp message after a request is sent or a call booked: what it was, and its code or time. */
+export const waSent = (what: string, brand: string) => whatsappLink(`أهلاً Full Circle، ${what}${brand ? ` (${brand})` : ''}.`);
 
 /** Paths kept out of search and AI crawlers: robots.txt disallows them and ai.txt excludes them. */
 export const PRIVATE_PATHS = ['/admin'];
