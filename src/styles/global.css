@@ -1416,4 +1416,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .step .chips li,.howpin .step .chips li{letter-spacing:0.06em;padding-inline:7px}
   .yo-top{flex-wrap:wrap;row-gap:4px;letter-spacing:0.1em}.yo-top>span{white-space:nowrap}
 }
+/* 5 Dec 2026 (Mazen, audit): on wider screens the 3D mark sat on the photo's FULL CIRCLE sign. There the photo is
+   drawn 1.32 times larger from its bottom-right corner, so the sign moves up and left, clear of the ring */
+@media (min-width:901px){.hero .bgimg img{transform-origin:100% 100%;transform:scale(1.32)}}
 /* ===== end approved changes ===== */
