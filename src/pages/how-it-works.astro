@@ -137,6 +137,7 @@ const parts = [
     </div>
   </div>
   <aside class="yo-viz" aria-label="Your demo order">
+    <span class="yo-slot" aria-hidden="true"></span>
     <div class="yo-inst" id="yoInst">
       <svg class="yo-mark" id="yoMark" viewBox="0 0 256.86 262.3" aria-hidden="true" data-mid={JSON.stringify(arcMidRadii(arcPaths))}>
         <defs>{MARK_ARCS.map((a, i) => <mask id={`yoM${i}`} maskUnits="userSpaceOnUse" x="-30" y="-30" width="320" height="330"><circle cx={MARK_C[0]} cy={MARK_C[1]} r="80" fill="none" stroke="#fff" stroke-width="160" pathLength="360" stroke-dasharray="0 400" transform={`rotate(${a.start - ARC_PAD} ${MARK_C[0]} ${MARK_C[1]})`}/></mask>)}</defs>

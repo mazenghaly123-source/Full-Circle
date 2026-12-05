@@ -1327,6 +1327,27 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .enter .etop .minimark{width:44px;height:44px}
 @media (max-width:900px){.yo-part{padding-top:56px}}
 @media (max-width:480px){.yo-sws{gap:6px}.yo-sw .mono{font-size:9px;letter-spacing:0.06em}}
+/* 5 Dec 2026 (audit): on phones How it works' visual is a slim strip at the top, the ring beside the current step and
+   the rail. The ring starts big under the strip and shrinks into its place as the first step comes up (dock() in
+   demo-order.ts), never over the steps; the strip sits under the header while the header shows */
+.yo-slot{display:none}
+@media (max-width:767px){
+  .yo-viz{--slot:60px;--big:min(70vw,calc(42svh - 30px));--pad:14px;display:grid;grid-template-columns:var(--slot) minmax(0,1fr);grid-template-areas:"slot now" "slot rail";align-items:center;gap:5px 12px;padding:12px var(--gut);top:56px;border-bottom:0;margin-bottom:calc(var(--big) * 1.0212 + var(--pad) * 2);transition:top 420ms var(--ease)}
+  .hdr.up~main .yo-viz{top:0}
+  .yo-viz::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--faint);opacity:var(--dk,1)}
+  .yo-slot{grid-area:slot;display:block;width:var(--slot);aspect-ratio:256.86/262.3}
+  .yo-inst{position:absolute;left:calc(50% - var(--big) / 2);top:calc(100% + var(--pad));width:var(--big);transform-origin:0 0}
+  .yo-now{grid-area:now;display:block;min-height:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .yo-now .tail{display:none}
+  .yo-rail{grid-area:rail;width:auto}
+  .yo-now,.yo-rail{transform:translateX(calc((1 - var(--dk,1)) * (var(--slot) + 12px) / -2))}
+  .yo-viz .yo-mark .dot{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 + 1.4 * var(--dk,1)))}
+  .yo-viz .yo-mark .ping,.yo-viz .yo-center{opacity:calc(1 - var(--dk,1))}
+  .yo-viz .yo-mark .trk{fill:rgba(232,226,216,calc(0.09 + 0.09 * var(--dk,1)))}
+  .yo-inst.done .yo-fc{opacity:calc(1 - var(--dk,1))}
+  .yo-part{scroll-margin-top:84px}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){.yo-viz{margin-bottom:0;transition:none}}
 /* 8 Nov 2026 (Mazen): Book a call, in person at the floor, on the phone or online. A page of its own
    (/book-a-call), a link in the header beside Track order, in the phone menu and the footer, on Contact, as the
    Home hero's second button and after a request is sent */

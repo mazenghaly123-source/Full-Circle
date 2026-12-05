@@ -354,6 +354,35 @@ test('how it works: the order goes full circle and the arcs close into the mark'
   await expect(page.locator('#yoReceipt')).not.toContainText('Ad creatives');
 });
 
+test('how it works on a phone: the ring shrinks into a slim strip, never over the steps', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phones only');
+  await page.goto('/how-it-works');
+  const at = () => page.evaluate(() => {
+    const ring = document.getElementById('yoInst')!.getBoundingClientRect(), strip = document.querySelector('.yo-viz')!.getBoundingClientRect();
+    const first = document.querySelector('.yo-stations')!.firstElementChild!.getBoundingClientRect();
+    return { ring, strip, first: first.top, vh: innerHeight };
+  });
+  const top = await page.evaluate(() => document.getElementById('yo')!.getBoundingClientRect().top + scrollY);
+  // big under the strip as the section comes in, then smaller step by step as the first step comes up
+  const widths: number[] = [];
+  for (let y = top - 200; y <= top + 700; y += 25) {
+    await page.evaluate((y) => scrollTo(0, y), y);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await at();
+    expect(m.ring.bottom).toBeLessThanOrEqual(Math.max(m.first, m.strip.bottom) + 1);
+    widths.push(m.ring.width);
+  }
+  expect(widths[0]).toBeGreaterThan(200);
+  expect(widths.every((w, i) => i === 0 || w <= widths[i - 1] + 0.5)).toBe(true);
+  // in its place: inside the strip, a quarter of the screen at most, beside the current step
+  const m = await at();
+  expect(m.strip.height).toBeLessThanOrEqual(m.vh * 0.25);
+  expect(m.ring.top).toBeGreaterThanOrEqual(m.strip.top);
+  expect(m.ring.bottom).toBeLessThanOrEqual(m.strip.bottom);
+  await expect(page.locator('#yoNow')).toBeVisible();
+  await expect(page.locator('#yoNow')).toContainText('Design');
+});
+
 test('how it works: the garment is the product picked, and it turns toward the pointer (a finger drags it)', async ({ page }, info) => {
   await page.goto('/how-it-works');
   const fig = page.locator('#yoFig'), outline = fig.locator('.pcB [data-d]').last();

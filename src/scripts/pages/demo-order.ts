@@ -105,7 +105,7 @@ function yoRender(doc: Document) {
   const seg = (row: Element) => [...row.children].forEach((part, p) => [...part.querySelectorAll('i')].forEach((el, k) => { el.className = lit(DEMO_STEPS.findIndex((d) => d.part === p) + k); }));
   seg(g('yoSegs')); seg(g('yoRail'));
   [...g('yoRail').children].forEach((b, p) => b.classList.toggle('here', !done && p === step.part));
-  g('yoNow').innerHTML = done ? '<b>Full circle</b>' : w ? '<b>Waiting at the sample</b> / approve to release bulk' : `<b>${pad(step.part + 1)} ${ARCS[step.part].n}</b> / ${step.n}`;
+  g('yoNow').innerHTML = done ? '<b>Full circle</b>' : w ? '<b>Waiting at the sample</b><span class="tail"> / approve to release bulk</span>' : `<b>${pad(step.part + 1)} ${ARCS[step.part].n}</b> / ${step.n}`;
   g('yoStage').textContent = done ? 'Full circle' : `${ARCS[step.part].n} / ${step.n}${w ? ' (waiting)' : ''}`;
   g('yoBrief').textContent = (yo.path || 'Path not chosen') + ' / ' + yo.product + ' / ' + yo.fabName;
   let next = yo.here < LAST ? DEMO_STEPS[yo.here].ok : 'Send the request';
@@ -116,6 +116,29 @@ function yoRender(doc: Document) {
   const brand = yo.path === 'Starting' ? 'Designed with us' : yo.path === 'Scaling' ? 'Yours' : '—';
   g('yoReceipt').innerHTML = ([['Order', yo.code], ['Brand', brand], ['Product', yo.product], ['Fabric', yo.fabName], ['Sample 03', yo.ok ? 'Approved ' + yo.at : 'Not approved'], ['Units', yo.ok ? '300' : 'Waiting'], ['Launch', yo.launch.join(' + ') || 'None']] as const)
     .map(([k, v]) => `<div><span class="dim">${k}</span><span>${v}</span></div>`).join('');
+}
+
+/**
+ * Phones (5 Dec 2026): the visual is a slim strip at the top. The ring starts big in the room kept under the strip
+ * (its bottom margin) and, as that room scrolls away, shrinks with it, sliding toward its place in the strip, so it is
+ * never over the steps; once there is no room left it is in its place beside the current step. Transforms only:
+ * nothing on the page moves. With reduced motion there is no room and the ring is in its place from the start.
+ */
+const strip = typeof matchMedia === 'function' ? matchMedia('(max-width:767px)') : null;
+function dock(doc: Document) {
+  const viz = doc.querySelector<HTMLElement>('.yo-viz'), slot = viz?.querySelector<HTMLElement>('.yo-slot'), inst = doc.getElementById('yoInst');
+  if (!viz || !slot || !inst) return;
+  if (!strip?.matches) { inst.style.transform = ''; viz.style.removeProperty('--dk'); return; }
+  // how far the strip has been held while the page went on: the room under it shrinks by as much
+  const room = parseFloat(getComputedStyle(viz).marginBottom) || 0;
+  const held = Math.min(room, Math.max(0, viz.getBoundingClientRect().top - doc.getElementById('yo')!.getBoundingClientRect().top));
+  const left = room - held, big = inst.offsetWidth, tall = inst.offsetHeight / big, x0 = inst.offsetLeft, y0 = inst.offsetTop, gap = y0 - viz.clientHeight;
+  const sw = slot.offsetWidth, fits = (left - 2 * gap) / tall;
+  let w = sw, x = slot.offsetLeft, y = slot.offsetTop;
+  if (fits >= sw) { w = Math.min(big, fits); const t = big > sw ? (w - sw) / (big - sw) : 1; x += (x0 - x) * t; y = y0; }
+  else y += (y0 - y) * (Math.max(0, left) / (slot.offsetHeight + 2 * gap));
+  inst.style.transform = `translate(${(x - x0).toFixed(1)}px,${(y - y0).toFixed(1)}px) scale(${(w / big).toFixed(4)})`;
+  viz.style.setProperty('--dk', room ? (held / room).toFixed(3) : '1');
 }
 
 /** Everything the visitor has done so far, written into a page (the live one or the one coming in). */
@@ -181,10 +204,18 @@ export const demoOrderFeature: Feature = {
       const line = vh * (innerWidth <= 900 ? 0.66 : 0.5); let here = 0;
       yoSts.forEach((s, i) => { if (s.getBoundingClientRect().top < line) here = i; });
       if (here !== yo.here) { const prev = yo.here; yo.here = here; if (here > DEMO_GATE && prev <= DEMO_GATE && !yo.ok) toast('Production is waiting on your approval'); render(); }
-      updBar();
+      updBar(); dock(document);
     }
     addEventListener('scroll', yoMeasure, { passive: true, signal }); addEventListener('resize', yoMeasure, { signal });
-    restore(document); drawToGoal();
+    // the strip slides under the header when it shows: the ring follows it frame by frame
+    let follow = 0;
+    const track = () => { dock(document); follow = requestAnimationFrame(track); };
+    const stop = () => { cancelAnimationFrame(follow); follow = 0; dock(document); };
+    const viz = document.querySelector<HTMLElement>('.yo-viz')!;
+    viz.addEventListener('transitionrun', (e) => { if (e.target === viz && e.propertyName === 'top' && !follow) track(); }, { signal });
+    for (const t of ['transitionend', 'transitioncancel'] as const) viz.addEventListener(t, (e) => { if (e.target === viz && e.propertyName === 'top') stop(); }, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(follow), { once: true });
+    restore(document); dock(document); drawToGoal();
     // a count-up interrupted by leaving picks up again when you come back to production
     if (yo.here === 6 && yo.ok && yo.units < 300) yoUnits();
     later(signal, yoMeasure, 50);
