@@ -4,7 +4,7 @@
 // llms.txt, llms-full.txt and the catalog all come from this list, so a new page needs one entry
 // here and nothing else. Pages left out on purpose are in MARKDOWN_SKIPPED.
 import { execFileSync } from 'node:child_process';
-import { NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { DENIM_NOTE, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
   PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
@@ -167,7 +167,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
     body: (site) => [
       'Four picks and your contact. No commitment.',
       h2('The four picks'),
-      REQUEST_QUESTIONS.map((q) => `${h3(`${q.label} (${q.hint})`)}\n${list([...q.options])}${q.k === 'qty' ? '\n\nOur minimum is 60 pieces per colour for most products and 150 for denim. Send the request anyway: we will suggest the closest option on the call.' : ''}`).join('\n\n'),
+      REQUEST_QUESTIONS.map((q) => `${h3(`${q.label} (${q.hint})`)}\n${list([...q.options])}${q.k === 'qty' ? `\n\n${DENIM_NOTE}` : ''}`).join('\n\n'),
       `${h3(`${REQUEST_ALSO.label} (${REQUEST_ALSO.hint})`)}\n${list([...REQUEST_ALSO.options])}`,
       h2('Your contact'),
       list(['Brand name', 'Email or WhatsApp', 'Notes (optional)']),

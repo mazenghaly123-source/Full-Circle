@@ -38,10 +38,16 @@ export type OptionOf<K extends RequestKey> = Extract<(typeof REQUEST_QUESTIONS)[
 
 /**
  * The quantity is under the product's minimum: under 150 per colour for denim. The form offers nothing under 60
- * (Mazen, 27 Oct 2026); for denim at 60–150 it shows a quiet note, and the staff alert notes it.
+ * (Mazen, 27 Oct 2026) and turns 60–150 off for denim; the staff alert notes a request that still has both.
  */
 export const belowMinimum = (qty: string | null, product: string | null) =>
   qty === ('60–150' satisfies OptionOf<'qty'>) && product === ('Denim' satisfies OptionOf<'product'>);
+
+/**
+ * Denim starts at 150 pieces per colour (5 Dec 2026): with Denim picked, the form turns "60–150" off (belowMinimum) and
+ * says why in a quiet note. A request that still arrives with both (an old page) is taken, and the staff alert notes it.
+ */
+export const DENIM_NOTE = 'Denim starts at 150 pieces per colour.';
 
 /** A pick counts only if it is one of that question's own options. */
 export const isOption = (k: RequestKey, v: unknown): v is string =>

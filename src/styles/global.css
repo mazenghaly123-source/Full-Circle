@@ -1397,4 +1397,8 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .bk-days .opt{flex:none}
   .bk-times{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* 5 Dec 2026 (Mazen): denim starts at 150 pieces per colour, so "60–150" is off while Denim is picked, and the quiet
+   note under the quantity says why */
+.opt:disabled{cursor:default;color:var(--dim);border-color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(232,226,216,0.45)}
+.opt:disabled:hover{border-color:var(--faint);transform:none}
 /* ===== end approved changes ===== */

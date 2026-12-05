@@ -436,8 +436,17 @@ test('request a sample: checks, counts picks, and confirms with a code', async (
   if (isPhone(info)) await expect(page.locator('#mbarGo')).toHaveText('Continue / 0 of 4 picked');
   await page.locator('#send').click();
   await expect(page.locator('#err')).toHaveText('Pick the brand stage and a product');
-  for (const [k, v] of [['path', 'Starting'], ['product', 'Denim'], ['qty', '60–150'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+  // denim starts at 150 per colour: a quantity of 60–150 picked first is dropped, and the option is off with a note
+  await clickStill(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' }));
+  await clickStill(page.locator('.q[data-k="product"] .opt', { hasText: 'Denim' }));
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toBeDisabled();
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#qtyWarn')).toHaveText('Denim starts at 150 pieces per colour.');
   await expect(page.locator('#qtyWarn')).toBeVisible();
+  await clickStill(page.locator('.q[data-k="product"] .opt', { hasText: 'Tees' }));
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toBeEnabled();
+  await expect(page.locator('#qtyWarn')).toBeHidden();
+  for (const [k, v] of [['path', 'Starting'], ['product', 'Denim'], ['qty', '150–500'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
   await expect(page.locator('#meter i.on')).toHaveCount(4);
   if (isPhone(info)) await expect(page.locator('#mbarGo')).toHaveText('Add your details');
   await page.locator('#send').click();
@@ -1126,7 +1135,7 @@ test.describe('the search pages (9 Nov 2026)', () => {
 test.describe('the forms send to the backend', () => {
   /** Fills the request form: four picks, the brand and a contact. */
   async function fillRequest(page: Page, contact: string) {
-    for (const [k, v] of [['path', 'Scaling'], ['product', 'Denim'], ['qty', '60–150'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    for (const [k, v] of [['path', 'Scaling'], ['product', 'Denim'], ['qty', '150–500'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
     await page.locator('#fBrand').fill('Acme Studio');
     await page.locator('#fContact').fill(contact);
   }
@@ -1152,7 +1161,7 @@ test.describe('the forms send to the backend', () => {
     expect(sent).toHaveLength(1);
     const data = postedData(sent[0]);
     expect(data).toMatchObject({
-      path: 'Scaling', product: 'Denim', qty: '60–150', have: 'A sketch', brand: 'Acme Studio', contact: '0101 143 5406', note: 'Raw selvedge',
+      path: 'Scaling', product: 'Denim', qty: '150–500', have: 'A sketch', brand: 'Acme Studio', contact: '0101 143 5406', note: 'Raw selvedge',
       whatsappUpdates: true, notice: NOTICE.version, turnstile: 'XXXX.DUMMY.TOKEN.XXXX',
     });
     // where the visitor came from: here, straight to the form

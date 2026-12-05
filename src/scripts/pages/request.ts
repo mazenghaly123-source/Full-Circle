@@ -13,8 +13,8 @@ import { arrival } from '../core/nav';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
-import { REQUEST_QUESTIONS, belowMinimum, whatsappLink, type RequestKey } from '../../data/site';
-import { ERRORS, NOTICE, REQUEST_ALSO, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
+import { REQUEST_QUESTIONS, whatsappLink, type RequestKey } from '../../data/site';
+import { ERRORS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
 import { updGo } from '../shell/mbar';
 
 const SEND = 'Request a sample', SENDING = 'Sending…';
@@ -57,7 +57,9 @@ function renderSummary(doc: Document) {
   doc.getElementById('srows')!.replaceChildren(...rows);
   const n = picked();
   [...doc.getElementById('meter')!.children].forEach((m, i) => m.classList.toggle('on', i < n));
-  doc.getElementById('qtyWarn')!.classList.toggle('show', belowMinimum(request.sel.qty, request.sel.product));
+  // Denim starts at 150 per colour: "60–150" is off while it is picked, with the note under the options
+  doc.querySelectorAll<HTMLButtonElement>('.q[data-k="qty"] .opt').forEach((o) => { o.disabled = belowMinimum(o.textContent!, request.sel.product); });
+  doc.getElementById('qtyWarn')!.classList.toggle('show', request.sel.product === 'Denim');
 }
 
 /** The send button while the request is on its way. */
@@ -83,6 +85,11 @@ function restore(doc: Document) {
 
 function choose(k: RequestKey, v: string) {
   request.sel[k] = v;
+  // a quantity under the new product's minimum is dropped (denim at 60–150)
+  if (k === 'product' && request.sel.qty && belowMinimum(request.sel.qty, v)) {
+    request.sel.qty = null;
+    document.querySelectorAll('.q[data-k="qty"] .opt').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+  }
   document.querySelectorAll(`.q[data-k="${k}"] .opt`).forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === v)));
   renderSummary(document); updGo();
 }
@@ -110,6 +117,7 @@ export const requestFeature: Feature = {
     if (arrival !== 'traverse' && !request.sent) {
       const params = new URLSearchParams(location.search);
       for (const k of ['path', 'product'] as const) { const v = params.get(k); if (v && isOption(k, v)) request.sel[k] = v; }
+      if (belowMinimum(request.sel.qty, request.sel.product)) request.sel.qty = null;
       const also = params.get('also'); if (also) request.also = cleanAlso(also.split(','));
     }
     restore(document);

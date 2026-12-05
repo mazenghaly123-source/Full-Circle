@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { REQUEST_QUESTIONS, ROUTES, WHATSAPP_URL } from '../data/site';
-import { FOLLOW_UP, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { DENIM_NOTE, FOLLOW_UP, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
 ---
 <Base page="start">
@@ -14,7 +14,7 @@ import { PRIVACY } from '../data/backend';
       {REQUEST_QUESTIONS.map((q) => (
         <div class="q" data-k={q.k}><div class="q-h"><span class="mono" id={`q-${q.k}`}>{q.label}</span><span class="mono dim">{q.hint}</span></div>
           <div class="opts" id={`opts-${q.k}`} role="group" aria-labelledby={`q-${q.k}`}>{q.options.map((o) => <button class="opt" aria-pressed="false">{o}</button>)}</div>
-          {q.k === 'qty' && <div class="warn" id="qtyWarn">Our minimum is 60 pieces per colour for most products and 150 for denim. Send the request anyway: we will suggest the closest option on the call.</div>}
+          {q.k === 'qty' && <div class="warn" id="qtyWarn">{DENIM_NOTE}</div>}
         </div>
       ))}
       <div class="q q-also"><div class="q-h"><span class="mono" id="q-also">{REQUEST_ALSO.label}</span><span class="mono dim">{REQUEST_ALSO.hint}</span></div>
