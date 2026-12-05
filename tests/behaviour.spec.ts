@@ -1053,11 +1053,15 @@ test.describe('approved changes', () => {
     await expect(page.locator('#oDecT')).not.toHaveClass(/\bneed\b/);
   });
 
-  test('search titles, and product photos described where no link names them', async ({ page }) => {
+  test('search titles, and every photo on Home described', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle('Full Circle / Clothing manufacturer in Cairo, Egypt');
     await expect(page.locator('.promise .ph img').first()).toHaveAttribute('alt', /black hoodie sample/);
-    await expect(page.locator('#makeGrid img').first()).toHaveAttribute('alt', '');
+    // the hero, Starting and Scaling, and the six categories (5 Dec 2026)
+    await expect(page.locator('.hero .bgimg img')).toHaveAttribute('alt', /FULL CIRCLE sign/);
+    for (const img of await page.locator('.who-card .bgimg img').all()) await expect(img).toHaveAttribute('alt', /cutting table/);
+    await expect(page.locator('#makeGrid img')).toHaveCount(6);
+    for (const img of await page.locator('#makeGrid img').all()) expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(20);
     await page.goto('/what-we-make');
     await expect(page.locator('#cat-denim img')).toHaveAttribute('alt', /washed wide-leg jeans/);
   });

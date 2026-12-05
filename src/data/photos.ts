@@ -88,6 +88,9 @@ export const PHOTO_ALT: Record<string, string> = {
   'stage-06': 'Black fleece being sewn on an overlock machine',
   'stage-08': 'Black hoodies packed in labelled bags, ready to go into cartons',
   'path-starting': 'Checking a first hoodie sample on the cutting table',
+  // Home's hero and the Scaling card (5 Dec 2026): every photo on Home is described
+  hero: 'Cutting room with the FULL CIRCLE sign on the wall: white cutting tables with cut pattern pieces, jeans and a black hoodie',
+  'path-scaling': 'Cut panels of dark fabric marked in chalk on a long cutting table, a straight-knife cutter behind',
 };
 
 /** Where to keep the subject when a photo is cropped. */

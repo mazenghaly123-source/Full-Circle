@@ -1401,4 +1401,19 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
    note under the quantity says why */
 .opt:disabled{cursor:default;color:var(--dim);border-color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(232,226,216,0.45)}
 .opt:disabled:hover{border-color:var(--faint);transform:none}
+/* 5 Dec 2026 (Mazen, audit): on phones, tap targets of 44px for the header's and the footer's logo and Home's
+   WhatsApp, phone and Instagram (padding inside a negative margin, so nothing moves); Contact's small Copy and
+   Open buttons reach as far through an invisible layer, so their outline keeps its size. Labels that carry
+   information are 11px at least (they were 9–10px) */
+@media (max-width:760px){
+  .hdr .word{padding-block:14.5px;margin-block:-14.5px}
+  .foot .word{padding-block:11px;margin-block:-11px}
+  #h-contact a.cv{padding-block:11px;margin-block:-11px}
+  .copy{position:relative}
+  .copy::after{content:"";position:absolute;inset:-10px -3px}
+  .mono,.flabel,.copy,.crumb,.foot-bottom,.hero .note,.facts .mono,.cat .mono,.step .chips li,.howpin .step .chips li,.yo-rail .nm,.yo-sw .imp,.yo-sw .mono,.howpin .howring.arcs .ctr .num,.kv span:first-child,.pagechip{font-size:11px}
+  .ringwrap .st{font-size:20px}
+  .step .chips li,.howpin .step .chips li{letter-spacing:0.06em;padding-inline:7px}
+  .yo-top{flex-wrap:wrap;row-gap:4px;letter-spacing:0.1em}.yo-top>span{white-space:nowrap}
+}
 /* ===== end approved changes ===== */
