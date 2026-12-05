@@ -14,7 +14,7 @@ import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
 import { REQUEST_QUESTIONS, waSent, type RequestKey } from '../../data/site';
-import { ERRORS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
+import { ERRORS, LIMITS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
 import { updGo } from '../shell/mbar';
 
 const SEND = 'Request a sample', SENDING = 'Sending…';
@@ -151,7 +151,7 @@ export const requestFeature: Feature = {
       if (request.sending || request.sent) return;
       vib();
       if (!request.sel.path || !request.sel.product) return fail(ERRORS.picks, missingPicks());
-      if (!request.brand.trim()) return fail(ERRORS.brand, ['fBrand']);
+      if (request.brand.trim().length > LIMITS.brand) return fail(ERRORS.brand, ['fBrand']);
       if (!readContact(request.contact)) return fail(ERRORS.contact, ['fContact']);
       request.sending = true; request.err = ''; request.bad = []; $('err').textContent = ''; markInvalid(document, CHECKED, [], 'err'); showSending(document);
       const out = await submit<{ code: string; track?: boolean; followUp?: string }>('submit-request', $('rTs'), payload);

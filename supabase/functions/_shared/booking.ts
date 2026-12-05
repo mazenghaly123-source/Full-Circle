@@ -121,7 +121,7 @@ export const BOOK_ERRORS = {
   name: 'Add your name',
   phone: 'Add a WhatsApp or phone number',
   email: 'Add your email: the invite goes there',
-  brand: 'Add the brand name',
+  brand: 'Keep the brand name under 200 characters',
 } as const;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -139,7 +139,8 @@ export function checkBooking(d: Partial<BookingData>): Checked<BookingData & { k
   const digits = phone.replace(/\D/g, '');
   if (!/^\+?[\d\s().\-/]+$/.test(phone) || digits.length < 7 || digits.length > 15) return { ok: false, error: BOOK_ERRORS.phone, field: 'phone' };
   if (!EMAIL.test(email) || email.length > LIMITS.contact) return { ok: false, error: BOOK_ERRORS.email, field: 'email' };
-  if (!brand || brand.length > LIMITS.brand) return { ok: false, error: BOOK_ERRORS.brand, field: 'brand' };
+  // optional, as on the request form: empty when the brand has no name yet
+  if (brand.length > LIMITS.brand) return { ok: false, error: BOOK_ERRORS.brand, field: 'brand' };
   return {
     ok: true,
     value: {

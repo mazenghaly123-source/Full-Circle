@@ -16,7 +16,8 @@ export const manages = (role: Role) => role !== 'staff';
 export const roleName = (role: Role) => ({ owner: 'Owner', developer: 'Developer', staff: 'Staff' })[role];
 export type Staff = { user_id: string; name: string; role: Role; created_at: string };
 export type Request = {
-  id: number; code: string; path: string; product: string; qty: string | null; have: string | null; brand: string;
+  /** null when the brand has no name yet (optional since 5 Dec 2026) */
+  id: number; code: string; path: string; product: string; qty: string | null; have: string | null; brand: string | null;
   /** question 05, and the answers after sending (8 Nov 2026); absent on rows read before then */
   also?: string[]; heard?: string | null; sells?: string | null;
   contact: string; contact_channel: 'email' | 'whatsapp'; email: string | null; whatsapp: string | null; note: string | null;
@@ -32,7 +33,8 @@ export type Message = {
 /** A call booked on the site (supabase/functions/book-call); the bookings are the site's calendar. */
 export type Booking = {
   id: number; kind: 'visit' | 'phone' | 'online'; starts_at: string; ends_at: string; name: string; phone: string; whatsapp: string | null;
-  email: string; brand: string; note: string | null; meet_url: string | null; status: 'new' | 'replied' | 'closed'; source: Record<string, string>; created_at: string;
+  /** null when the brand has no name yet */
+  email: string; brand: string | null; note: string | null; meet_url: string | null; status: 'new' | 'replied' | 'closed'; source: Record<string, string>; created_at: string;
 };
 export type Member = { id: number; name: string; email: string; whatsapp: string | null; created_at: string };
 export type Client = { id: number; brand: string; notes: string | null; created_at: string; client_members: Member[]; orders: { id: number; code: string; name: string; stage: number; status: string }[] };

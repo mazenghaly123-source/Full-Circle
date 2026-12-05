@@ -10,10 +10,10 @@ export async function convertDialog(o: { me: api.Staff; go: (h: string) => void;
   let list: api.Client[] = [];
   try { list = await api.clients(); } catch (err) { return failed(err); }
   // a client whose brand matches the request's is offered first
-  const same = r ? list.find((c) => c.brand.trim().toLowerCase() === r.brand.trim().toLowerCase()) : undefined;
+  const same = r?.brand ? list.find((c) => c.brand.trim().toLowerCase() === r.brand!.trim().toLowerCase()) : undefined;
   const stage = r?.path === 'Scaling' ? '4' : '1';
   const body = `<form id="cv" class="stack" novalidate>
-${r ? `<p class="t2" style="margin:0">${esc(r.code)} becomes the order's code. ${esc(r.brand)} asked about ${esc(r.product)}${r.qty ? `, ${esc(r.qty)} pieces` : ''}.</p>` : '<p class="t2" style="margin:0">An order that did not come through the site (a client on WhatsApp, a repeat order) takes the next code.</p>'}
+${r ? `<p class="t2" style="margin:0">${esc(r.code)} becomes the order's code. ${r.brand ? esc(r.brand) : 'A brand with no name yet'} asked about ${esc(r.product)}${r.qty ? `, ${esc(r.qty)} pieces` : ''}.</p>` : '<p class="t2" style="margin:0">An order that did not come through the site (a client on WhatsApp, a repeat order) takes the next code.</p>'}
 <div class="divk">Client</div>
 ${select('Client', 'client', [['new', 'A new client'], ...list.map((c): [string, string] => [String(c.id), c.brand])], same ? String(same.id) : 'new')}
 <div id="cv-brand">${field('Brand name', 'brand', r?.brand ?? '', { req: true })}</div>

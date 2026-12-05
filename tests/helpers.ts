@@ -2,7 +2,7 @@ import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
-import { NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
+import { BRAND_FIELD, NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
 import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, ring, sampleLine } from '../src/data/site';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../src/data/mark';
 import { ICONS, iconSvg, type IconName } from '../src/data/icons';
@@ -83,7 +83,7 @@ const APPROVED_CSS = (() => {
 
 /** Field labels the build shows above its fields (B6), by field id. */
 const FIELD_LABELS: [string, string][] = [
-  ['fBrand', 'Brand name'], ['fContact', 'Email or WhatsApp'], ['fNote', 'Notes (optional)'],
+  ['fBrand', BRAND_FIELD.label], ['fContact', 'Email or WhatsApp'], ['fNote', 'Notes (optional)'],
   ['cName', 'Your name'], ['cReach', 'Email or WhatsApp'], ['cMsg', 'Message'],
   ['tId', 'Email or WhatsApp number'], ['tCode', '6-digit code'],
 ];
@@ -126,7 +126,7 @@ const REDESIGN = {
  * so the mark would vanish. The markup goes in once the page has loaded.
  */
 export async function approvePrototype(page: Page) {
-  await page.addInitScript(([css, labels, lines, faq, re]) => {
+  await page.addInitScript(([css, labels, lines, faq, re, brandHint]) => {
     document.addEventListener('readystatechange', () => {
       if (document.readyState !== 'interactive') return;
       // last in the document, as the block is last in global.css (the prototype's own styles sit in <body>)
@@ -145,6 +145,8 @@ export async function approvePrototype(page: Page) {
         const l = document.createElement('label'); l.className = 'mono dim flabel'; l.htmlFor = id; l.textContent = text;
         document.getElementById(id)!.before(l);
       }
+      // the brand name is optional (5 Dec 2026): its placeholder says what to do without one
+      (document.getElementById('fBrand') as HTMLInputElement).placeholder = brandHint;
       // the form lines: the privacy line under each form's button (the WhatsApp line, the opt-in and
       // the Turnstile slot stay hidden until used, so they are not added)
       const notice = (text: string, link: boolean) => {
@@ -321,7 +323,7 @@ export async function approvePrototype(page: Page) {
       [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Clients')!
         .insertAdjacentHTML('afterend', `<div><span class="mono dim">Made in Cairo</span><ul>${re.landings.map((l) => `<li><a href="${l.path}">${l.crumb}</a></li>`).join('')}</ul></div>`);
     });
-  }, [APPROVED_CSS, FIELD_LABELS, FORM_LINES, FAQ, REDESIGN] as const);
+  }, [APPROVED_CSS, FIELD_LABELS, FORM_LINES, FAQ, REDESIGN, BRAND_FIELD.hint] as const);
 }
 
 /** Waits for fonts, photos, the 3D mark, intros and count-ups, then stops the hero ring at a fixed stage. */

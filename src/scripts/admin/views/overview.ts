@@ -5,6 +5,7 @@ import * as api from '../api';
 import type { View } from '../app';
 import { FLOW, ICON, age, dateLine, day, daysSince, enteredStage, esc, flowOf, isLate, isOpen, logLine, needsOf, pad, today, when, type Flow } from '../ui';
 import { STAGES } from '../../../data/site';
+import { NO_BRAND } from '../../../../supabase/functions/_shared/forms';
 import { moveOnClick, needRow } from './needs';
 
 const SHOW = [['all', 'All'], ['us', 'Needs us'], ['late', 'Late'], ['work', 'In work'], ['client', 'With client']] as const;
@@ -22,7 +23,7 @@ export async function overviewView(v: View) {
   function draw() {
     const open = orders.filter(isOpen), flow = new Map(open.map((o) => [o.id, flowOf(o)]));
     const orderNeeds = open.flatMap(needsOf);
-    const inbox = [...requests.filter((r) => r.status === 'new').map((r) => ({ at: r.created_at, row: inboxRow(r.brand, r.code, `Sample request: ${[r.product, r.qty].filter(Boolean).join(', ')}`, r.created_at, `#/inbox/r/${r.id}`) })),
+    const inbox = [...requests.filter((r) => r.status === 'new').map((r) => ({ at: r.created_at, row: inboxRow(r.brand ?? NO_BRAND, r.code, `Sample request: ${[r.product, r.qty].filter(Boolean).join(', ')}`, r.created_at, `#/inbox/r/${r.id}`) })),
       ...messages.filter((m) => m.status === 'new').map((m) => ({ at: m.created_at, row: inboxRow(m.name, m.via === 'whatsapp' ? 'WhatsApp' : 'Message', m.text, m.created_at, `#/inbox/m/${m.id}`) }))];
     const needs = [...(ui.needs === 'orders' ? [] : inbox), ...(ui.needs === 'inbox' ? [] : orderNeeds.map((n) => ({ at: n.at, row: needRow(n) })))].sort((a, b) => a.at.localeCompare(b.at));
     const withThem = open.filter((o) => flow.get(o.id) === 'client');

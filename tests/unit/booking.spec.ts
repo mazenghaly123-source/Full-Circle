@@ -57,7 +57,7 @@ test('the time in words is Cairo time', () => {
   expect(timeShort(at('2026-11-16T07:00:00Z'))).toBe('09:00');
 });
 
-test('a booking needs a time, a name, a number, an email and the brand', () => {
+test('a booking needs a time, a name, a number and an email; the brand is optional', () => {
   const ok = { kind: 'online', start: '2026-11-16T08:30:00.000Z', name: ' Sara ', phone: '0101 143 5406', email: ' Sara@Kind.Studio ', brand: 'Kind', note: '', notice: 'v', source: {}, turnstile: 't' };
   const c = checkBooking(ok);
   expect(c.ok && c.value).toMatchObject({ kind: 'online', name: 'Sara', email: 'sara@kind.studio', whatsapp: '+201011435406', phone: '0101 143 5406' });
@@ -66,7 +66,9 @@ test('a booking needs a time, a name, a number, an email and the brand', () => {
   expect(checkBooking({ ...ok, name: ' ' })).toMatchObject({ ok: false, field: 'name' });
   expect(checkBooking({ ...ok, phone: 'call me' })).toMatchObject({ ok: false, field: 'phone' });
   expect(checkBooking({ ...ok, email: 'sara@kind' })).toMatchObject({ ok: false, field: 'email', error: BOOK_ERRORS.email });
-  expect(checkBooking({ ...ok, brand: '' })).toMatchObject({ ok: false, field: 'brand' });
+  const unnamed = checkBooking({ ...ok, brand: ' ' });
+  expect(unnamed.ok && unnamed.value.brand).toBe('');
+  expect(checkBooking({ ...ok, brand: 'x'.repeat(201) })).toMatchObject({ ok: false, field: 'brand', error: BOOK_ERRORS.brand });
   // a number from outside Egypt without its country code is kept as typed, for staff to check
   const abroad = checkBooking({ ...ok, phone: '050 123 4567' });
   expect(abroad.ok && abroad.value.whatsapp).toBeNull();
@@ -77,6 +79,11 @@ test('staff are told what was booked, with the Meet link for an online meeting',
   expect(m.subject).toBe('Online meeting booked: Kind, Monday 16 November, 10:30');
   for (const s of ['https://wa.me/201011435406', 'sara@kind.studio', 'https://meet.google.com/abc-defg-hij', 'Jeans line', '30 minutes']) expect(m.text).toContain(s);
   expect(m.html).toContain('https://meet.google.com/abc-defg-hij');
+  // with no brand name yet, the person's name stands in
+  const u = staffBookingEmail({ kind: 'phone', when: 'Monday 16 November, 10:30', name: 'Mona', brand: '', phone: '0101 143 5406', whatsapp: '+201011435406', email: 'mona@x.test', note: '', meet: null, at: new Date(), source: {} });
+  expect(u.subject).toBe('Phone call booked: Mona, Monday 16 November, 10:30');
+  expect(u.text).toContain('Brand: No name yet');
+  expect(u.text).toContain('Mona booked it on the site');
 });
 
 test('the client is told when, how and how to change it; a call without a link says it comes on WhatsApp', () => {

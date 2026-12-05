@@ -2,7 +2,7 @@
 // newest first. Pick one
 // to see it whole, reply on WhatsApp or by email, mark it replied or closed, and turn a request into
 // an order.
-import { REQUEST_QUESTIONS } from '../../../../supabase/functions/_shared/forms';
+import { NO_BRAND, REQUEST_QUESTIONS } from '../../../../supabase/functions/_shared/forms';
 import { whenShort } from '../../../../supabase/functions/_shared/booking';
 import * as api from '../api';
 import type { View } from '../app';
@@ -53,9 +53,9 @@ export async function inboxView(v: View) {
 
   function row(i: Item, on: boolean) {
     const [mark, word] = MARK[status(i)];
-    const head = i.kind === 'r' ? `<span style="font-weight:500">${esc(i.r.brand)}</span><span class="mono t3">${esc(i.r.code)}</span>`
+    const head = i.kind === 'r' ? `<span style="font-weight:500">${esc(i.r.brand ?? NO_BRAND)}</span><span class="mono t3">${esc(i.r.code)}</span>`
       : i.kind === 'm' ? `<span style="font-weight:500">${esc(i.m.name)}</span><span class="mono t3">${i.m.via === 'whatsapp' ? 'WhatsApp' : 'Message'}</span>`
-      : `<span style="font-weight:500">${esc(i.b.brand)}</span><span class="mono t3">Booked call</span>`;
+      : `<span style="font-weight:500">${esc(i.b.brand ?? i.b.name)}</span><span class="mono t3">Booked call</span>`;
     const line = i.kind === 'r' ? [i.r.path, i.r.product, i.r.qty].filter(Boolean).join(' · ') : i.kind === 'm' ? i.m.text : `${KIND_NAME[i.b.kind]} · ${callTime(i.b)}`;
     return `<a class="li${on ? ' on' : ''}" href="#/inbox/${key(i)}" aria-current="${on}" style="grid-template-columns:minmax(0,1fr) auto">
 <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="row" style="gap:8px">${head}</span>
@@ -68,7 +68,7 @@ export async function inboxView(v: View) {
     if (!i) return '<div class="ch"><span><span class="kick">02 — Detail</span><h2 class="sc ct" style="margin-top:6px">Nothing to show</h2></span></div><div class="cb"><div class="empty">Nothing matches this view. Pick another tab, or clear the search.</div></div>';
     if (i.kind === 'b') return bookingDetail(i.b);
     const c = contactOf(i), st = status(i), [mark, word] = MARK[st];
-    const wa = c.whatsapp ? `https://wa.me/${c.whatsapp.slice(1)}?text=${encodeURIComponent(i.kind === 'r' ? `Hello ${i.r.brand}, this is Full Circle about your sample request ${i.r.code}.` : `Hello ${i.m.name}, this is Full Circle, about your message${i.m.via === 'whatsapp' ? ' to our updates number' : ''}.`)}` : '';
+    const wa = c.whatsapp ? `https://wa.me/${c.whatsapp.slice(1)}?text=${encodeURIComponent(i.kind === 'r' ? `Hello${i.r.brand ? ` ${i.r.brand}` : ''}, this is Full Circle about your sample request ${i.r.code}.` : `Hello ${i.m.name}, this is Full Circle, about your message${i.m.via === 'whatsapp' ? ' to our updates number' : ''}.`)}` : '';
     const mail = c.email ? `mailto:${c.email}?subject=${encodeURIComponent(i.kind === 'r' ? `Your sample request ${i.r.code} / Full Circle` : 'Your message to Full Circle')}` : '';
     const rows: [string, string][] = i.kind === 'r'
       ? [...REQUEST_QUESTIONS.map((qq): [string, string] => [qq.k === 'path' ? 'The brand is' : qq.summary, (i.r as unknown as Record<string, string | null>)[qq.k] ?? '—']),
@@ -81,7 +81,7 @@ export async function inboxView(v: View) {
     const order = i.kind === 'r' ? i.r.orders[0] : undefined;
     return `<div class="ch"><span style="display:flex;flex-direction:column;gap:6px;min-width:0">
 <span class="kick">02 — ${i.kind === 'r' ? 'Sample request' : i.m.via === 'whatsapp' ? 'WhatsApp reply' : 'Contact message'}</span>
-<span class="row"><h2 class="sc ct">${esc(i.kind === 'r' ? i.r.brand : i.m.name)}</h2>${i.kind === 'r' ? `<span class="mono t3">${esc(i.r.code)}</span>` : ''}</span></span>
+<span class="row"><h2 class="sc ct">${esc(i.kind === 'r' ? i.r.brand ?? NO_BRAND : i.m.name)}</h2>${i.kind === 'r' ? `<span class="mono t3">${esc(i.r.code)}</span>` : ''}</span></span>
 <span class="pillS"><span class="mk ${mark}" aria-hidden="true"></span>${word}</span></div>
 <div class="cb">
 <div class="row" role="group" aria-label="Actions">
@@ -105,7 +105,7 @@ ${i.kind === 'm' && i.m.via === 'whatsapp' ? '<span class="hint">Sent to the num
     const wa = b.whatsapp ? `https://wa.me/${b.whatsapp.slice(1)}?text=${encodeURIComponent(`Hello ${b.name}, this is Full Circle about your ${KIND_NAME[b.kind].toLowerCase()} on ${callTime(b)}.`)}` : '';
     const mail = `mailto:${b.email}?subject=${encodeURIComponent(`Your ${KIND_NAME[b.kind].toLowerCase()} with Full Circle`)}`;
     const rows: [string, string][] = [
-      ['When', `${callTime(b)} (Cairo), 30 minutes`], ['How', KIND_NAME[b.kind]], ['Brand', b.brand], ['Name', b.name],
+      ['When', `${callTime(b)} (Cairo), 30 minutes`], ['How', KIND_NAME[b.kind]], ['Brand', b.brand ?? NO_BRAND], ['Name', b.name],
       ['WhatsApp', b.whatsapp ?? `${b.phone} (check the country code)`], ['Email', b.email],
       ...(b.meet_url ? [['Video link', b.meet_url] as [string, string]] : []), ...(b.note ? [['About', b.note] as [string, string]] : []),
       ...(Object.keys(b.source ?? {}).length ? [['Came from', Object.entries(b.source).map(([k, x]) => `${k.replace('utm_', '')}: ${x}`).join(', ')] as [string, string]] : []),
@@ -113,7 +113,7 @@ ${i.kind === 'm' && i.m.via === 'whatsapp' ? '<span class="hint">Sent to the num
     ];
     return `<div class="ch"><span style="display:flex;flex-direction:column;gap:6px;min-width:0">
 <span class="kick">02 — Booked call</span>
-<span class="row"><h2 class="sc ct">${esc(b.brand)}</h2><span class="mono t3">${esc(KIND_NAME[b.kind])}</span></span></span>
+<span class="row"><h2 class="sc ct">${esc(b.brand ?? b.name)}</h2><span class="mono t3">${esc(KIND_NAME[b.kind])}</span></span></span>
 <span class="pillS"><span class="mk ${mark}" aria-hidden="true"></span>${word}</span></div>
 <div class="cb">
 <div class="row" role="group" aria-label="Actions">

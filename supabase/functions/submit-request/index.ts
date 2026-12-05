@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   try {
     if (await client.count('requests', { ...sameContact(r.reach, r.contact), created_at: `gte.${since}` }) >= PER_HOUR) return refuse(ERRORS.tooMany, 429);
     [saved] = await client.insert<Saved>('requests', {
-      path: r.path, product: r.product, qty: r.qty, have: r.have, also: r.also, brand: r.brand, contact: r.contact,
+      path: r.path, product: r.product, qty: r.qty, have: r.have, also: r.also, brand: r.brand || null, contact: r.contact,
       contact_channel: r.reach.channel, email, whatsapp, note: r.note || null, source: r.source, notice_version: r.notice,
     }, 'id,code,created_at,follow_up');
   } catch (err) { return crash('insert request', err, ERRORS.failed); }

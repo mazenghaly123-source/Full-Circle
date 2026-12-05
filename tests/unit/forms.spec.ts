@@ -31,7 +31,11 @@ test('a request is checked the same way on both sides', () => {
   expect(good.ok && good.value.brand).toBe('Acme');
   expect(checkRequest({ ...ok, product: 'Socks' })).toMatchObject({ ok: false, error: ERRORS.picks, field: 'picks' });
   expect(checkRequest({ ...ok, qty: '7' })).toMatchObject({ ok: false, field: 'picks' });
-  expect(checkRequest({ ...ok, brand: '   ' })).toMatchObject({ ok: false, error: ERRORS.brand, field: 'brand' });
+  // the brand name is optional (5 Dec 2026): none is fine, too long is not
+  const unnamed = checkRequest({ ...ok, brand: '   ' });
+  expect(unnamed.ok && unnamed.value.brand).toBe('');
+  expect(checkRequest({ ...ok, brand: undefined })).toMatchObject({ ok: true });
+  expect(checkRequest({ ...ok, brand: 'x'.repeat(201) })).toMatchObject({ ok: false, error: ERRORS.brand, field: 'brand' });
   expect(checkRequest({ ...ok, contact: 'nobody' })).toMatchObject({ ok: false, error: ERRORS.contact, field: 'contact' });
   // the WhatsApp opt-in only counts with a WhatsApp number
   const email = checkRequest({ ...ok, whatsappUpdates: true });
@@ -87,6 +91,16 @@ test('emails escape what brands type, and link back to them', () => {
   expect(receipt.subject).toBe('Your sample request FC-2501 / Full Circle');
   expect(receipt.text).toContain('Your request code is FC-2501');
   expect(receipt.replyTo).toBe('fullcircleworks.co@gmail.com');
+
+  // a brand with no name yet
+  const unnamed = staffRequestEmail({
+    code: 'FC-2502', at, brand: '', picks: { path: 'Starting', product: 'Hoodies', qty: null, have: null }, belowMinimum: false,
+    typed: 'new@brand.test', reach: { channel: 'email', email: 'new@brand.test' }, note: '', source: {},
+  });
+  expect(unnamed.subject).toBe('FC-2502 / New sample request: no name yet (Hoodies, Starting)');
+  expect(unnamed.text).toContain('Brand: No name yet');
+  expect(unnamed.text).toContain('A brand with no name yet asked for a sample.');
+  expect(clientReceiptEmail({ code: 'FC-2502', brand: '' }).text).toContain('Thank you. Your request code is FC-2502');
 
   const msg = staffMessageEmail({ at, name: 'Sara', typed: '050 123 4567', reach: { channel: 'whatsapp', whatsapp: null }, text: 'Hi', source: {} });
   expect(msg.text).toContain('Contact: 050 123 4567 (WhatsApp; check the country code)');

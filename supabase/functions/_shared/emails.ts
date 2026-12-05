@@ -1,7 +1,7 @@
 // The emails the functions send: an alert to staff for each request and message, a receipt to a
 // brand that gave an email, the messages about orders (notify) and the invitations to sign in
 // (invite). Plain functions of their inputs, so the tests can read them too.
-import { REQUEST_QUESTIONS, type Contact, type Source } from './forms.ts';
+import { NO_BRAND, REQUEST_QUESTIONS, type Contact, type Source } from './forms.ts';
 
 const SITE = { whatsapp: '+20 101 143 5406', whatsappUrl: 'https://wa.me/201011435406', email: 'fullcircleworks.co@gmail.com' };
 
@@ -70,7 +70,7 @@ export type RequestMail = {
 export function staffRequestEmail(r: RequestMail) {
   const reach = reachLink(r.typed, r.reach);
   const rows: Row[] = [
-    ['Brand', r.brand],
+    ['Brand', r.brand || NO_BRAND],
     ...REQUEST_QUESTIONS.map((q): Row => [q.k === 'path' ? 'The brand is' : q.summary, (r.picks[q.k] ?? '—') + (q.k === 'qty' && r.belowMinimum ? ' (below the minimum)' : '')]),
     ...(r.also?.length ? [['Also wants', r.also.join(', ')] as Row] : []),
     ['Contact', reach.label, reach.href],
@@ -83,8 +83,8 @@ export function staffRequestEmail(r: RequestMail) {
   rows.push(['Received', cairoTime(r.at)]);
   const products = [r.picks.product, r.picks.path].filter(Boolean).join(', ');
   return {
-    subject: `${r.code} / New sample request: ${r.brand} (${products})`,
-    ...render(`New sample request ${r.code}`, `${r.brand} asked for a sample. Reply on the contact below to book the first call.`, rows),
+    subject: `${r.code} / New sample request: ${r.brand || NO_BRAND.toLowerCase()} (${products})`,
+    ...render(`New sample request ${r.code}`, `${r.brand || 'A brand with no name yet'} asked for a sample. Reply on the contact below to book the first call.`, rows),
   };
 }
 
@@ -99,7 +99,7 @@ export function clientReceiptEmail(r: { code: string; brand: string; track?: str
   if (r.track) rows.push(['Follow it at', r.track, r.track], ['Sign in with', 'this email address; we send you a 6-digit code each time']);
   return {
     subject: `Your sample request ${r.code} / Full Circle`,
-    ...render('Received.', `Thank you, ${r.brand}. Your request code is ${r.code}. Keep it: it stays with your order.`, rows, [`Questions? Reply to this email, or message us on WhatsApp: ${SITE.whatsapp} (${SITE.whatsappUrl}).`]),
+    ...render('Received.', `Thank you${r.brand ? `, ${r.brand}` : ''}. Your request code is ${r.code}. Keep it: it stays with your order.`, rows, [`Questions? Reply to this email, or message us on WhatsApp: ${SITE.whatsapp} (${SITE.whatsappUrl}).`]),
     replyTo: SITE.email,
   };
 }
@@ -127,7 +127,7 @@ const KIND_WORDS = { visit: 'Visit at the floor', phone: 'Phone call', online: '
 /** The alert staff get for a call booked on the site, with the invite to add it to the calendar. */
 export function staffBookingEmail(b: BookingMail) {
   const rows: Row[] = [
-    ['When', `${b.when} (Cairo), 30 minutes`], ['Kind', KIND_WORDS[b.kind]], ['Brand', b.brand], ['Name', b.name],
+    ['When', `${b.when} (Cairo), 30 minutes`], ['Kind', KIND_WORDS[b.kind]], ['Brand', b.brand || NO_BRAND], ['Name', b.name],
     b.whatsapp ? ['WhatsApp', b.whatsapp, `https://wa.me/${b.whatsapp.slice(1)}`] : ['Phone', `${b.phone} (check the country code)`],
     ['Email', b.email, `mailto:${b.email}`],
   ];
@@ -137,7 +137,7 @@ export function staffBookingEmail(b: BookingMail) {
   if (from) rows.push(['Came from', from]);
   rows.push(['Booked', cairoTime(b.at)]);
   const todo = b.kind === 'online' && !b.meet ? ' Send them the video link on WhatsApp before the call.' : b.kind === 'phone' ? ' Call them on the number below.' : '';
-  return { subject: `${KIND_WORDS[b.kind]} booked: ${b.brand}, ${b.when}`, ...render(`${KIND_WORDS[b.kind]} booked`, `${b.name} from ${b.brand} booked it on the site, and was sent the invite. Open the attached invite to add it to your calendar.${todo}`, rows) };
+  return { subject: `${KIND_WORDS[b.kind]} booked: ${b.brand || b.name}, ${b.when}`, ...render(`${KIND_WORDS[b.kind]} booked`, `${b.name}${b.brand ? ` from ${b.brand}` : ''} booked it on the site, and was sent the invite. Open the attached invite to add it to your calendar.${todo}`, rows) };
 }
 
 /** The confirmation a client gets for a call they booked, with the invite to add it to their calendar. */

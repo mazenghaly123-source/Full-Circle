@@ -450,7 +450,8 @@ test('request a sample: checks, counts picks, and confirms with a code', async (
   await expect(page.locator('#meter i.on')).toHaveCount(4);
   if (isPhone(info)) await expect(page.locator('#mbarGo')).toHaveText('Add your details');
   await page.locator('#send').click();
-  await expect(page.locator('#err')).toHaveText('Add the brand name');
+  // the brand name is optional: what is missing is the contact
+  await expect(page.locator('#err')).toHaveText(ERRORS.contact);
   await page.locator('#fBrand').fill('Acme Studio');
   await page.locator('#fContact').fill('hello@acme.test');
   // clicked once still: a scroll after sending hides the phone bar
@@ -936,15 +937,16 @@ test.describe('accessibility', () => {
     await clickStill(page.locator('#opts-path .opt', { hasText: 'Starting' }));
     await clickStill(page.locator('#opts-product .opt', { hasText: 'Tees' }));
     await clickStill(page.locator('#send'));
-    await expect(page.locator('#fBrand')).toBeFocused();
-    await expect(page.locator('#fBrand')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#fBrand')).toHaveAttribute('aria-describedby', 'err');
+    // the brand name is optional (5 Dec 2026): the field missing next is the contact
+    await expect(page.locator('#fContact')).toBeFocused();
+    await expect(page.locator('#fContact')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#fContact')).toHaveAttribute('aria-describedby', 'err');
+    await expect(page.locator('#fBrand')).not.toHaveAttribute('aria-invalid');
     await expect(page.locator('#opts-path')).not.toHaveAttribute('aria-describedby');
-    await page.locator('#fBrand').fill('Acme Studio');
     await page.locator('#fContact').fill('hello@acme.test');
     await clickStill(page.locator('#send'));
     await expect(page.locator('#sentH')).toBeFocused();
-    await expect(page.locator('#fBrand')).not.toHaveAttribute('aria-invalid');
+    await expect(page.locator('#fContact')).not.toHaveAttribute('aria-invalid');
   });
 
   test('contact: every missing field is marked, focus goes to the first, then to "Sent."', async ({ page }) => {
@@ -1009,7 +1011,7 @@ test.describe('approved changes', () => {
 
   test('every field has a visible label above it', async ({ page }) => {
     for (const [route, names] of [
-      ['/request-a-sample', ['Brand name', 'Email or WhatsApp', 'Notes (optional)']],
+      ['/request-a-sample', ['Brand name (optional)', 'Email or WhatsApp', 'Notes (optional)']],
       ['/contact', ['Your name', 'Email or WhatsApp', 'Message']],
       ['/track', ['Email or WhatsApp number']],
     ] as const) {
@@ -1157,6 +1159,22 @@ test.describe('the forms send to the backend', () => {
     await page.locator('#fBrand').fill('Acme Studio');
     await page.locator('#fContact').fill(contact);
   }
+
+  test('request and booking: a brand with no name yet sends without one', async ({ page }) => {
+    const sent = await mockBackend(page);
+    await page.goto('/request-a-sample');
+    await expect(page.locator('label[for="fBrand"]')).toHaveText('Brand name (optional)');
+    await expect(page.locator('#fBrand')).toHaveAttribute('placeholder', 'No name yet? Leave it empty.');
+    for (const [k, v] of [['path', 'Starting'], ['product', 'Hoodies']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    await page.locator('#fContact').fill('hello@acme.test');
+    await clickStill(page.locator('#send'));
+    await expect(page.locator('#sentCode')).toHaveText('FC-2501');
+    expect(postedData(sent[0])).toMatchObject({ path: 'Starting', product: 'Hoodies', brand: '' });
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501.')}`);
+    await page.goto('/book-a-call');
+    await expect(page.locator('label[for="bBrand"]')).toHaveText('Brand name (optional)');
+    await expect(page.locator('#bBrand')).toHaveAttribute('placeholder', 'No name yet? Leave it empty.');
+  });
 
   test('request: the picks, contact, opt-in and source go to the function, its code shows, and WhatsApp opens with it', async ({ page }) => {
     const sent = await mockBackend(page);

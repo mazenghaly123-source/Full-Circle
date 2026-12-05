@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     if (!isFree(b.start, now, await booked(client, new Date(start - gap), new Date(new Date(end).getTime() + gap)))) return refuse(BOOK_ERRORS.taken, 409, 'slot');
     if (await client.count('bookings', { email: `eq.${b.email}`, created_at: `gte.${new Date(Date.now() - 3600_000).toISOString()}` }) >= PER_HOUR) return refuse(ERRORS.tooMany, 429);
     [saved] = await client.insert<typeof saved>('bookings', {
-      kind: b.kind, starts_at: b.start, ends_at: end, name: b.name, phone: b.phone, whatsapp: b.whatsapp, email: b.email, brand: b.brand,
+      kind: b.kind, starts_at: b.start, ends_at: end, name: b.name, phone: b.phone, whatsapp: b.whatsapp, email: b.email, brand: b.brand || null,
       note: b.note || null, source: b.source, notice_version: b.notice,
     }, 'id,created_at');
   } catch (err) {
@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     if (toClient.status !== 'sent') console.error('[booking email to client]', toClient.status, toClient.detail);
     const toStaff = await sendEmail({
       to: staffEmails(), ...staffBookingEmail({ ...b, when, meet, at: new Date(saved.created_at) }), replyTo: b.email,
-      attachments: [invite(`${KIND_TITLES[b.kind]}: ${b.brand}`, [`${b.name}, ${b.brand}`, `WhatsApp: ${reach}`, `Email: ${b.email}`, ...(b.note ? ['', b.note] : [])].join('\n'))],
+      attachments: [invite(`${KIND_TITLES[b.kind]}: ${b.brand || b.name}`, [[b.name, b.brand].filter(Boolean).join(', '), `WhatsApp: ${reach}`, `Email: ${b.email}`, ...(b.note ? ['', b.note] : [])].join('\n'))],
     });
     if (toStaff.status !== 'sent') console.error('[booking email to staff]', toStaff.status, toStaff.detail);
   })());
