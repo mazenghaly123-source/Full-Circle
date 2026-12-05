@@ -147,6 +147,15 @@ export async function approvePrototype(page: Page) {
       }
       // the brand name is optional (5 Dec 2026): its placeholder says what to do without one
       (document.getElementById('fBrand') as HTMLInputElement).placeholder = brandHint;
+      // the phone bar steps aside while Contact's or Track's form is on the screen (5 Dec 2026)
+      const bar = document.getElementById('mbar')!;
+      const formInView = () => ['cForm', 'tLogin'].some((id) => {
+        const r = document.getElementById(id)!.getBoundingClientRect();
+        return r.height > 0 && r.top < innerHeight - 84 && r.bottom > 60;
+      });
+      const aside = () => { if (bar.classList.contains('show') && formInView()) bar.classList.remove('show'); };
+      new MutationObserver(aside).observe(bar, { attributes: true, attributeFilter: ['class'] });
+      addEventListener('scroll', aside, { passive: true }); addEventListener('load', aside); aside();
       // the form lines: the privacy line under each form's button (the WhatsApp line, the opt-in and
       // the Turnstile slot stay hidden until used, so they are not added)
       const notice = (text: string, link: boolean) => {

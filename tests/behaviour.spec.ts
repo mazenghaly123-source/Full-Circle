@@ -611,6 +611,35 @@ test('contact: copy, and the form checks before sending', async ({ page }) => {
   await expect(page.locator('#cForm')).toBeHidden();
 });
 
+test('phone bar: Book a call counts its own picks, and a form on the screen sends the bar aside', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'the bar is the phone layout');
+  await mockCalendar(page);
+  const go = page.locator('#mbarGo'), bar = page.locator('#mbar');
+  await page.goto('/book-a-call');
+  // the first free day comes picked: how and the time are left
+  await expect(go).toHaveText('Book it / 1 of 3 picked');
+  await expect(bar).toHaveClass(/show/);
+  await go.click();
+  await expect(page.locator('#bookKinds')).toBeInViewport();
+  await page.locator('#bookKinds [data-kind="phone"] .cal-go').click();
+  await expect(go).toHaveText('Book it / 2 of 3 picked');
+  await page.locator('#bkTimes .opt').nth(1).click();
+  await expect(go).toHaveText('Add your details');
+  // the bar takes you to the details, then steps aside while they are on the screen
+  await go.click();
+  await expect(page.locator('#bName')).toBeFocused();
+  await expect(bar).not.toHaveClass(/show/);
+  // Contact and Track: the same for their forms
+  for (const [route, form] of [['/contact', '#cForm'], ['/track', '#tLogin']]) {
+    await page.goto(route);
+    await page.locator(form).scrollIntoViewIfNeeded();
+    await scrollBy(page, 10, 1);
+    await expect(bar).not.toHaveClass(/show/);
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await expect(bar).toHaveClass(/show/);
+  }
+});
+
 test('book a call: at the floor, by phone or online, from the Home hero, the header and Contact', async ({ page }, info) => {
   // the calendar is not linked yet: each kind books on WhatsApp
   await mockCalendar(page, { calendar: false });

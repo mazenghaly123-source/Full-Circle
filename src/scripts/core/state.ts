@@ -41,6 +41,8 @@ export const book = {
 };
 
 export const picked = () => Object.values(request.sel).filter(Boolean).length;
+/** How many of the booking's three picks (how, day, time) are made; the first free day comes picked. */
+export const bookPicked = () => [book.kind, book.day, book.start].filter(Boolean).length;
 
 /** The "you are the order" demo on How it works. */
 export const yo = {

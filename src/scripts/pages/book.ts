@@ -7,6 +7,7 @@ import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util
 import { book } from '../core/state';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
+import { updBar, updGo } from '../shell/mbar';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
 import { BOOKING, waSent } from '../../data/site';
@@ -58,6 +59,8 @@ function renderPicks(doc: Document) {
   const k = g('bkKind'), w = g('bkWhen');
   k.textContent = kindName(book.kind) || '—'; k.className = book.kind ? '' : 'empty';
   w.textContent = book.start ? `${dayLabel(book.day)}, ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
+  // the phone bar counts the picks on the live page
+  if (doc === document) updGo();
 }
 
 /** The calendar is on: the page books itself. */
@@ -109,7 +112,7 @@ export const bookFeature: Feature = {
         book.calendar = ok;
         if (signal.aborted) return;
         if (ok) showCalendar(document);
-        else { $('bookHow').textContent = 'You pick the time with us on WhatsApp.'; $('book').dataset.cal = 'off'; $('bookCal').hidden = true; }
+        else { $('bookHow').textContent = 'You pick the time with us on WhatsApp.'; $('book').dataset.cal = 'off'; $('bookCal').hidden = true; updGo(); }
       });
     }
 
@@ -162,8 +165,9 @@ export const bookFeature: Feature = {
       }
       book.sent = true; book.when = out.when; book.meet = out.meet;
       track('generate_lead', { form: 'book_call', kind: book.kind });
-      toast(`Booked / ${out.when}`);
+      toast(`Booked / ${out.when}`); updGo();
       if (!here) return;
+      updBar();
       showSent(document);
       focusHeading($('bSentH'));
     }, { signal });
