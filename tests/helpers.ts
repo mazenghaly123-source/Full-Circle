@@ -283,12 +283,14 @@ export async function approvePrototype(page: Page) {
       sh(about, 'Where we sell').querySelector('h2')!.textContent = 'Where our brands sell';
       [...about.querySelectorAll('p.mono.dim')].find((e) => e.textContent!.trim().startsWith('Coming next'))?.remove();
       about.querySelector('.rules')!.outerHTML = `<div class="three">${cards([['techpack', 'Every stage has an output', 'You see it before we move on.'], ['qc', 'Every decision is yours', 'Nothing moves without your approval.'], ['camera', 'Nothing ships unseen', 'Ask for a photo of any stage.']])}</div>`;
-      about.querySelector('.contact')!.innerHTML = ([['pin', 'Made in Cairo'], ['globe', 'Gulf + Middle East'], ['globe', 'Turkey'], ['globe', 'China']] as const).map(([k, b]) => `<div>${re.icon[k]}<b>${b}</b></div>`).join('');
+      about.querySelector('.contact')!.innerHTML = ([['pin', 'Egypt'], ['globe', 'Gulf + Middle East'], ['globe', 'Turkey'], ['globe', 'China']] as const).map(([k, b]) => `<div>${re.icon[k]}<b>${b}</b></div>`).join('');
       about.querySelector('.ctaband p')!.textContent = 'A first call, or a visit to the floor in Cairo.';
       head('contact', 'WhatsApp is the fastest way to reach us.');
       const icons: Record<string, keyof typeof re.icon> = { WhatsApp: 'chat', Phone: 'phone', Instagram: 'camera', Email: 'mail', Where: 'pin', Hours: 'clock', Markets: 'globe', Other: 'log' };
       for (const l of pg('contact').querySelectorAll('.ccards > div > .mono')) l.insertAdjacentHTML('afterbegin', re.icon[icons[l.textContent!.trim()]]);
       [...pg('contact').querySelectorAll('.ccards > div')].at(-1)!.lastElementChild!.textContent = 'Press, partnerships and careers: email us.';
+      // Egypt first among the markets (5 Dec 2026)
+      byText('.ccards b', 'Gulf + Middle East').textContent = 'Egypt / Gulf + Middle East / Turkey / China';
       head('start', 'Four picks and your contact. No commitment.');
       // nothing under 60 pieces, and no minimum warning (Mazen, 27 Oct 2026)
       // (the prototype's warning stays, hidden, for its own script)

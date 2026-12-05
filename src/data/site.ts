@@ -190,7 +190,7 @@ export const FAQ: [string, string][] = [
   ['What is the minimum order?', 'From 60 pieces per colour for most products, and 150 per colour for denim. Knitwear is quoted per order.'],
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
-  ['Do you work with brands outside Egypt?', 'Yes. We work with brands in the Gulf and the Middle East, Turkey and China, and you follow every stage on the tracking page.'],
+  ['Do you work with brands outside Egypt?', 'Yes. Egypt is our main market, and we also work with brands in the Gulf and the Middle East, Turkey and China. You follow every stage on the tracking page.'],
   ['Can I visit the floor?', 'Yes. Book a visit when we schedule your first call.'],
 ];
 

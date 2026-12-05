@@ -156,7 +156,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
       h2('How we work with you'),
       list([`${b('Every stage has an output')}: You see it before we move on.`, `${b('Every decision is yours')}: Nothing moves without your approval.`, `${b('Nothing ships unseen')}: Ask for a photo of any stage.`]),
       h2('Where our brands sell'),
-      list(['Made in Cairo', 'Gulf + Middle East', 'Turkey', 'China']),
+      list(['Egypt', 'Gulf + Middle East', 'Turkey', 'China']),
       h2('Come and see.'),
       'A first call, or a visit to the floor in Cairo.',
     ],
@@ -191,7 +191,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
     related: ['start', 'about'],
     body: (site) => [
       'WhatsApp is the fastest way to reach us.',
-      list([['Book a call', link('At the floor, by phone or online', abs(site, ROUTES.book))], ...contacts(), ['Where', `${SITE.address.street}, Cairo / visits by appointment`], ['Hours', 'Sunday – Thursday / 9:00 – 17:00'], ['Markets', 'Gulf + Middle East / Turkey / China'], ['Other', 'Press, partnerships and careers: email us.']].map(([k, v]) => `${k}: ${v}`)),
+      list([['Book a call', link('At the floor, by phone or online', abs(site, ROUTES.book))], ...contacts(), ['Where', `${SITE.address.street}, Cairo / visits by appointment`], ['Hours', 'Sunday – Thursday / 9:00 – 17:00'], ['Markets', 'Egypt / Gulf + Middle East / Turkey / China'], ['Other', 'Press, partnerships and careers: email us.']].map(([k, v]) => `${k}: ${v}`)),
       h2('Send a message'),
       list(['Your name', 'Email or WhatsApp', 'Message']),
       `${NOTICE.contact} ${link('Privacy notice', abs(site, '/privacy'))}`,

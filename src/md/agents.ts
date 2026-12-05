@@ -17,7 +17,7 @@ const facts = () => [
   `Makes ${MAKE.map((m) => m.n.replace(' + ', ' and ').toLowerCase()).join(', ')}.`,
   'Minimum orders from 60 pieces per colour for most products and 150 per colour for denim; knitwear is quoted per order.',
   'Samples take 7 to 25 days (cotton fastest, denim longest).',
-  'Works with brands in the Gulf and the Middle East, Turkey and China.',
+  'Works with brands in Egypt, the Gulf and the Middle East, Turkey and China.',
   'No prices are published: a first call gives a sample price and a bulk range.',
   `Contact: WhatsApp ${WHATSAPP}, phone ${PHONE}, email ${EMAIL}; hours ${SITE.hours} (Cairo).`,
 ].join(' ');
