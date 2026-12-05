@@ -68,8 +68,8 @@ test('admin: an order moves on after an approval, and not past the sample gate w
   await expect(page.locator('tbody tr')).toContainText('FC-2455');
   await page.goto('/admin#/order/1');
   await expect(page.locator('#n-h')).toHaveText('One thing to do');
-  await page.getByRole('button', { name: 'Move to 06 Production' }).click();
-  await expect(page.locator('#s-h')).toHaveText('06 Production');
+  await page.getByRole('button', { name: 'Move to 06 Build / Production' }).click();
+  await expect(page.locator('#s-h')).toHaveText('06 Build / Production');
   await expect(page.locator('#n-h')).toHaveCount(0);
   expect(calls.find((c) => c.fn === 'rpc/move_stage')!.body).toEqual({ p_order: 1, p_to: 6, p_note: null });
   expect(calls.some((c) => c.fn === 'notify')).toBe(true);
@@ -86,7 +86,7 @@ test('admin: ask for a decision with a photo, answer a photo request, and edit s
   await page.goto('/admin#/order/3');
   await signInAdmin(page);
   await expect(page.locator('#n-h')).toHaveText('One thing to do');
-  await expect(page.locator('#main')).toContainText('Laila asked for a photo of 02 Design support');
+  await expect(page.locator('#main')).toContainText('Laila asked for a photo of 02 Design / Tech pack');
   // a photo at the stage asked about answers the request (the file picker opens on that stage)
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Add a photo' }).click();
@@ -189,13 +189,13 @@ test('admin: the overview says what needs us, and an approval moves the order on
   await expect(page.locator('.blk', { hasText: 'FC-2301' })).toHaveCount(0);
   await page.locator('[data-needs="orders"]').click();
   await expect(page.locator('.focus .q')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Move to 06 Production' }).click();
-  await expect(page.locator('#toast')).toHaveText('FC-2418 moved to 06 Production');
+  await page.getByRole('button', { name: 'Move to 06 Build / Production' }).click();
+  await expect(page.locator('#toast')).toHaveText('FC-2418 moved to 06 Build / Production');
   expect(calls.find((c) => c.fn === 'rpc/move_stage')!.body).toEqual({ p_order: 1, p_to: 6, p_note: null });
   expect(orders[0].stage).toBe(6);
   await expect(page.locator('.focus .q')).toHaveCount(1);
   await expect(page.locator('a.dlr.late')).toContainText('FC-2390');
-  await expect(page.locator('.log')).toContainText('Moved to 06 Production');
+  await expect(page.locator('.log')).toContainText('Moved to 06 Build / Production');
 });
 
 test('admin: the production board, its filters, and the approvals screen', async ({ page }) => {

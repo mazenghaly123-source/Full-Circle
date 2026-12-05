@@ -4,6 +4,7 @@
 // or a developer can delete a cancelled order (delete_order), log and all.
 import * as api from '../api';
 import type { View } from '../app';
+import { ARCS, STAGES } from '../../../data/site';
 import { day, dialog, esc, failed, field, fields, logLine, pad, sampleApproved, select, stageName, toast, waitingOn, when } from '../ui';
 
 const STATUS: [api.Status, string][] = [['active', 'Active'], ['paused', 'Paused'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled']];
@@ -67,10 +68,10 @@ ${pick ? `<input type="checkbox" name="photo" value="${p.id}" aria-label="Show p
 <div class="stack">
 ${needs.length ? `<section class="card focus" aria-labelledby="n-h"><div class="ch"><span><span class="kick">01 — Needs us</span><h2 id="n-h" class="sc ct" style="margin-top:6px">${needs.length === 1 ? 'One thing' : `${needs.length} things`} to do</h2></span></div><div class="cb">${needs.join('')}</div></section>` : ''}
 <section class="card hero" aria-labelledby="s-h"><div class="ch"><span><span class="kick">02 — Stage</span><h2 id="s-h" class="sc ct" style="margin-top:6px">${stageName(x.stage)}</h2></span></div>
-<div class="cb"><div class="steps">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<span class="step${n < x.stage ? ' d' : n === x.stage ? ' c' : ''}"><b>${pad(n)}</b>${stageName(n).slice(3)}</span>`).join('')}</div>
+<div class="cb"><div class="steps">${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<span class="step${n < x.stage ? ' d' : n === x.stage ? ' c' : ''}"><b>${pad(n)}</b><i>${STAGES[n - 1].part !== STAGES[n - 2]?.part ? ARCS[STAGES[n - 1].part].n : ''}</i>${STAGES[n - 1].step}</span>`).join('')}</div>
 <form id="mv" class="row" style="align-items:flex-end">${select('Move to', 'to', [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => n !== x.stage).map((n): [string, string] => [String(n), stageName(n)]), String(next === x.stage ? x.stage - 1 : next))}
 <div style="flex:1;min-width:200px">${field('Note for the log (the client sees it)', 'note', '', { ph: 'Optional' })}</div><button type="submit" class="pill">Move</button></form>
-<span class="hint">${people.length ? `${esc(people.map((p) => p.name).join(' and '))} ${people.length === 1 ? 'is' : 'are'} emailed when it moves.` : 'Nobody follows this order yet, so nobody is told.'}${x.stage <= 5 && !gateOpen ? ' It cannot go past 05 Sampling until the client approves a sample decision opened at 05.' : ''}</span></div></section>
+<span class="hint">${people.length ? `${esc(people.map((p) => p.name).join(' and '))} ${people.length === 1 ? 'is' : 'are'} emailed when it moves.` : 'Nobody follows this order yet, so nobody is told.'}${x.stage <= 5 && !gateOpen ? ` It cannot go past ${stageName(5)} until the client approves a sample decision opened there.` : ''}</span></div></section>
 <section class="card" aria-labelledby="d-h"><div class="ch"><span><span class="kick">03 — Decision</span><h2 id="d-h" class="sc ct" style="margin-top:6px">${open ? esc(open.title) : 'Nothing waits on the client'}</h2></span>${open ? '<button type="button" class="pill ghost" data-withdraw>Withdraw</button>' : '<button type="button" class="pill" data-decide="">Ask for a decision</button>'}</div>
 <div class="cb">${open ? `${open.body ? `<p class="t2" style="margin:0;white-space:pre-wrap">${esc(open.body)}</p>` : ''}
 ${open.photo_ids.length ? `<div class="photos">${x.stage_photos.filter((p) => open.photo_ids.includes(p.id)).map((p) => thumb(p)).join('')}</div>` : ''}

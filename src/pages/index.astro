@@ -6,7 +6,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import sprite from '../components/sprite.svg?raw';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
-import { ARCS, FAQ, INSTAGRAM, INSTAGRAM_URL, MAKE, PHONE, PHONE_URL, PLAIN_LINE, ROUTES, SITE, STAGES, WHATSAPP, WHATSAPP_URL, pad, ring, sampleLine } from '../data/site';
+import { ARCS, FAQ, INSTAGRAM, INSTAGRAM_URL, MAKE, PHONE, PHONE_URL, PLAIN_LINE, ROUTES, SITE, STAGES, STAGE_SPLIT, WHATSAPP, WHATSAPP_URL, pad, ring, sampleLine, stageLabel } from '../data/site';
 
 // hero ring: one label per part of the work (Design, Build, Launch), just outside the ring
 const heroLabels = ARCS.map((a, i) => {
@@ -142,13 +142,13 @@ const arcPaths = markArcPaths(sprite);
         <div class="pbody">
           <Photo img="portal-sample" describe caption={['Sample 03', 'Photo']} sizes="(max-width: 760px) 110px, (max-width: 860px) 34vw, 230px" />
           <div class="kv">
-            <div><span>Stage</span><span id="pStage">05 / Sampling</span></div>
+            <div><span>Stage</span><span id="pStage">{stageLabel(5)}</span></div>
             <div><span>Item</span><span>Sample 03 / Fit + fabric</span></div>
             <div><span>Next decision</span><span id="pNext">Approve sample 03</span></div>
             <div class="stamp" id="pStamp">✓ Approved</div>
           </div>
         </div>
-        <div class="rail" id="pRail">{STAGES.map((g) => <div><i></i><span>{g.s}</span></div>)}</div>
+        <div class="rail" id="pRail" style={`grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')}`}>{ARCS.map((a, p) => <div><div class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</div><span>{a.n}</span></div>)}</div>
         <div class="prow" style="border-bottom:0;border-top:1px solid var(--line-d)">
           <button class="btn btn-line" id="pPhoto">Request a photo</button>
           <button class="btn btn-red" id="pApprove">Approve sample</button>

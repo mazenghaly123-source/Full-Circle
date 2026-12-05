@@ -376,3 +376,9 @@ button.bcol{appearance:none;margin:0;padding:0;border:0;background:transparent;c
   .ch{padding:16px 16px 0}.cb{padding:14px 16px 18px}
   .dlg-h,.dlg-f{padding-left:18px;padding-right:18px}.dlg-b{padding:16px 18px}
 }
+/* 5 Dec 2026 (audit, one process model): the eight stages shown on the three parts, Design, Build and Launch. The
+   stage dots keep a gap between parts (no wider than the eight evenly spaced), and the order's steps name the part where it starts */
+.ring8{display:inline-flex;gap:2px}
+.ring8 i{flex:none}
+.ring8 i.p{margin-left:5px}
+.step i{font-style:normal;font-size:10px;line-height:14px;min-height:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}

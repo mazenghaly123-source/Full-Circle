@@ -161,6 +161,8 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
 
 export type Stage = {
   n: string; s: string; line: string; get: string; ok: string; tone: string;
+  /** The part of the work the stage is in (ARCS) and its step there, as the site shows it (5 Dec 2026). */
+  part: number; step: string;
   /** Typical time for the stage, where it is known (How it works shows it only then). */
   time?: string;
   /** How it works words some of these its own way, as the prototype did. */
@@ -168,14 +170,14 @@ export type Stage = {
 };
 
 export const STAGES: Stage[] = [
-  { n: 'Research', s: 'Research', line: 'We study the brand, the customer and the market the product is going into.', get: 'Brief, category, target price', ok: 'The brief', tone: '#6b5644' },
-  { n: 'Design support', s: 'Design', line: 'Sketches become technical drawings with measurements, trims and construction notes.', get: 'Tech pack', ok: 'Tech pack sign-off', tone: '#8a7f6c' },
-  { n: 'Sourcing', s: 'Source', line: 'Fabric and trims are sourced against the brief, with swatches sent to you.', get: 'Swatches and trim cards', ok: 'Fabric selection', tone: '#3d3d38', demo: { get: 'Swatches + trim cards' } },
-  { n: 'Development', s: 'Develop', line: 'Patterns are cut and graded, and construction questions are answered.', get: 'Base-size pattern, fit notes', ok: 'Pattern sign-off', tone: '#7a6450', demo: { get: 'Base-size pattern + fit notes' } },
-  { n: 'Sampling', s: 'Sample', line: 'Samples are made, fitted and revised until you sign one off. The signed sample becomes the reference for bulk.', get: 'A physical sample', ok: 'Sample approval', tone: '#3b4f7a', time: '7–25 days, denim longest', demo: { get: 'A physical sample, fitted' } },
-  { n: 'Production', s: 'Produce', line: 'Bulk runs against the approved sample, checked along the line.', get: 'Progress at each checkpoint', ok: 'Quantity and delivery date', tone: '#55554d', demo: { ok: 'Quantity + delivery date' } },
-  { n: 'QC', s: 'QC', line: 'Measurements, seams, colour, labels and packing count are inspected before anything is packed.', get: 'Inspection record', ok: 'QC result', tone: '#5b4a3c' },
-  { n: 'Delivery', s: 'Deliver', line: 'Finished goods are packed, documented and shipped to you.', get: 'Goods and documents', ok: 'Receipt, next run', tone: '#7a5a44' },
+  { n: 'Research', part: 0, step: 'Product design', s: 'Research', line: 'We study the brand, the customer and the market the product is going into.', get: 'Brief, category, target price', ok: 'The brief', tone: '#6b5644' },
+  { n: 'Design support', part: 0, step: 'Tech pack', s: 'Design', line: 'Sketches become technical drawings with measurements, trims and construction notes.', get: 'Tech pack', ok: 'Tech pack sign-off', tone: '#8a7f6c' },
+  { n: 'Sourcing', part: 1, step: 'Fabric + trims', s: 'Source', line: 'Fabric and trims are sourced against the brief, with swatches sent to you.', get: 'Swatches and trim cards', ok: 'Fabric selection', tone: '#3d3d38', demo: { get: 'Swatches + trim cards' } },
+  { n: 'Development', part: 1, step: 'Patterns', s: 'Develop', line: 'Patterns are cut and graded, and construction questions are answered.', get: 'Base-size pattern, fit notes', ok: 'Pattern sign-off', tone: '#7a6450', demo: { get: 'Base-size pattern + fit notes' } },
+  { n: 'Sampling', part: 1, step: 'Sample', s: 'Sample', line: 'Samples are made, fitted and revised until you sign one off. The signed sample becomes the reference for bulk.', get: 'A physical sample', ok: 'Sample approval', tone: '#3b4f7a', time: '7–25 days, denim longest', demo: { get: 'A physical sample, fitted' } },
+  { n: 'Production', part: 1, step: 'Production', s: 'Produce', line: 'Bulk runs against the approved sample, checked along the line.', get: 'Progress at each checkpoint', ok: 'Quantity and delivery date', tone: '#55554d', demo: { ok: 'Quantity + delivery date' } },
+  { n: 'QC', part: 1, step: 'QC', s: 'QC', line: 'Measurements, seams, colour, labels and packing count are inspected before anything is packed.', get: 'Inspection record', ok: 'QC result', tone: '#5b4a3c' },
+  { n: 'Delivery', part: 2, step: 'Delivery', s: 'Deliver', line: 'Finished goods are packed, documented and shipped to you.', get: 'Goods and documents', ok: 'Receipt, next run', tone: '#7a5a44' },
 ];
 
 /**
@@ -190,6 +192,20 @@ export const ARCS: Arc[] = [
   { n: 'Build', sub: 'Our Cairo factory', line: 'Made in our Cairo factory. You approve the sample, and bulk matches it.', steps: ['Fabric + trims', 'Patterns', 'Sample: you approve', 'Production', 'QC'], photo: 'stage-05', gate: 2 },
   { n: 'Launch', sub: 'Ready to sell', line: 'It reaches you packed, shot and ready to sell.', steps: ['Delivery', 'Product photos', 'Ad creatives'], photo: 'stage-08' },
 ];
+
+/**
+ * One process model (5 Dec 2026): an order still moves through the eight stages above, stored as 1–8, and the site
+ * shows each on the three parts: Design holds 01–02, Build 03–07, Launch 08 ("Build / Sample").
+ */
+export const stageAt = (n: number) => STAGES[Math.min(Math.max(n, 1), 8) - 1];
+export const stageLabel = (n: number) => `${ARCS[stageAt(n).part].n} / ${stageAt(n).step}`;
+/** How many of the eight stages each part holds. */
+export const STAGE_SPLIT = ARCS.map((_, p) => STAGES.filter((s) => s.part === p).length);
+/** How much of each arc is drawn for an order at stage n: the parts behind it, and half of the stage it is at. */
+export const stageShares = (n: number) => {
+  const g = stageAt(n), k = STAGES.slice(0, STAGES.indexOf(g)).filter((s) => s.part === g.part).length;
+  return ARCS.map((_, p) => (p < g.part ? 1 : p > g.part ? 0 : (k + 0.5) / STAGE_SPLIT[p]));
+};
 
 export type Category = {
   id: string; n: string; sub: string; line: string; items: string;

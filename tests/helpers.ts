@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 import { BRAND_FIELD, NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
-import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, ring, sampleLine } from '../src/data/site';
+import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, STAGES, STAGE_SPLIT, ring, sampleLine, stageLabel } from '../src/data/site';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../src/data/mark';
 import { ICONS, iconSvg, type IconName } from '../src/data/icons';
 
@@ -113,6 +113,11 @@ const REDESIGN = {
   markC: MARK_C,
   // the request form's question 05 (8 Nov 2026)
   also: REQUEST_ALSO,
+  // Home's tracking demo on the three parts (5 Dec 2026), as it opens: at the sample, in Build
+  rail: {
+    cols: STAGE_SPLIT.map((n) => `${n}fr`).join(' '), stage: stageLabel(5),
+    html: ARCS.map((a, p) => `<div class="${p === 1 ? 'here' : ''}"${p > 1 ? ' style="opacity: 0.45;"' : ''}><div class="segs">${STAGES.map((g, k) => ({ g, k })).filter(({ g }) => g.part === p).map(({ k }) => `<i class="${k <= 4 ? 'done' : ''}">${k === 4 ? '<b></b>' : ''}</i>`).join('')}</div><span>${a.n}</span></div>`).join(''),
+  },
   heroLabels: ARCS.map((a, i) => {
     const [x, y] = ring(200, 200, 186, (i + 0.5) / ARCS.length);
     return { x, y, cls: 'st' + (x > 300 ? ' sr' : x < 100 ? ' sl' : '') + (i < 1 ? ' on' : ''), t: a.n };
@@ -255,6 +260,7 @@ export async function approvePrototype(page: Page) {
       ul.innerHTML = ([['phone', 'Approve from your phone'], ['camera', 'Ask for a photo of any stage'], ['log', 'Every decision on record']] as const).map(([k, t]) => `<li>${re.icon[k]}${t}</li>`).join('');
       const trackCta = $h('.track > div > div'); trackCta.setAttribute('style', 'margin-top:28px'); trackCta.querySelector('span.mono')!.remove();
       $h('.portal .prow > span:first-child').textContent = 'FC-2418 / Denim jeans';
+      const rail = $h('#pRail'); rail.style.gridTemplateColumns = re.rail.cols; rail.innerHTML = re.rail.html; $h('#pStage').textContent = re.rail.stage;
       $h('#proof').remove(); // the atelier is gone until there are real photos (Mazen, 24 Oct 2026)
       $h('.ctaband p').textContent = 'Four picks, under a minute. No account needed.';
       wide('#faq .sh h2');

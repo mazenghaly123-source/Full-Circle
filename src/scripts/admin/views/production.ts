@@ -3,7 +3,7 @@
 // first, above the board; only a Move button changes a stage, never an approval.
 import * as api from '../api';
 import type { View } from '../app';
-import { STAGES } from '../../../data/site';
+import { ARCS, STAGES } from '../../../data/site';
 import { FLOW, ICON, day, daysSince, enteredStage, esc, flowOf, isLate, isOpen, needsOf, pad, waitingOn, type Flow } from '../ui';
 import { moveOnClick, needRow } from './needs';
 
@@ -47,7 +47,7 @@ export async function productionView(v: View) {
 <div class="row" role="group" aria-label="Show" style="padding:14px 22px 14px;gap:6px 8px">${SHOW.map(([k, label]) => `<button type="button" class="chip" data-show="${k}" aria-pressed="${ui.show === k}">${k === 'all' ? '' : `<span class="${FLOW[k as Flow].mark}" aria-hidden="true"></span>`}${label}<span class="n">${count(k)}</span></button>`).join('')}</div>
 <div class="scroll-x" style="padding-bottom:4px"><div class="bd">${STAGES.map((s, i) => {
       const at = open.filter((o) => o.stage === i + 1).sort((a, b) => daysSince(enteredStage(b)) - daysSince(enteredStage(a)));
-      return `<section class="bcl" aria-label="${pad(i + 1)} ${esc(s.n)}"><div class="bch"><span class="mono t3">${pad(i + 1)}</span><span class="bnm">${esc(s.n)}</span><span class="t3 tn" style="font-size:12px">${at.length ? `${at.length}${pcsOf(at) ? ` · ${pcsOf(at).toLocaleString('en-GB')} pcs` : ` ${at.length === 1 ? 'order' : 'orders'}`}` : 'None'}</span></div>
+      return `<section class="bcl" aria-label="${pad(i + 1)} ${ARCS[s.part].n} / ${esc(s.step)}"><div class="bch"><span class="mono t3">${pad(i + 1)} · ${ARCS[s.part].n}</span><span class="bnm">${esc(s.step)}</span><span class="t3 tn" style="font-size:12px">${at.length ? `${at.length}${pcsOf(at) ? ` · ${pcsOf(at).toLocaleString('en-GB')} pcs` : ` ${at.length === 1 ? 'order' : 'orders'}`}` : 'None'}</span></div>
 ${at.map((o) => {
         const f = flow.get(o.id)!, d = daysSince(enteredStage(o));
         return `<a class="oc${shown(o) ? '' : ' dim'}" href="#/order/${o.id}" aria-label="${esc(o.code)}, ${esc(o.clients?.brand ?? '')}, ${FLOW[f].label}"><span class="edge e-${f}" aria-hidden="true"></span><span class="ob">

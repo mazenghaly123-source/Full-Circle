@@ -557,7 +557,8 @@ test('track: sign-in by code, order view and approval', async ({ page }) => {
   expect(calls.find((c) => c.fn === 'approve_decision')!.body).toEqual({ p_decision: 11 });
   await expect(page.locator('#oDecT')).toHaveText('Approved');
   // approving does not move the stage: staff do (docs/adr/0005)
-  await expect(page.locator('#oNum')).toHaveText('05');
+  await expect(page.locator('#oNum')).toHaveText('Build');
+  await expect(page.locator('#oSub')).toHaveText('Sample');
   await page.locator('.tabs2 [data-tab="log"]').click();
   await expect(page.locator('#oLog tr').first()).toContainText('Approve sample 03 / approved');
   await expect(page.locator('#oLog tr').first()).toContainText('You');
@@ -884,7 +885,7 @@ test('request and track: errors and a pending photo survive a trip to another pa
   // still on the order, and the photo is still on its way (staff answer it from the admin)
   await expect(page.locator('#tTitle')).toHaveText('FC-2418.');
   await expect(page.locator('#oPhoto')).toBeDisabled();
-  await expect(page.locator('#oLog tr').first()).toContainText('Photo requested / Sampling');
+  await expect(page.locator('#oLog tr').first()).toContainText('Photo requested / Build / Sample');
 });
 
 test('links back to the page you are on: from an anchor, and on Home, go to the top', async ({ page }, info) => {

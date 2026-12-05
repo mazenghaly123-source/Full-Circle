@@ -1,14 +1,14 @@
 // Small pieces every admin screen uses: escaping, dates in Cairo time, the stage marks, the toast
 // and the dialog. Screens are drawn as HTML strings, as the site's own scripts draw theirs.
-import { STAGES } from '../../data/site';
+import { STAGES, stageLabel } from '../../data/site';
 import { SignedOut } from '../core/auth';
 import type { LogEntry } from '../core/portal';
 import type { BoardOrder, Decision, OrderRow } from './api';
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const pad = (n: number) => String(n).padStart(2, '0');
-/** "05 Sampling" */
-export const stageName = (n: number) => `${pad(n)} ${STAGES[Math.min(Math.max(n, 1), 8) - 1].n}`;
+/** "05 Build / Sample": the stored stage (1–8) on the three parts, as the site and the portal show it (5 Dec 2026) */
+export const stageName = (n: number) => `${pad(n)} ${stageLabel(n)}`;
 
 const cairo = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', ...o });
 /** "15 Oct" */
@@ -21,9 +21,9 @@ export function age(iso: string) {
   return m < 60 ? `${Math.round(m)} min` : m < 60 * 24 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`;
 }
 
-/** The eight stage dots, the current one red when the order waits on us. */
+/** The eight stage dots in their three parts, the current one red when the order waits on us. */
 export const ring8 = (stage: number, us = false) =>
-  `<span class="ring8" role="img" aria-label="Stage ${stageName(stage)}">${[1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<i class="${k < stage ? 'd' : k === stage ? `c${us ? ' us' : ''}` : ''}"></i>`).join('')}</span>`;
+  `<span class="ring8" role="img" aria-label="Stage ${stageName(stage)}">${[1, 2, 3, 4, 5, 6, 7, 8].map((k) => `<i class="${k < stage ? 'd' : k === stage ? `c${us ? ' us' : ''}` : ''}${k > 1 && STAGES[k - 1].part !== STAGES[k - 2].part ? ' p' : ''}"></i>`).join('')}</span>`;
 
 /**
  * Whose move an order is: ours when the client asked for a photo that has not come, or answered (an

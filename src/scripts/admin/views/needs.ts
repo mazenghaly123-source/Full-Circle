@@ -5,7 +5,7 @@ import type { View } from '../app';
 import { ICON, age, esc, failed, stageName, toast, type Need } from '../ui';
 
 export function needRow(n: Need) {
-  const what = n.kind === 'approved' ? `${esc(n.who)} approved ${esc(n.title)}` : n.kind === 'changes' ? `${esc(n.who)} asked for changes to ${esc(n.title)}` : `${esc(n.who)} asked for a ${esc(n.title.toLowerCase())}`;
+  const what = n.kind === 'approved' ? `${esc(n.who)} approved ${esc(n.title)}` : n.kind === 'changes' ? `${esc(n.who)} asked for changes to ${esc(n.title)}` : `${esc(n.who)} asked for a ${esc(n.title.charAt(0).toLowerCase() + n.title.slice(1))}`;
   const next = n.o.stage + 1;
   const action = n.kind === 'approved' && next <= 8 ? `<button type="button" class="qa qa-p" data-move="${n.o.id}" data-to="${next}" data-code="${esc(n.o.code)}">Move to ${stageName(next)}</button>`
     : `<a class="qa" href="#/order/${n.o.id}">${n.kind === 'changes' ? 'Send the revision' : n.kind === 'photo' ? 'Add photo' : 'Open order'}</a>`;

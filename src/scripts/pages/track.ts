@@ -5,8 +5,9 @@
 // for changes and Request a photo go to checked database functions that write the log. Approving
 // does not move the stage (docs/adr/0005): the order says so until staff move it on.
 import type { Feature } from '../core/lifecycle';
-import { $, byId, focusHeading, markInvalid, pad, ring, rm, toast, vib } from '../core/util';
-import { STAGES } from '../../data/site';
+import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
+import { ARCS, STAGES, stageAt, stageLabel, stageShares } from '../../data/site';
+import { paintArcs } from '../core/mark-arcs';
 import { bindPhoto, isLoaded } from '../shell/images';
 import { humanToken } from '../core/turnstile';
 import { readContact } from '../../../supabase/functions/_shared/forms';
@@ -34,7 +35,7 @@ const portal = {
 const LOGIN_LEAD = 'Sign in with the email or WhatsApp on your order, or the email on your request.';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const stage = (n: number) => STAGES[Math.min(Math.max(n, 1), 8) - 1];
+const stage = stageAt;
 const order = () => portal.data?.orders.find((o) => o.id === portal.cur) ?? null;
 const stamp = (iso: string) => {
   const d = new Date(iso);
@@ -67,7 +68,7 @@ const needLine = (o: api.Order) => {
 };
 
 function logLine(e: api.LogEntry) {
-  const at = (n: number | null) => n ? pad(n) + ' ' + stage(n).n : '';
+  const at = (n: number | null) => n ? stageLabel(n) : '';
   const title = e.title ?? 'Decision';
   switch (e.kind) {
     case 'order_opened': return 'Order opened / ' + at(e.stage);
@@ -75,8 +76,8 @@ function logLine(e: api.LogEntry) {
     case 'approved': return title + ' / approved';
     case 'changes_asked': return title + ' / changes requested' + (e.note ? ': ' + e.note : '');
     case 'decision_withdrawn': return title + ' / withdrawn';
-    case 'photo_asked': return 'Photo requested / ' + stage(e.stage ?? 1).n;
-    case 'photo_added': return 'Photo added / ' + stage(e.stage ?? 1).n;
+    case 'photo_asked': return 'Photo requested / ' + stageLabel(e.stage ?? 1);
+    case 'photo_added': return 'Photo added / ' + stageLabel(e.stage ?? 1);
     case 'stage_moved': return 'Moved to ' + at(e.to_stage) + (e.note ? ' / ' + e.note : '');
   }
 }
@@ -86,7 +87,7 @@ function tView(doc: Document) {
   const g = byId(doc), v = portal.view, o = order();
   g('tLogin').hidden = v !== 'login'; g('tOrders').hidden = v !== 'orders'; g('tOrder').hidden = v !== 'order';
   g('tTitle').textContent = v === 'login' ? 'Track your order.' : v === 'orders' ? 'Your orders.' : o!.code + '.';
-  g('tLead').textContent = v === 'login' ? LOGIN_LEAD : v === 'orders' ? 'Every order, where it is, and what we need from you.' : o!.name + ' / ' + stage(o!.stage).n;
+  g('tLead').textContent = v === 'login' ? LOGIN_LEAD : v === 'orders' ? 'Every order, where it is, and what we need from you.' : o!.name + ' / ' + stageLabel(o!.stage);
 }
 
 function renderLogin(doc: Document) {
@@ -104,7 +105,7 @@ function renderList(doc: Document) {
   g('tList').innerHTML = !d ? '<p class="mono dim" style="margin:0;padding:18px 0">Loading your orders</p>'
     : !d.orders.length && !d.requests.length ? '<p class="dim" style="margin:0;padding:18px 0">No orders on this account yet. Once we start one, it shows here.</p>'
     : d.requests.map((r) => `<div class="ord req"><span class="code">${esc(r.code)}</span><span>${esc(r.product)}<br><span class="mono dim">Sample request</span></span><span class="mono">Sent ${new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span><span class="mono dim">${esc(REQUEST_LINE[r.status] ?? '')}</span><span></span></div>`).join('')
-    + d.orders.map((o) => `<button class="ord" data-o="${o.id}"><span class="code">${esc(o.code)}</span><span>${esc(o.name)}<br><span class="mono dim">${esc(o.summary ?? o.product)}</span></span><span class="mono">${pad(o.stage)} / ${stage(o.stage).n}</span><span class="mono ${need(o).kind === 'open' ? 'need' : 'dim'}">${esc(needLine(o))}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('');
+    + d.orders.map((o) => `<button class="ord" data-o="${o.id}"><span class="code">${esc(o.code)}</span><span>${esc(o.name)}<br><span class="mono dim">${esc(o.summary ?? o.product)}</span></span><span class="mono">${stageLabel(o.stage)}</span><span class="mono ${need(o).kind === 'open' ? 'need' : 'dim'}">${esc(needLine(o))}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('');
   g('tUpd').hidden = !d?.whatsapp;
   g<HTMLInputElement>('tUpdates').checked = !!d?.updates;
 }
@@ -112,17 +113,18 @@ function renderList(doc: Document) {
 const photoTile = (p: api.Photo, k: number, instant: boolean) => {
   const url = portal.data!.urls[p.object_path], g = stage(p.stage);
   const img = url ? `<img src="${esc(url)}" alt="${esc(p.caption ?? '')}" class="fill${instant && isLoaded(url) ? ' ok' : ''}" loading="lazy" decoding="async">` : '';
-  return `<div class="ph" style="--tone:radial-gradient(70% 60% at ${30 + (k % 3) * 20}% 40%,${g.tone},#1b1b18 72%)">${img}<div class="cap mono"><span>${g.s}</span><span>${k === 0 ? 'Latest' : ''}</span></div></div>`;
+  return `<div class="ph" style="--tone:radial-gradient(70% 60% at ${30 + (k % 3) * 20}% 40%,${g.tone},#1b1b18 72%)">${img}<div class="cap mono"><span>${g.step}</span><span>${k === 0 ? 'Latest' : ''}</span></div></div>`;
 };
 
 /** instant: a page coming back shows photos already seen without fading them in again */
 function renderOrder(doc: Document, instant = false) {
   const o = order(); if (!o) return;
   const s = o.stage - 1, g = byId(doc), n = need(o);
-  g('oArc').style.strokeDashoffset = String(100 - ((s + 0.5) / 8) * 100);
-  const [x, y] = ring(200, 200, 150, (s + 0.5) / 8); g('oDot').setAttribute('cx', String(x)); g('oDot').setAttribute('cy', String(y));
-  [...g('oLabels').children].forEach((t, k) => t.classList.toggle('done', k <= s));
-  g('oNum').textContent = pad(o.stage); g('oSub').textContent = STAGES[s].n;
+  // the arcs as far as the order has gone, its part and step in the middle, and the steps behind it in the rail
+  paintArcs(doc.getElementById('oMark') as SVGSVGElement | null, stageShares(o.stage), doc.getElementById('oDot'));
+  g('oNum').textContent = ARCS[STAGES[s].part].n; g('oSub').textContent = STAGES[s].step;
+  [...g('oRail').querySelectorAll('i')].forEach((i, k) => { i.className = k < s ? 'on' : k === s ? 'cur' : ''; });
+  [...g('oRail').children].forEach((d, p) => d.classList.toggle('here', p === STAGES[s].part));
   g('oMeta').textContent = o.code + ' / ' + (o.summary ?? o.product); g('oName').textContent = o.name;
   const open = n.kind === 'open';
   g('tChip').classList.toggle('ok', open); g('tChipT').textContent = open ? 'Waiting on you' : o.status === 'delivered' ? 'Delivered' : 'On track';

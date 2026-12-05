@@ -7,7 +7,7 @@ import { later } from '../core/lifecycle';
 import { $, byId, pad, rm, toast, vib } from '../core/util';
 import { yo } from '../core/state';
 import { ARCS, DEMO_GATE, DEMO_PRODUCTS, DEMO_STEPS, ROUTES } from '../../data/site';
-import { ARC_PAD, MARK_ARCS, MARK_C } from '../../data/mark';
+import { paintArcs } from '../core/mark-arcs';
 import { updBar } from '../shell/mbar';
 import { setGarment } from './garment';
 
@@ -34,26 +34,8 @@ function goal(): number[] {
   return ARCS.map((_, p) => (p < s.part ? 1 : p > s.part ? 0 : (k + 0.5) / PER[p]));
 }
 
-// ---- the mark: the middle of each arc's band at every degree, worked out at build time (data/mark.ts), so
-// the order rides the middle of the arc it is on
-let radii: number[][] | null = null;
-/** The middle of arc i at an angle (degrees clockwise from 3 o'clock). */
-function mid(doc: Document, i: number, deg: number) {
-  radii ??= JSON.parse(doc.getElementById('yoMark')?.dataset.mid ?? 'null');
-  for (let d = 0; d < 12; d++) for (const s of [d, -d]) {
-    const r = radii?.[i][((Math.round(deg) + s) % 360 + 360) % 360];
-    if (r) return r;
-  }
-  return 110;
-}
-
 /** Draws the arcs to `f` (a share of each) and puts the order at the tip of the last one started. */
-function paint(doc: Document, f: number[]) {
-  doc.querySelectorAll<SVGCircleElement>('#yoMark mask circle').forEach((c, i) => c.setAttribute('stroke-dasharray', `${(MARK_ARCS[i].span + ARC_PAD * 2) * f[i]} 400`));
-  let i = 2; while (i > 0 && f[i] <= 0.001) i--;
-  const deg = MARK_ARCS[i].start + MARK_ARCS[i].span * f[i], r = mid(doc, i, deg), a = (deg * Math.PI) / 180;
-  doc.getElementById('yoYou')?.setAttribute('transform', `translate(${(MARK_C[0] + r * Math.cos(a)).toFixed(2)} ${(MARK_C[1] + r * Math.sin(a)).toFixed(2)})`);
-}
+const paint = (doc: Document, f: number[]) => paintArcs(doc.getElementById('yoMark') as SVGSVGElement | null, f, doc.getElementById('yoYou'));
 
 // the arcs ease toward their goal by time, not by frame, so a slow machine gets there as soon; what is
 // drawn carries over to the page when you come back

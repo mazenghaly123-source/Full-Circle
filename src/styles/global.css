@@ -1348,6 +1348,27 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .yo-part{scroll-margin-top:84px}
 }
 @media (max-width:767px) and (prefers-reduced-motion:reduce){.yo-viz{margin-bottom:0;transition:none}}
+/* 5 Dec 2026 (audit, one process model): Track's order ring is the mark's three arcs, drawn as far as the order has
+   gone (the eight stages are still what an order moves through), its part and step in the middle, and the parts'
+   steps in a rail under it, as How it works shows them */
+.op-viz{display:grid;gap:18px;justify-items:center;align-content:start}
+.op-ring svg{aspect-ratio:256.86/262.3;height:auto}
+.op-ring .trk{fill:rgba(232,226,216,0.09)}
+.op-ring .arc{fill:var(--bone)}
+.op-ring mask circle{transition:stroke-dasharray 900ms var(--ease)}
+.op-ring circle.dot{fill:var(--red);transition:none}
+.op-ring .big{font-size:38px;text-transform:uppercase;letter-spacing:0.01em}
+.op-ring .sub{font-size:8.5px;letter-spacing:1.4px}
+.op-rail{display:grid;gap:10px;width:min(100%,420px)}
+.op-rail>div{display:grid;gap:8px}
+.op-rail .nm{font-family:var(--f-mono);font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap;transition:color 200ms}
+.op-rail .here .nm{color:var(--bone)}
+.op-rail .segs{display:flex;gap:3px}
+.op-rail i{flex:1;height:3px;border-radius:2px;background:var(--faint);transition:background 300ms}
+.op-rail i.on{background:var(--bone)}.op-rail i.cur{background:var(--red)}
+@media (max-width:860px){.op-rail{width:min(100%,360px)}}
+@media (max-width:760px){.op-rail .nm{font-size:11px;letter-spacing:0.1em}.op-ring .sub{font-size:12.5px;letter-spacing:1.2px}.op-ring .big{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.op-ring mask circle{transition:none}}
 /* 8 Nov 2026 (Mazen): Book a call, in person at the floor, on the phone or online. A page of its own
    (/book-a-call), a link in the header beside Track order, in the phone menu and the footer, on Contact, as the
    Home hero's second button and after a request is sent */
@@ -1440,4 +1461,12 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 /* 5 Dec 2026 (Mazen, audit): on wider screens the 3D mark sat on the photo's FULL CIRCLE sign. There the photo is
    drawn 1.32 times larger from its bottom-right corner, so the sign moves up and left, clear of the ring */
 @media (min-width:901px){.hero .bgimg img{transform-origin:100% 100%;transform:scale(1.32)}}
+/* 5 Dec 2026 (audit, one process model): Home's tracking demo on the three parts, as Track and How it works show an
+   order: each part's stages in a row under its name, the red dot on the stage it is at */
+.rail{gap:12px}
+.rail .segs{display:flex;gap:3px}
+.rail .segs i{flex:1}
+.rail span{font-size:10px;letter-spacing:0.14em;overflow:visible}
+.rail>div:not(.here) span{opacity:0.6}
+@media (max-width:760px){.rail span{display:block;font-size:11px;letter-spacing:0.1em}}
 /* ===== end approved changes ===== */

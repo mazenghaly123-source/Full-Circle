@@ -4,7 +4,7 @@
 import * as api from '../api';
 import type { View } from '../app';
 import { FLOW, ICON, age, dateLine, day, daysSince, enteredStage, esc, flowOf, isLate, isOpen, logLine, needsOf, pad, today, when, type Flow } from '../ui';
-import { STAGES } from '../../../data/site';
+import { ARCS, STAGES } from '../../../data/site';
 import { NO_BRAND } from '../../../../supabase/functions/_shared/forms';
 import { moveOnClick, needRow } from './needs';
 
@@ -62,8 +62,8 @@ export async function overviewView(v: View) {
       const pcs = at.reduce((n, o) => n + (o.qty ?? 0), 0);
       // block height follows pieces; a full column is scaled to fit its 220px
       const raw = at.slice(0, MAX_BLOCKS).map((o) => 30 + 70 * ((o.qty ?? 0) / most)), fit = Math.min(1, (200 - 3 * raw.length) / Math.max(1, raw.reduce((a, b) => a + b, 0)));
-      return `<div class="fcol" role="group" aria-label="${pad(i + 1)} ${esc(s.n)}: ${at.length} ${at.length === 1 ? 'order' : 'orders'}">
-<div class="fh"><span class="fnum"><span class="mono t3">${pad(i + 1)}</span></span><span class="fname">${esc(s.n)}</span><span class="ftot tn">${at.length ? `${at.length}${pcs ? ` · ${pcs.toLocaleString('en-GB')} pcs` : ` ${at.length === 1 ? 'order' : 'orders'}`}` : '—'}</span></div>
+      return `<div class="fcol" role="group" aria-label="${pad(i + 1)} ${ARCS[s.part].n} / ${esc(s.step)}: ${at.length} ${at.length === 1 ? 'order' : 'orders'}">
+<div class="fh"><span class="fnum"><span class="mono t3">${pad(i + 1)} · ${ARCS[s.part].n}</span></span><span class="fname">${esc(s.step)}</span><span class="ftot tn">${at.length ? `${at.length}${pcs ? ` · ${pcs.toLocaleString('en-GB')} pcs` : ` ${at.length === 1 ? 'order' : 'orders'}`}` : '—'}</span></div>
 <div class="fb">${at.slice(0, MAX_BLOCKS).map((o, k) => {
         const f = flow.get(o.id)!, h = Math.round(raw[k] * fit);
         return `<a class="blk blk-${f}${ui.show !== 'all' && ui.show !== f ? ' dim' : ''}" href="#/order/${o.id}" style="height:${h}px" aria-label="${esc(o.code)}, ${esc(o.clients?.brand ?? '')}, ${FLOW[f].label}${o.qty ? `, ${o.qty} pieces` : ''}"><span>${esc(o.code)}</span>${h >= 46 && o.qty ? `<small>${o.qty} pcs</small>` : ''}</a>`;
