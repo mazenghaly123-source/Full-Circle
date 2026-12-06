@@ -1075,6 +1075,28 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .svc .wait .mono{font-size:9px}
 }
 @media (prefers-reduced-motion:reduce){.svc{transition:none}.svc:hover{transform:none}}
+/* About: the floor (Mazen, 5 Dec 2026). Real photos of the floor, the wide one first and the three tall ones under it
+   (a swipe row on phones), and the figures he fills in (site.ts ABOUT_STATS) in the figures row Home's hero uses, each
+   shown once filled. What is still to come shows, marked, on preview builds only */
+.floor{padding-bottom:clamp(88px,10vw,150px)}
+.floor .figs{grid-template-columns:repeat(var(--n),minmax(0,1fr));border-top:0;margin:calc(-1 * clamp(14px,1.6vw,24px)) 0 clamp(20px,2.4vw,32px)}
+.floor-lead{aspect-ratio:16/9}
+.floor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.floor-row>.ph{aspect-ratio:4/5}
+.figs-wait{outline:1px dashed rgba(232,226,216,0.35);outline-offset:8px;background:repeating-linear-gradient(135deg,rgba(232,226,216,0.04) 0 10px,transparent 10px 20px)}
+.figs-wait b{color:var(--dim)}
+.figs-wait>.mono{grid-column:1/-1;padding-bottom:12px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim)}
+.phero .hero-wait{position:absolute;inset:0;z-index:-1;place-content:end;justify-items:end;padding:28px var(--gut);border-radius:0;outline-offset:-12px}
+.phero .hero-wait::before{display:none}
+@media (max-width:900px){.floor .figs{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .floor-lead{aspect-ratio:3/2}
+  .floor-row{gap:10px}
+  .floor-row>.ph{width:78%}
+  .phero .hero-wait{display:flex;align-items:flex-end;gap:10px;padding:0 var(--gut) 9px;outline-offset:-5px}
+  .phero .hero-wait span:last-child{display:none}
+  .phero .hero-wait b.mono{font-size:11px}
+}
 /* ===== approved changes (decided by Mazen: site audit part B on 13 Oct 2026, then as dated) =====
    Deliberate departures from the prototype. tests/parity.spec.ts injects this block (between the
    two markers) and the matching markup into the prototype before comparing, so everything else is

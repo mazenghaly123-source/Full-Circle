@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { DENIM_NOTE, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
-  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SERVICES, SERVICE_FAQ, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, waLink, waPage, landing, sampleLine, serviceHref, type Landing, type PageKey,
+  FLOOR_LINE, PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SERVICES, SERVICE_FAQ, SITE, WHATSAPP, WHATSAPP_URL, aboutFigures, bookingHref, figure, waLink, waPage, landing, sampleLine, serviceHref, type Landing, type PageKey,
 } from '../data/site';
 import { abs, b, day, h2, h3, link, list, ordered, page, table } from './format';
 
@@ -171,6 +171,8 @@ const ROUTE_LIST: MarkdownRoute[] = [
       h2('Why one partner'),
       `${b('The usual way')}: Designer / gap / Pattern maker / gap / Fabric supplier / gap / Factory. Four suppliers, and a bulk run that does not match the sample.`,
       `${b('With Full Circle')}: One team. The sample you approve is what ships.`,
+      // The floor's figures, once filled (the page shows the section then; its photos have no words to carry here)
+      ...(aboutFigures().length ? [h2('The floor'), FLOOR_LINE, list(aboutFigures().map((f) => `${b(figure(f.value))} ${f.label}`))] : []),
       h2('How we work with you'),
       list([`${b('Every stage has an output')}: You see it before we move on.`, `${b('Every decision is yours')}: Nothing moves without your approval.`, `${b('Nothing ships unseen')}: Ask for a photo of any stage.`]),
       h2('Where our brands sell'),

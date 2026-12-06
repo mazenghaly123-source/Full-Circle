@@ -39,7 +39,9 @@ export const revealFeature: Feature = {
       cio.unobserve(en.target); counted.add(keyOf.get(en.target)!);
       const el = en.target as HTMLElement, to = +el.dataset.count!; if (rm) return;
       const t0 = performance.now();
-      const tick = (now: number) => { const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = pad(Math.round(to * e)); if (q < 1) requestAnimationFrame(tick); };
+      // a figure (About's, data-fig) counts as the page writes it, thousands grouped (site.ts figure()); a number pads
+      const show = (n: number) => ('fig' in el.dataset ? n.toLocaleString('en-US') : pad(n));
+      const tick = (now: number) => { const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = show(Math.round(to * e)); if (q < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }), { threshold: 0.6 });
     document.querySelectorAll('[data-count]').forEach((el, i) => {

@@ -281,6 +281,42 @@ export const SERVICE_FAQ = ['Do you only make the clothes?', 'Can I take just on
   .map((q) => FAQ.find(([x]) => x === q)!);
 
 /**
+ * About's "The floor" (Mazen, 5 Dec 2026): the real floor, so visitors see the place. Real photos only, his to
+ * shoot (`asset` is the ID in his asset request): the wide one first, then the three tall ones. The section shows
+ * once they are all in, or once a figure below is filled.
+ */
+export const ABOUT_FLOOR = [
+  { img: 'about-line', asset: 'ABOUT-FLOOR-01', cap: 'Production', spec: '3:2 photo / real, from Mazen' },
+  { img: 'about-cutting', asset: 'ABOUT-FLOOR-02', cap: 'Cutting', spec: '4:5 photo / real, from Mazen' },
+  { img: 'about-sampling', asset: 'ABOUT-FLOOR-03', cap: 'Sampling', spec: '4:5 photo / real, from Mazen' },
+  { img: 'about-qc', asset: 'ABOUT-FLOOR-04', cap: 'QC', spec: '4:5 photo / real, from Mazen' },
+];
+export const FLOOR_LINE = 'Our floor in Cairo.';
+
+/**
+ * About's figures, for Mazen to fill with true, current numbers. One left empty (null) is not shown, and the block
+ * is hidden while all are. `since` is the year Full Circle started: the page shows the years since, so it never
+ * goes stale.
+ */
+export const ABOUT_STATS = {
+  machines: null as number | null,
+  piecesPerMonth: null as number | null,
+  since: null as number | null,
+  team: null as number | null,
+};
+/** Every figure About can show, with its value (null while empty), in order. */
+export const aboutFigureList = (year = new Date().getFullYear()) => [
+  { label: 'Machines on the floor', value: ABOUT_STATS.machines },
+  { label: 'Pieces a month', value: ABOUT_STATS.piecesPerMonth },
+  { label: 'Years making clothes', value: ABOUT_STATS.since ? year - ABOUT_STATS.since : null },
+  { label: 'People on the team', value: ABOUT_STATS.team },
+];
+/** The figures About shows: the filled ones. */
+export const aboutFigures = () => aboutFigureList().filter((f): f is { label: string; value: number } => f.value != null && f.value > 0);
+/** A figure as the page writes it, thousands grouped (the count-up runs in the same form: data-fig). */
+export const figure = (n: number) => n.toLocaleString('en-US');
+
+/**
  * The search pages (Mazen chose four, 9 Nov 2026), each one search a brand makes. Every fact is one the site
  * already states (CLAUDE.md, confirmed content): no prices, no bulk lead times, no fabric weights.
  */

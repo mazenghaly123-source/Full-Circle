@@ -4,11 +4,22 @@ import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import BgImg from '../components/BgImg.astro';
 import Icon from '../components/Icon.astro';
-import { PLAIN_LINE, ROUTES } from '../data/site';
+import Photo from '../components/Photo.astro';
+import Pending from '../components/Pending.astro';
+import { ABOUT_FLOOR, FLOOR_LINE, PLAIN_LINE, ROUTES, aboutFigureList, aboutFigures, figure } from '../data/site';
+import { SHOW_PENDING, isPending } from '../data/pending';
 
+// The floor (Mazen, 5 Dec 2026): its photos once they are all in, its figures once filled. A preview build shows
+// what is still to come, marked (src/data/pending.ts); everywhere else the section waits, hidden.
+const figures = aboutFigures();
+const photosIn = ABOUT_FLOOR.every((f) => !isPending(f.img));
+const showPhotos = photosIn || SHOW_PENDING;
+const showFloor = showPhotos || figures.length > 0;
+const [lead, ...tiles] = ABOUT_FLOOR;
+const heroWaits = SHOW_PENDING && isPending('about-floor');
 ---
 <Base page="about">
-<PageHero crumb="About" title="Fashion culture leads. Process proves it." lead={PLAIN_LINE} light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(40% 50% at 20% 90%,#A63F3F,transparent 72%)" wide><BgImg img="about-floor" sizes="100vw" eager slot="bg" /></PageHero>
+<PageHero crumb="About" title="Fashion culture leads. Process proves it." lead={PLAIN_LINE} light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(40% 50% at 20% 90%,#A63F3F,transparent 72%)" wide><BgImg img="about-floor" sizes="100vw" eager slot="bg" />{heroWaits && <Pending asset="ABOUT-HERO-01 + -TALL" spec="16:9 + 9:16 photo / real, from Mazen" class="hero-wait" />}</PageHero>
 <section class="wrap sec">
   <div class="sh"><h2 class="camp wide">Why one partner</h2></div>
   <div class="chain">
@@ -19,6 +30,19 @@ import { PLAIN_LINE, ROUTES } from '../data/site';
       <div class="onering"><svg viewBox="0 0 256.86 262.30" aria-hidden="true" style="color:var(--bone)"><use href="#fc-mark"/></svg><p style="margin:0">One team. The sample you approve is what ships.</p></div></div>
   </div>
 </section>
+{showFloor && (
+<section class="wrap floor" aria-labelledby="floorH">
+  <div class="sh"><h2 class="camp wide" id="floorH">The floor</h2><p>{FLOOR_LINE}</p></div>
+  {figures.length > 0
+    ? <div class="facts figs" style={`--n:${figures.length}`}>{figures.map((f) => <div><b data-count={f.value} data-fig>{figure(f.value)}</b><span class="mono dim">{f.label}</span></div>)}</div>
+    : SHOW_PENDING && <div class="facts figs figs-wait" style="--n:4" role="img" aria-label="Figures to come: ABOUT_STATS">{aboutFigureList().map((f) => <div><b>—</b><span class="mono dim">{f.label}</span></div>)}<span class="mono">Figures pending / ABOUT_STATS in site.ts, from Mazen</span></div>}
+  {showPhotos && <>
+    {isPending(lead.img) ? <Pending asset={lead.asset} spec={lead.spec} class="floor-lead" /> : <Photo img={lead.img} caption={[lead.cap]} sizes="(max-width: 760px) 100vw, min(1200px, 92vw)" class="floor-lead" describe />}
+    <div class="floor-row snap" id="floorRow">{tiles.map((t) => isPending(t.img) ? <Pending asset={t.asset} spec={t.spec} /> : <Photo img={t.img} caption={[t.cap]} sizes="(max-width: 760px) 78vw, 400px" describe />)}</div>
+    <div class="dots" data-for="floorRow"></div>
+  </>}
+</section>
+)}
 <section class="wrap" style="padding-bottom:clamp(88px,10vw,150px)">
   <div class="sh"><h2 class="camp wide">How we work with you</h2></div>
   <div class="three"><div><Icon name="techpack" /><b>Every stage has an output</b><span>You see it before we move on.</span></div><div><Icon name="qc" /><b>Every decision is yours</b><span>Nothing moves without your approval.</span></div><div><Icon name="camera" /><b>Nothing ships unseen</b><span>Ask for a photo of any stage.</span></div></div>

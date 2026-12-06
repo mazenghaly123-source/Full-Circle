@@ -1479,3 +1479,15 @@ test.describe('the services (5 Dec 2026)', () => {
     await expect(page.locator('#svc-store')).toBeInViewport();
   });
 });
+
+test('About: the floor waits, hidden, until its real photos are in or a figure is filled (5 Dec 2026)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/about');
+  // a build that is not a Cloudflare preview shows nothing that is still to come
+  await expect(page.locator('.floor')).toHaveCount(0);
+  await expect(page.locator('.wait, .figs-wait')).toHaveCount(0);
+  await expect(page.locator('.phero .bgimg img')).toHaveCount(0);
+  expect(await (await page.request.get('/about.md')).text()).not.toContain('The floor');
+  expect(errors).toEqual([]);
+});
+
