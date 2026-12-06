@@ -366,7 +366,7 @@ test('how it works on a phone: the ring shrinks into a slim strip, never over th
   // big under the strip as the section comes in, then smaller step by step as the first step comes up
   const widths: number[] = [];
   for (let y = top - 200; y <= top + 700; y += 25) {
-    await page.evaluate((y) => scrollTo(0, y), y);
+    await scrollToY(page, y);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const m = await at();
     expect(m.ring.bottom).toBeLessThanOrEqual(Math.max(m.first, m.strip.bottom) + 1);
@@ -665,7 +665,7 @@ test('phone bar: Book a call counts its own picks, and a form on the screen send
     await page.locator(form).scrollIntoViewIfNeeded();
     await scrollBy(page, 10, 1);
     await expect(bar).not.toHaveClass(/show/);
-    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await expect(bar).toHaveClass(/show/);
   }
 });
