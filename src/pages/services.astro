@@ -1,0 +1,55 @@
+---
+// Services (Mazen, 5 Dec 2026): the whole circle of a clothing brand, one service at a time, on the mark's three
+// parts as How it works has them. Each service names what the brand gets and who it is for, and its button opens
+// the request form with that service picked (?want=). Its photo is Mazen's: a slot still waiting for one shows,
+// marked, only on a preview build (src/data/pending.ts), and a main build fails until every photo is in.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import Pending from '../components/Pending.astro';
+import sprite from '../components/sprite.svg?raw';
+import { ARCS, ROUTES, SERVICES, SERVICE_FAQ as faq, pad, serviceHref, waLink } from '../data/site';
+import { markArcPaths, minimark } from '../data/mark';
+import { SHOW_PENDING, assertNoPending, isPending } from '../data/pending';
+
+assertNoPending('/services', SERVICES.map((s) => ({ slot: s.img, asset: s.asset })));
+const paths = markArcPaths(sprite);
+/** Each part's anchor, and its services with their number in the circle. */
+const PART_IDS = ['design', 'build', 'launch'];
+const parts = ARCS.map((a, p) => ({ a, p, id: PART_IDS[p], list: SERVICES.map((s, i) => ({ s, i })).filter(({ s }) => s.part === p) }));
+const sizes = '(max-width: 760px) 40vw, (max-width: 1100px) 38vw, 340px';
+---
+<Base page="services">
+<PageHero crumb="Services" title="Services." wide lead="Everything a clothing brand needs, from the name to the ads. Take one service on its own, or the whole circle with a production run." light="radial-gradient(40% 50% at 15% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 85% 85%,#243E8F,transparent 72%)">
+  <nav class="catnav svc-nav" aria-label="The three parts">{parts.map(({ a, p, id, list }) => <a class="opt" href={`#${id}`}><b>{pad(p + 1)}</b>{a.n}<span class="dim">{list.length}</span></a>)}</nav>
+</PageHero>
+{parts.map(({ a, p, id, list }) => (
+  <section class="wrap svc-part" id={id} aria-labelledby={`${id}-h`}>
+    <div class="svc-head">
+      <Fragment set:html={minimark(paths, p)} />
+      <span class="n mono">{pad(p + 1)} / {pad(ARCS.length)}</span>
+      <h2 class="camp wide" id={`${id}-h`}>{a.n}</h2>
+      <p>{a.line}</p>
+    </div>
+    <div class="svcs">{list.map(({ s, i }) => (
+      <article class:list={['svc', { bare: isPending(s.img) && !SHOW_PENDING }]} id={`svc-${s.key}`}>
+        {isPending(s.img)
+          ? SHOW_PENDING && <Pending asset={s.asset ?? s.img} spec="4:3 photo / from Mazen" />
+          : <Photo img={s.img} caption={[pad(i + 1)]} sizes={sizes} describe />}
+        <div class="body">
+          <h3 class="camp">{s.n}</h3>
+          <p class="line">{s.get}</p>
+          <p class="for"><span class="mono">For</span>{s.who}</p>
+          <div class="mfoot"><a class="btn btn-red" href={serviceHref(s)}>{s.cta}</a><a class="btn btn-line" href={waLink(s.wa)} target="_blank" rel="noopener" aria-label={`Ask about ${s.n} on WhatsApp`}>WhatsApp</a></div>
+        </div>
+      </article>
+    ))}</div>
+  </section>
+))}
+<section class="wrap sec svc-faq">
+  <div class="sh"><h2 class="camp wide">Questions</h2></div>
+  <div class="faq">{faq.map(([q, ans], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{q}</h3><span class="plus"></span></summary><p class="ans">{ans}</p></details>)}</div>
+</section>
+<CtaBand title="Not sure what you need?" text="Book a call. The first call is free, with no commitment."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>
+</Base>

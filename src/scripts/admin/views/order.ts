@@ -91,6 +91,7 @@ ${x.stage_photos.length ? `<div class="photos">${[...x.stage_photos].sort((a, b)
 <div class="stack">
 <section class="card" aria-labelledby="dt-h"><div class="ch"><span><span class="kick">05 — Details</span><h2 id="dt-h" class="sc ct" style="margin-top:6px">Order</h2></span></div>
 <form id="det" class="cb">
+${x.requests?.also?.length ? `<span class="hint">From request ${esc(x.requests.code)}. Also wants: ${esc(x.requests.also.join(', '))}</span>` : ''}
 ${field('Name', 'name', x.name)}${field('Product', 'product', x.product)}${field('Line on the portal', 'summary', x.summary ?? '')}
 <div class="g2">${field('Fabric', 'fabric', x.fabric ?? '')}${field('Pieces', 'qty', x.qty ? String(x.qty) : '', { type: 'number', attrs: ' min="1"' })}</div>
 <div class="g2">${field('Delivery due', 'due', x.due_on ?? '', { type: 'date' })}${select('Status', 'status', STATUS, x.status)}</div>

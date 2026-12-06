@@ -1028,6 +1028,53 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .ord.req:hover .code{transform:none}
 /* and the way there from a request just sent by email */
 .sent-track{justify-self:start;color:var(--bone);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+/* Services (5 Dec 2026): the three parts headed as How it works heads them, the heading beside its services on wide
+   screens. A service is one of What we make's cards laid on its side: its photo, then what you get, who it is for,
+   its button and WhatsApp. On phones the photo sits small beside the name */
+.svc-nav .opt span{margin-left:10px;font-family:var(--f-mono);font-size:11px}
+.svc-part{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,64px);padding-top:clamp(56px,7vw,104px);scroll-margin-top:40px}
+.svc-head{position:sticky;top:104px;align-self:start;display:grid;gap:10px;justify-items:start}
+.svc-head .minimark{width:52px;height:52px;margin-bottom:6px}
+.svc-head .n{font-size:12px;letter-spacing:0.14em;color:var(--cotton)}
+.svc-head h2.wide{margin:0;font-family:var(--f-wide);font-size:clamp(30px,3.6vw,52px);line-height:1;letter-spacing:0.01em}
+.svc-head p{margin:0;color:var(--dim);font-size:15px;max-width:30ch}
+.svcs{display:grid;gap:12px}
+.svc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;scroll-margin-top:96px;transition:border-color 300ms var(--ease),transform 420ms var(--ease),box-shadow 420ms var(--ease)}
+.svc:hover{border-color:rgba(232,226,216,0.4);transform:translateY(-4px);box-shadow:0 30px 60px -34px rgba(36,62,143,0.8)}
+.svc.bare{grid-template-columns:minmax(0,1fr)}
+.svc .ph{border-radius:0;width:100%;min-height:100%;aspect-ratio:4/3}
+.svc .ph .cap{top:14px;bottom:auto;left:16px;right:16px}
+.svc .ph .cap span:first-child{padding:6px 9px;border-radius:var(--r-s);background:rgba(17,17,15,0.6)}
+.svc:hover .ph img.fill{transform:scale(1.06)}
+.svc .body{display:grid;gap:12px;align-content:start;padding:22px}
+.svc h3{margin:0;font-size:clamp(28px,2.6vw,38px);line-height:0.95}
+.svc .line{margin:0;color:var(--cotton);font-size:16px;line-height:1.5}
+.svc .for{margin:0;display:flex;gap:12px;align-items:baseline;color:var(--dim);font-size:15px;line-height:1.45}
+.svc .for .mono{flex:none;font-size:11px;letter-spacing:0.14em;text-transform:uppercase}
+.svc .mfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;padding-top:14px;border-top:1px solid var(--faint)}
+/* a photo still to come, marked with its asset ID (components/Pending.astro): preview builds only */
+.wait{display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;background:repeating-linear-gradient(135deg,rgba(232,226,216,0.04) 0 10px,transparent 10px 20px);outline:1px dashed rgba(232,226,216,0.35);outline-offset:-10px}
+.wait .mono{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim)}
+.wait b.mono{font-size:15px;color:var(--bone)}
+.svc-faq{padding-top:clamp(88px,10vw,150px)}
+@media (max-width:1100px){.svc-part{grid-template-columns:minmax(0,1fr);gap:24px}.svc-head{position:static}.svc-head p{max-width:none}}
+@media (max-width:760px){
+  .svc-part{padding-top:56px}
+  .svc{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"ph h" "ph line" "for for" "foot foot";align-items:start;gap:10px 14px;padding:14px}
+  .svc.bare{grid-template-areas:"h" "line" "for" "foot"}
+  .svc .body{display:contents}
+  .svc .ph{grid-area:ph;min-height:0;border-radius:var(--r-l)}
+  .svc .ph .cap{display:none}
+  .svc h3{grid-area:h;font-size:26px}
+  .svc .line{grid-area:line;font-size:14.5px;line-height:1.45}
+  .svc .for{grid-area:for;font-size:14.5px}
+  .svc .mfoot{grid-area:foot;margin-top:0}
+  .svc .mfoot .btn{min-height:44px;justify-content:center}
+  .svc .mfoot .btn-red{flex:1}
+  .svc .wait b.mono{font-size:11px}
+  .svc .wait .mono{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){.svc{transition:none}.svc:hover{transform:none}}
 /* ===== approved changes (decided by Mazen: site audit part B on 13 Oct 2026, then as dated) =====
    Deliberate departures from the prototype. tests/parity.spec.ts injects this block (between the
    two markers) and the matching markup into the prototype before comparing, so everything else is
@@ -1469,4 +1516,29 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .rail span{font-size:10px;letter-spacing:0.14em;overflow:visible}
 .rail>div:not(.here) span{opacity:0.6}
 @media (max-width:760px){.rail span{display:block;font-size:11px;letter-spacing:0.1em}}
+/* 5 Dec 2026 (audit, services): under "Where is your brand?", every service on its part of the mark, each a link to
+   its card on Services, so a new brand sees the whole circle without leaving Home */
+.svc-strip{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;padding:24px;border:1px solid var(--line);border-radius:var(--r-l)}
+.svc-strip-h{display:grid;gap:10px;align-content:start;justify-items:start}
+.svc-strip-h h3{margin:0;font-size:clamp(26px,2.4vw,34px);line-height:0.95}
+.svc-strip-h p{margin:0;color:var(--cotton);font-size:15px}
+.svc-strip-h .linkline{margin-top:6px}
+.svc-strip-p{display:grid;gap:12px;align-content:start;padding-left:20px;border-left:1px solid var(--faint)}
+.svc-strip-p .t{display:flex;align-items:center;gap:10px}
+.svc-strip-p .minimark{width:28px;height:28px}
+.svc-strip-p b{font-family:var(--f-camp);font-weight:700;font-size:22px;line-height:1;text-transform:uppercase}
+.svc-strip ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.svc-strip li a{display:inline-flex;align-items:center;min-height:32px;color:var(--cotton);font-size:15px;transition:color 200ms}
+.svc-strip li a:hover{color:var(--bone)}
+@media (max-width:1020px){.svc-strip{grid-template-columns:repeat(3,minmax(0,1fr))}.svc-strip-h{grid-column:1/-1}.svc-strip-h+.svc-strip-p{border-left:0;padding-left:0}}
+@media (max-width:760px){
+  .svc-strip{grid-template-columns:minmax(0,1fr);gap:14px;padding:18px}
+  .svc-strip-p{border-left:0;padding-left:0;padding-top:14px;border-top:1px solid var(--faint)}
+  .svc-strip ul{display:flex;flex-wrap:wrap;gap:0 16px}
+  .svc-strip li a{min-height:44px}
+}
+/* 5 Dec 2026 (audit, services): with Services in the header, between the phone menu and 1180px the links sit closer
+   and a touch smaller, so none breaks onto two lines */
+.nav a,.track-link{white-space:nowrap}
+@media (min-width:1021px) and (max-width:1179px){.hdr .wrap{gap:14px}.nav{gap:16px;font-size:12px;letter-spacing:0.05em}.hdr-r{gap:12px}.hdr .track-link{letter-spacing:0.1em}}
 /* ===== end approved changes ===== */

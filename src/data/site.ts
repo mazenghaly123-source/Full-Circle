@@ -22,6 +22,7 @@ export const WA_ABOUT: Partial<Record<PageKey, string>> = {
   start: 'طلب عينة',
   book: 'حجز مكالمة',
   track: 'متابعة طلبي',
+  services: 'الخدمات',
   egypt: 'التصنيع',
   jeans: 'تصنيع الجينز',
   privatelabel: 'البرايفت ليبل',
@@ -37,7 +38,7 @@ export const EMAIL = 'fullcircleworks.co@gmail.com';
 export const INSTAGRAM = '@fullcircle_eg';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fullcircle_eg/';
 
-export type PageKey = 'home' | 'how' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'privacy' | 'notfound' | LandingKey;
+export type PageKey = 'home' | 'how' | 'services' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'privacy' | 'notfound' | LandingKey;
 
 /** The search pages (Mazen, 9 Nov 2026): one per search a brand makes, built from LANDINGS below. */
 export type LandingKey = 'egypt' | 'jeans' | 'privatelabel' | 'hoodies';
@@ -46,6 +47,7 @@ export type LandingKey = 'egypt' | 'jeans' | 'privatelabel' | 'hoodies';
 export const ROUTES = {
   home: '/',
   how: '/how-it-works',
+  services: '/services',
   make: '/what-we-make',
   about: '/about',
   start: '/request-a-sample',
@@ -62,7 +64,7 @@ export const SITE = {
   name: 'Full Circle',
   description: 'Clothing development and manufacturing in Cairo, for brands that are starting or scaling.',
   /** Who Full Circle is in a few sentences, for agents and search (llms.txt, ai.txt, the Organization). */
-  summary: 'Full Circle is a clothing development and manufacturing partner in Cairo, Egypt, for brands that are starting or scaling. One team takes a brand full circle in three parts: design (brand identity, product design, tech packs), build (fabric, patterns, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives). What the brand approves in sampling is what ships, and every order can be followed on a tracking page.',
+  summary: 'Full Circle is a clothing development and manufacturing partner in Cairo, Egypt, for brands that are starting or scaling. One team takes a brand full circle in three parts: design (brand identity, product design, tech packs), build (fabric, patterns, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives, online stores on Shopify). Each service can be requested on its own or as part of a full production run. What the brand approves in sampling is what ships, and every order can be followed on a tracking page.',
   address: { street: 'Gisr El Suez', city: 'Cairo', country: 'EG' },
   hours: 'Sunday – Thursday, 9:00 – 17:00',
   /** The same hours for machines (schema.org openingHoursSpecification), Cairo time. */
@@ -105,6 +107,11 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
     title: 'How it works / Design, build, launch / Full Circle',
     description: 'One partner for the whole circle: design, build, launch. Follow a demo order from brand identity to product photos, with the sample gate in the middle.',
     summary: 'How Full Circle works, in three parts: design (brand identity, product design, tech pack), build (fabric and trims, patterns, sample, production, QC) and launch (delivery, product photos, ad creatives), with what the client receives and approves at each step, shown as a demo order.',
+  },
+  services: {
+    title: 'Services / Brand, design, production, launch / Full Circle',
+    description: 'Brand identity, tech packs, patterns, samples and bulk production in Cairo, then product photos, ads and a Shopify store. One service, or the whole circle.',
+    summary: 'The services Full Circle offers clothing brands, in three parts: design (brand identity, product design, tech pack), build (fabric and trims, pattern making, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives, an online store on Shopify). Each can be requested on its own or as part of a full production run.',
   },
   make: {
     title: 'Denim, tees, hoodies and more, made in Cairo / Full Circle',
@@ -207,6 +214,38 @@ export const stageShares = (n: number) => {
   return ARCS.map((_, p) => (p < g.part ? 1 : p > g.part ? 0 : (k + 0.5) / STAGE_SPLIT[p]));
 };
 
+/**
+ * The services (Mazen, 5 Dec 2026): the whole circle of a clothing brand, on the three parts. Each can be requested
+ * on its own or as part of a full production run. The words are the site's own (How it works, the path cards, the
+ * FAQ). `cta` is its button, which opens the request form with `?want=<key>`: the form picks the brand stage, what
+ * the brand has and the "Also want" option the service gives (WANT_PICKS). `img` is its photo slot (photos.ts); one
+ * Mazen has not sent yet is named by `asset`, the ID in his asset request. `wa` is what its WhatsApp message asks about.
+ */
+export type Service = {
+  key: string; part: number; n: string; get: string; who: string; cta: string;
+  path?: OptionOf<'path'>; have?: OptionOf<'have'>; also?: AlsoOption;
+  img: string; asset?: string; wa: string;
+};
+
+export const SERVICES: Service[] = [
+  { key: 'brand', part: 0, n: 'Brand identity', get: 'Name, logo, labels, tags and packaging, built with you.', who: 'An idea, with no name or logo yet.', cta: 'Start a brand', path: 'Starting', also: 'Branding', img: 'svc-brand', asset: 'SVC-BRAND-01', wa: 'خدمة البراندينج' },
+  { key: 'design', part: 0, n: 'Product design', get: 'Sketches first, so you see the product before anything is cut.', who: 'An idea, a reference garment or a mood board.', cta: 'Design a product', have: 'An idea', img: 'stage-02', wa: 'خدمة تصميم المنتج' },
+  { key: 'techpack', part: 0, n: 'Tech pack', get: 'Measurements, trims and construction notes. The tech pack is what the factory builds from.', who: 'A sketch or a reference garment.', cta: 'Request a tech pack', also: 'Tech pack', img: 'svc-techpack', asset: 'SVC-TECHPACK-01', wa: 'خدمة التك باك' },
+  { key: 'fabric', part: 1, n: 'Fabric + trims', get: 'Swatches and trim cards, including imported fabrics you will not find in the local market.', who: 'Every product, before its sample.', cta: 'Source your fabric', img: 'stage-03', wa: 'توفير الخامات والإكسسوارات' },
+  { key: 'patterns', part: 1, n: 'Pattern making', get: 'Every piece drawn, cut in paper and graded before fabric is touched.', who: 'A tech pack, or a garment you already sell.', cta: 'Request patterns', also: 'Patterns', img: 'stage-04', wa: 'خدمة الباترون' },
+  { key: 'sample', part: 1, n: 'Sampling', get: 'A physical sample, fitted, in 7–25 days. The one you sign is the reference for bulk.', who: 'Every product, before bulk.', cta: 'Request a sample', img: 'stage-05', wa: 'عمل عينة' },
+  { key: 'production', part: 1, n: 'Bulk production + QC', get: 'Bulk made against your signed sample, then checked: chest, length, sleeve, stitch, colour.', who: 'A brand selling already. Bulk must match.', cta: 'Move production to us', path: 'Scaling', img: 'stage-06', wa: 'التصنيع' },
+  { key: 'delivery', part: 2, n: 'Delivery', get: 'Counted, packed and documented, then shipped to you.', who: 'Brands in Egypt, the Gulf and the Middle East, Turkey or China.', cta: 'Start an order', img: 'stage-08', wa: 'التغليف والشحن' },
+  { key: 'photos', part: 2, n: 'Product photos', get: 'Your product shot, ready to post.', who: 'A drop that is ready to launch.', cta: 'Request photos', also: 'Product photos', img: 'svc-photos', asset: 'SVC-PHOTOS-01', wa: 'تصوير المنتجات' },
+  { key: 'ads', part: 2, n: 'Ad creatives', get: 'The ads made from your product shots, ready to post.', who: 'A brand ready to advertise.', cta: 'Request ad creatives', also: 'Ad creatives', img: 'svc-ads', asset: 'SVC-ADS-01', wa: 'تصميم الإعلانات' },
+  { key: 'store', part: 2, n: 'Online store', get: 'Your online store, built on Shopify.', who: 'A brand ready to sell online.', cta: 'Request a store', also: 'Online store (Shopify)', img: 'svc-store', asset: 'SVC-STORE-01', wa: 'عمل متجر أونلاين على Shopify' },
+];
+
+/** A service's button: the request form, opened with what the service picks. */
+export const serviceHref = (s: Service) => `${ROUTES.start}?want=${s.key}`;
+/** What `?want=<key>` picks on the request form, by the service's key. */
+export const WANT_PICKS = Object.fromEntries(SERVICES.map((s) => [s.key, { path: s.path, have: s.have, also: s.also }]));
+
 export type Category = {
   id: string; n: string; sub: string; line: string; items: string;
   /** HTML: one line per garment, separated by <br> */
@@ -227,12 +266,19 @@ export const MAKE: Category[] = [
 
 export const FAQ: [string, string][] = [
   ['Do I need a tech pack to start?', 'No. Bring a sketch, a reference garment or a mood board. We turn it into a tech pack.'],
+  // the services (5 Dec 2026)
+  ['Do you only make the clothes?', 'No. We also do brand identity, product design and tech packs before production, and product photos, ad creatives and online stores on Shopify after it.'],
+  ['Can I take just one service?', 'Yes. Each service can be requested on its own, or as part of a full production run.'],
   ['What is the minimum order?', 'From 60 pieces per colour for most products, and 150 per colour for denim. Knitwear is quoted per order.'],
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
   ['Do you work with brands outside Egypt?', 'Yes. Egypt is our main market, and we also work with brands in the Gulf and the Middle East, Turkey and China. You follow every stage on the tracking page.'],
   ['Can I visit the floor?', 'Yes. Book a visit when we schedule your first call.'],
 ];
+
+/** The questions on the Services page: the two about the services, then the two every brand asks first. */
+export const SERVICE_FAQ = ['Do you only make the clothes?', 'Can I take just one service?', 'Do I need a tech pack to start?', 'Who owns my designs and patterns?']
+  .map((q) => FAQ.find(([x]) => x === q)!);
 
 /**
  * The search pages (Mazen chose four, 9 Nov 2026), each one search a brand makes. Every fact is one the site

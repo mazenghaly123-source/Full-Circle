@@ -55,6 +55,8 @@ export type OrderRow = {
 export type Order = Omit<OrderRow, 'clients' | 'order_decisions' | 'photo_requests' | 'order_events'> & {
   request_id: number | null; fabric: string | null; qty: number | null;
   clients: { id: number; brand: string; client_members: Member[] } | null;
+  /** The request it was opened from, and what else the brand asked for there (question 05: services such as a tech pack). */
+  requests?: { code: string; also: string[] | null } | null;
   order_specs: { id: number; key: string; value: string; position: number }[];
   order_decisions: Decision[]; stage_photos: Photo[]; photo_requests: PhotoRequest[]; order_events: LogEntry[]; order_notifications: Note[];
 };
@@ -107,7 +109,7 @@ export const setStatus = (table: 'requests' | 'messages' | 'bookings', id: numbe
 export const orders = () => get<OrderRow[]>('orders?select=id,code,name,product,summary,qty,stage,status,due_on,created_at,client_id,clients(brand),'
   + 'order_decisions(id,stage,title,status),photo_requests(stage,answered_at),order_events(id,kind,decision_id)&order=created_at.desc');
 export async function order(id: number): Promise<Order | null> {
-  const rows = await get<Order[]>(`orders?id=eq.${id}&select=*,clients(id,brand,client_members(id,name,email,whatsapp,created_at)),order_specs(id,key,value,position),`
+  const rows = await get<Order[]>(`orders?id=eq.${id}&select=*,clients(id,brand,client_members(id,name,email,whatsapp,created_at)),requests(code,also),order_specs(id,key,value,position),`
     + 'order_decisions(*),stage_photos(id,stage,object_path,caption,created_at),photo_requests(id,stage,note,asked_label,created_at,answered_at),'
     + 'order_events(id,kind,side,actor_id,actor_label,stage,to_stage,decision_id,title,note,created_at),order_notifications(id,event,audience,channel,recipient,status,detail,created_at,delivered_at,read_at)');
   return rows[0] ?? null;

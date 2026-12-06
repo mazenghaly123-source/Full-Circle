@@ -17,7 +17,7 @@
     // lists the same), their .md files, and /api/md/; and any path ending in / or .html, which the
     // Worker sends to the page's one address with a 301 (src/canonical.ts) instead of the assets' 307
     "run_worker_first": [
-      "/", "/how-it-works", "/what-we-make", "/about", "/request-a-sample", "/track", "/contact", "/book-a-call", "/privacy",
+      "/", "/how-it-works", "/services", "/what-we-make", "/about", "/request-a-sample", "/track", "/contact", "/book-a-call", "/privacy",
       "/clothing-manufacturer-egypt", "/jeans-manufacturer-egypt", "/private-label-clothing", "/hoodie-manufacturer-egypt",
       "/*.md", "/api/md", "/api/md/*", "/*/", "/*.html",
       // the HEXIS pitch page (public/hexis/, private and unlisted) is plain static files served as-is: the

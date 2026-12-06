@@ -1,6 +1,7 @@
-// Request a sample: four picks, an optional fifth (the rest of the circle: branding, photos, ads), a live
-// summary and contact details. Other pages send picks along in the URL
-// (/request-a-sample?path=Scaling&product=Denim&also=Branding,Product%20photos).
+// Request a sample: four picks, an optional fifth (the rest of the circle: branding, a tech pack, patterns,
+// photos, ads, an online store), a live summary and contact details. Other pages send picks along in the URL
+// (/request-a-sample?path=Scaling&product=Denim&also=Branding,Product%20photos), and a service's button its key
+// (?want=techpack), which picks what that service gives (WANT_PICKS in site.ts).
 //
 // Sending posts the request to the submit-request Edge Function, which saves it, issues its code
 // (FC-####) and tells the team. The form checks the same rules first (supabase/functions/_shared/forms.ts).
@@ -13,7 +14,7 @@ import { arrival } from '../core/nav';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
-import { REQUEST_QUESTIONS, waSent, type RequestKey } from '../../data/site';
+import { REQUEST_QUESTIONS, WANT_PICKS, waSent, type RequestKey } from '../../data/site';
 import { ERRORS, LIMITS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
 import { updGo } from '../shell/mbar';
 
@@ -119,6 +120,10 @@ export const requestFeature: Feature = {
       for (const k of ['path', 'product'] as const) { const v = params.get(k); if (v && isOption(k, v)) request.sel[k] = v; }
       if (belowMinimum(request.sel.qty, request.sel.product)) request.sel.qty = null;
       const also = params.get('also'); if (also) request.also = cleanAlso(also.split(','));
+      const want = Object.hasOwn(WANT_PICKS, params.get('want') ?? '') ? WANT_PICKS[params.get('want')!] : null;
+      if (want?.path) request.sel.path = want.path;
+      if (want?.have) request.sel.have = want.have;
+      if (want?.also) request.also = cleanAlso([...request.also, want.also]);
     }
     restore(document);
     document.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); choose(q.dataset.k as RequestKey, o.textContent!); } }, { signal }));

@@ -54,6 +54,9 @@ test('question 05 keeps known extras in order, and the answers after sending nee
   expect(none.ok && none.value.also).toEqual([]);
   const some = checkRequest({ ...ok, also: ['Ad creatives', 'Logo', 'Branding', 'Branding'] });
   expect(some.ok && some.value.also).toEqual(['Branding', 'Ad creatives']);
+  // the services' own (5 Dec 2026) are kept too, so they reach the request, the staff email and the admin
+  const services = checkRequest({ ...ok, also: ['Online store (Shopify)', 'Patterns', 'Shopify', 'Tech pack'] });
+  expect(services.ok && services.value.also).toEqual(['Tech pack', 'Patterns', 'Online store (Shopify)']);
   const key = '0e1a8f2c-5b7d-4c3e-9a61-2f4b8d0c7e15';
   expect(checkFollowUp({ code: 'FC-2501', key, heard: 'Instagram' })).toEqual({ ok: true, value: { code: 'FC-2501', key, heard: 'Instagram' } });
   expect(checkFollowUp({ code: 'FC-2501', key, sells: 'Mars' })).toMatchObject({ ok: false });
@@ -77,7 +80,7 @@ test('emails escape what brands type, and link back to them', () => {
   });
   expect(mail.subject).toBe('FC-2501 / New sample request: Acme <script> (Denim, Scaling)');
   expect(mail.html).not.toContain('<script>');
-  expect(mail.text).toContain('Branding, Product photos');
+  expect(mail.text).toContain('Also wants: Branding, Product photos');
   expect(mail.html).toContain('Acme &lt;script&gt;');
   expect(mail.html).toContain('Line one<br>Line &quot;two&quot;');
   expect(mail.html).toContain('href="https://wa.me/201011435406"');

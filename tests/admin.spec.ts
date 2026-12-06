@@ -56,6 +56,17 @@ test('admin: the inbox, marking replied, and converting a request into an order'
   expect(requests[0].status).toBe('converted');
 });
 
+test('admin: an order shows what else its request asked for (the services picked under "Also want")', async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto('/admin#/order/4');
+  await signInAdmin(page);
+  await expect(page.locator('#det .hint')).toHaveText('From request FC-2390. Also wants: Tech pack, Online store (Shopify)');
+  // an order opened without a request says nothing
+  await page.goto('/admin#/order/1');
+  await expect(page.locator('#dt-h')).toBeVisible();
+  await expect(page.locator('#det .hint')).toHaveCount(0);
+});
+
 test('admin: an order moves on after an approval, and not past the sample gate without one', async ({ page }) => {
   const { calls, orders } = await mockAdmin(page);
   await page.goto('/admin#/orders');

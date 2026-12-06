@@ -14,9 +14,11 @@ export type RequestKey = (typeof REQUEST_QUESTIONS)[number]['k'];
 
 /**
  * Question 05 (Mazen, 8 Nov 2026): the rest of the circle, optional and any number of them. Branding is the
- * Design arc's brand identity; the photos and the ads are the Launch arc's. By request, no prices.
+ * Design arc's brand identity; the photos and the ads are the Launch arc's. By request, no prices. The tech pack,
+ * the patterns and an online store joined them with the services (5 Dec 2026), each one a service a brand can ask
+ * for on its own; they are in the circle's order.
  */
-export const REQUEST_ALSO = { label: '05 / Also want', hint: 'Optional, pick any', summary: 'Also', options: ['Branding', 'Product photos', 'Ad creatives'] } as const;
+export const REQUEST_ALSO = { label: '05 / Also want', hint: 'Optional, pick any', summary: 'Also', options: ['Branding', 'Tech pack', 'Patterns', 'Product photos', 'Ad creatives', 'Online store (Shopify)'] } as const;
 export type AlsoOption = (typeof REQUEST_ALSO.options)[number];
 
 /** Keeps the known extras, once each, in the form's order. */

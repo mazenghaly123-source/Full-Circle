@@ -15,6 +15,7 @@ const summaryOf = (k: PageKey) => PAGES[k].summary ?? PAGES[k].description;
 const facts = () => [
   `Based in ${SITE.address.street}, Cairo, Egypt.`,
   `Makes ${MAKE.map((m) => m.n.replace(' + ', ' and ').toLowerCase()).join(', ')}.`,
+  'Services: brand identity, product design, tech packs, fabric and trims, pattern making, sampling, bulk production and QC, delivery, product photos, ad creatives and online stores on Shopify, each on its own or as part of a full production run.',
   'Minimum orders from 60 pieces per colour for most products and 150 per colour for denim; knitwear is quoted per order.',
   'Samples take 7 to 25 days (cotton fastest, denim longest).',
   'Works with brands in Egypt, the Gulf and the Middle East, Turkey and China.',

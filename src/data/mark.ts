@@ -60,3 +60,47 @@ export function arcMidRadii(paths: string[]): number[][] {
     return lo.map((l, a) => (hi[a] - l > 2 ? Math.round(((l + hi[a]) / 2) * 10) / 10 : 0));
   });
 }
+
+/**
+ * An arc's outline as a polygon for a small mark: within `tol` units of the traced curves (at Home's 28px a unit is a
+ * tenth of a pixel, so the two cannot be told apart), at a fifth of their size. The outline is sampled as it is (M,
+ * C, L and Z only), then thinned (Ramer-Douglas-Peucker), split first at its point farthest from the start because a
+ * closed outline ends where it begins.
+ */
+function smallOutline(d: string, tol = 0.2): string {
+  const p: [number, number][] = [];
+  let x = 0, y = 0;
+  for (const [, cmd, args] of d.matchAll(/([MCLZ])([^MCLZ]*)/g)) {
+    const n = (args.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? []).map(Number);
+    if (cmd === 'M') { [x, y] = n; p.push([x, y]); }
+    if (cmd === 'L') for (let i = 0; i + 1 < n.length; i += 2) { [x, y] = [n[i], n[i + 1]]; p.push([x, y]); }
+    if (cmd === 'C') for (let i = 0; i + 5 < n.length; i += 6) {
+      const [x1, y1, x2, y2, x3, y3] = n.slice(i, i + 6);
+      for (let k = 1; k <= 8; k++) {
+        const t = k / 8, u = 1 - t;
+        p.push([u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3]);
+      }
+      [x, y] = [x3, y3];
+    }
+  }
+  const from = (i: number) => Math.hypot(p[i][0] - p[0][0], p[i][1] - p[0][1]);
+  let far = 0;
+  p.forEach((_, i) => { if (from(i) > from(far)) far = i; });
+  const keep = new Uint8Array(p.length); keep[0] = keep[far] = keep[p.length - 1] = 1;
+  const todo = [[0, far], [far, p.length - 1]];
+  while (todo.length) {
+    const [a, b] = todo.pop()!, [ax, ay] = p[a], dx = p[b][0] - ax, dy = p[b][1] - ay, len = Math.hypot(dx, dy) || 1;
+    let worst = -1, off = 0;
+    for (let i = a + 1; i < b; i++) {
+      const dist = Math.abs(dy * (p[i][0] - ax) - dx * (p[i][1] - ay)) / len;
+      if (dist > off) { off = dist; worst = i; }
+    }
+    if (off > tol) { keep[worst] = 1; todo.push([a, worst], [worst, b]); }
+  }
+  const r = (v: number) => Math.round(v * 10) / 10;
+  return `M${p.filter((_, i) => keep[i]).map(([a, b]) => `${r(a)},${r(b)}`).join('L')}Z`;
+}
+
+/** The small mark with one arc lit (Services' parts and Home's services strip), its arcs as light outlines. */
+export const minimark = (paths: string[], lit: number) =>
+  `<svg class="minimark" viewBox="0 0 256.86 262.3" aria-hidden="true">${paths.map((d, i) => `<path${i === lit ? ' class="on"' : ''} d="${smallOutline(d)}"/>`).join('')}</svg>`;

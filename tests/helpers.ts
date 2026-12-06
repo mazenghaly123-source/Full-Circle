@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 import { BRAND_FIELD, NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
-import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, STAGES, STAGE_SPLIT, ring, sampleLine, stageLabel } from '../src/data/site';
-import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../src/data/mark';
+import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SERVICES, SITE, STAGES, STAGE_SPLIT, ring, sampleLine, stageLabel } from '../src/data/site';
+import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths, minimark } from '../src/data/mark';
 import { ICONS, iconSvg, type IconName } from '../src/data/icons';
 
 export const PROTOTYPE = pathToFileURL(resolve('prototype/index.html')).href;
@@ -118,6 +118,13 @@ const REDESIGN = {
     cols: STAGE_SPLIT.map((n) => `${n}fr`).join(' '), stage: stageLabel(5),
     html: ARCS.map((a, p) => `<div class="${p === 1 ? 'here' : ''}"${p > 1 ? ' style="opacity: 0.45;"' : ''}><div class="segs">${STAGES.map((g, k) => ({ g, k })).filter(({ g }) => g.part === p).map(({ k }) => `<i class="${k <= 4 ? 'done' : ''}">${k === 4 ? '<b></b>' : ''}</i>`).join('')}</div><span>${a.n}</span></div>`).join(''),
   },
+  // the services (5 Dec 2026): Home's strip under the two path cards, and the header's, the phone menu's and the
+  // footer's link to the page
+  svcStrip: (() => {
+    const paths = markArcPaths(readFileSync(resolve('src/components/sprite.svg'), 'utf8'));
+    return '<nav class="svc-strip" aria-labelledby="svcStripH"><div class="svc-strip-h"><h3 class="camp" id="svcStripH">Every service, one team.</h3><p>Take one on its own, or the whole circle.</p><a class="linkline" href="/services">All services</a></div>'
+      + ARCS.map((a, p) => `<div class="svc-strip-p"><div class="t">${minimark(paths, p)}<b>${a.n}</b></div><ul>${SERVICES.filter((x) => x.part === p).map((x) => `<li><a href="/services#svc-${x.key}">${x.n}</a></li>`).join('')}</ul></div>`).join('') + '</nav>';
+  })(),
   heroLabels: ARCS.map((a, i) => {
     const [x, y] = ring(200, 200, 186, (i + 0.5) / ARCS.length);
     return { x, y, cls: 'st' + (x > 300 ? ' sr' : x < 100 ? ' sl' : '') + (i < 1 ? ' on' : ''), t: a.n };
@@ -219,7 +226,10 @@ export async function approvePrototype(page: Page) {
         t.insertAdjacentHTML('afterend', `<div class="icrow">${icons.map((k, n) => `<span>${re.icon[k as keyof typeof re.icon]}${labels[n]}</span>`).join('')}</div>`);
         const cta = card.querySelector('.btn')!.parentElement!;
         cta.removeAttribute('style'); cta.querySelector('span.mono')!.remove();
+        // "Start a brand" (5 Dec 2026, with the services)
+        if (i === 0) cta.querySelector('.btn')!.textContent = 'Start a brand';
       });
+      $h('.dots[data-for="whoRow"]').insertAdjacentHTML('afterend', re.svcStrip);
       wide('#h-make .sh h2'); $h('#h-make .sh p').textContent = 'Denim first. Imported fabrics and trims.';
       // What we make (24 Oct 2026): a row where the photo you are on grows; no lead card
       const row = $h('#makeGrid'); row.classList.add('acc');
@@ -323,6 +333,11 @@ export async function approvePrototype(page: Page) {
       document.querySelector('.hdr-r a.track-link')!.insertAdjacentHTML('beforebegin', '<a href="#book" class="mono track-link book-link">Book a call</a>');
       document.querySelector('.mmenu .mfoot')!.insertAdjacentHTML('beforebegin', '<a href="#book">Book a call<span class="mono dim">06</span></a>');
       document.querySelector('.foot-grid a[href="#start"]')!.parentElement!.insertAdjacentHTML('afterend', '<li><a href="#book">Book a call</a></li>');
+      // Services (5 Dec 2026): after How it works in the header, the phone menu and the footer
+      document.querySelector('.nav a[data-nav="how"]')!.insertAdjacentHTML('afterend', '<a href="#services" data-nav="services">Services</a>');
+      document.querySelector('.mmenu a[href="#how"]')!.insertAdjacentHTML('afterend', '<a href="#services">Services<span class="mono dim">02</span></a>');
+      [...document.querySelectorAll('.mmenu > a')].forEach((a, i) => { a.querySelector('span')!.textContent = String(i).padStart(2, '0'); });
+      document.querySelector('.foot-grid a[href="#how"]')!.parentElement!.insertAdjacentHTML('afterend', '<li><a href="#services">Services</a></li>');
       pg('contact').querySelector('.ccards')!.insertAdjacentHTML('afterbegin', `<div><span class="mono dim">${re.icon.video}Book a call</span><span><a class="cv" href="#book"><b>At the floor, by phone or online</b></a><a class="copy" href="#book">Pick <span aria-hidden="true">→</span></a></span></div>`);
       const heroLine = $h('.hero .cta .btn-line'); heroLine.textContent = 'Book a call'; heroLine.setAttribute('href', '#book');
       // the request form's question 05, "Also want", and its row in the summary (8 Nov 2026)
@@ -557,7 +572,7 @@ export async function mockAdmin(page: Page, o: { staff?: boolean; role?: 'owner'
     { id: 1, code: 'FC-2510', path: 'Scaling', product: 'Denim', qty: '150–300', have: 'A tech pack', brand: 'Atelier Sahel', contact: 'laila@sahel.test', contact_channel: 'email', email: 'laila@sahel.test', whatsapp: null, note: 'Raw selvedge, two washes', status: 'new', source: { utm_source: 'instagram' }, created_at: ago(5), orders: [] },
     { id: 2, code: 'FC-2511', path: 'Starting', product: 'Tees', qty: '60–150', have: 'A sketch', brand: 'Nile Club', contact: '0101 143 5406', contact_channel: 'whatsapp', email: null, whatsapp: '+201011435406', note: null, status: 'new', source: {}, created_at: ago(30), orders: [] },
     { id: 3, code: 'FC-2509', path: 'Starting', product: 'Hoodies', qty: null, have: null, brand: 'Rawda', contact: 'hi@rawda.test', contact_channel: 'email', email: 'hi@rawda.test', whatsapp: null, note: null, status: 'replied', source: {}, created_at: ago(80), orders: [] },
-    { id: 4, code: 'FC-2390', path: 'Scaling', product: 'Jackets', qty: '150–500', have: 'A garment', brand: 'Demo Studio', contact: 'laila@demo.test', contact_channel: 'email', email: 'laila@demo.test', whatsapp: null, note: null, status: 'converted', source: { referrer: 'https://www.google.com/' }, created_at: ago(24 * 45), orders: [{ id: 4, code: 'FC-2390' }] },
+    { id: 4, code: 'FC-2390', path: 'Scaling', product: 'Jackets', qty: '150–500', have: 'A garment', brand: 'Demo Studio', contact: 'laila@demo.test', contact_channel: 'email', email: 'laila@demo.test', whatsapp: null, note: null, status: 'converted', source: { referrer: 'https://www.google.com/' }, also: ['Tech pack', 'Online store (Shopify)'], created_at: ago(24 * 45), orders: [{ id: 4, code: 'FC-2390' }] },
   ];
   const messages: any[] = [{ id: 1, name: 'Sara', contact: 'sara@x.test', contact_channel: 'email', email: 'sara@x.test', whatsapp: null, text: 'Do you make swimwear?', status: 'new', created_at: ago(2), via: 'contact' }];
   const bookings: any[] = [];
@@ -581,14 +596,17 @@ export async function mockAdmin(page: Page, o: { staff?: boolean; role?: 'owner'
   o3.photo_requests.push({ id: 21, stage: 2, note: 'The collar', asked_label: 'Laila', created_at: ago(6), answered_at: null });
   ev(o3, 'photo_asked', { note: 'The collar' });
   // past its delivery date, and one delivered
-  const o4 = blank(4, 'FC-2390', 1, 'Raw denim jacket', 'Jackets', 6); o4.qty = 150; o4.due_on = '2026-01-15';
+  const o4 = blank(4, 'FC-2390', 1, 'Raw denim jacket', 'Jackets', 6); o4.qty = 150; o4.due_on = '2026-01-15'; o4.request_id = 4;
   ev(o4, 'order_opened', { stage: 4, to_stage: 4, created_at: ago(24 * 40) }); ev(o4, 'stage_moved', { stage: 6, to_stage: 6, created_at: ago(24 * 9) });
   o4.order_decisions.push({ id: 13, stage: 5, title: 'Approve sample 01', body: null, photo_ids: [], status: 'changes_asked', note: 'Shorter sleeves', opened_label: 'Mazen', opened_at: ago(24 * 20), closed_label: 'Laila', closed_at: ago(24 * 18) },
     { id: 14, stage: 5, title: 'Approve sample 02', body: null, photo_ids: [], status: 'approved', note: null, opened_label: 'Mazen', opened_at: ago(24 * 14), closed_label: 'Laila', closed_at: ago(24 * 12) });
   const o5 = blank(5, 'FC-2301', 1, 'Logo tee', 'Tees', 8); o5.qty = 60; o5.status = 'delivered';
   ev(o5, 'order_opened', { stage: 6, to_stage: 6, created_at: ago(24 * 90) });
   orders.push(o1, o2, o3, o4, o5);
-  const shapeOrder = (x: any) => ({ ...x, clients: (() => { const c = clients.find((cc) => cc.id === x.client_id); return c ? { id: c.id, brand: c.brand, client_members: c.client_members } : null; })() });
+  const shapeOrder = (x: any) => ({
+    ...x, clients: (() => { const c = clients.find((cc) => cc.id === x.client_id); return c ? { id: c.id, brand: c.brand, client_members: c.client_members } : null; })(),
+    requests: (() => { const r = requests.find((y) => y.id === x.request_id); return r ? { code: r.code, also: r.also ?? [] } : null; })(),
+  });
   const shapeClient = (c: any) => ({ ...c, orders: orders.filter((x) => x.client_id === c.id).map((x) => ({ id: x.id, code: x.code, name: x.name, stage: x.stage, status: x.status })) });
   const fail = (message: string) => ({ status: 400, json: { code: '55000', message } });
 

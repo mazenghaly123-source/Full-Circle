@@ -7,7 +7,7 @@ import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, p
 import { ERRORS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
-import { LANDINGS, WA_HELLO } from '../src/data/site';
+import { ARCS, LANDINGS, SERVICES, WA_HELLO } from '../src/data/site';
 
 // Software WebGL in headless Chromium needs seconds to draw the 3D hero mark and blocks the page
 // meanwhile, so tests that are not about it get the flat-mark fallback (three.js refuses to load).
@@ -1148,7 +1148,10 @@ test.describe('approved changes', () => {
     const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
     expect(org).toMatchObject({ '@type': ['Organization', 'LocalBusiness'], name: 'Full Circle', url: 'https://fullcircle-co.com/', logo: 'https://fullcircle-co.com/logo.png', telephone: '+20226987277', address: { streetAddress: 'Gisr El Suez', addressLocality: 'Cairo', addressCountry: 'EG' } });
     expect(org.openingHoursSpecification[0]).toMatchObject({ dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:00', closes: '17:00' });
-    expect(org.hasOfferCatalog.itemListElement.map((o: any) => o.itemOffered.name)).toEqual(['Design', 'Build', 'Launch']);
+    // its services (5 Dec 2026): one catalog per part of the mark, each service an offer with its own address on /services
+    expect(org.hasOfferCatalog.itemListElement.map((c: any) => c.name)).toEqual(['Design', 'Build', 'Launch']);
+    expect(org.hasOfferCatalog.itemListElement.flatMap((c: any) => c.itemListElement.map((o: any) => o.itemOffered.name))).toEqual(SERVICES.map((s) => s.n));
+    expect(org.hasOfferCatalog.itemListElement[2].itemListElement[3].url).toBe('https://fullcircle-co.com/services#svc-store');
     // the FAQ, as the page shows it
     const faq = graph.find((n: any) => n['@type'] === 'FAQPage');
     const shown = await page.locator('#faqList details').evaluateAll((ds) => ds.map((d) => [d.querySelector('h3')!.textContent, d.querySelector('.ans')!.textContent]));
@@ -1172,7 +1175,7 @@ test.describe('approved changes', () => {
     await expect(page.locator('head link[rel=canonical]')).toHaveCount(0);
     // every page in the menu is in the sitemap; the admin is kept out of search
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    for (const p of ['/', '/how-it-works', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
+    for (const p of ['/', '/how-it-works', '/services', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
     expect(sitemap).not.toContain('admin');
     // the portal's sign-in is kept out of search (9 Nov 2026), and out of the sitemap
     expect(sitemap).not.toContain('/track<');
@@ -1403,5 +1406,76 @@ test.describe('the forms send to the backend', () => {
     await expect(page.locator('h1')).toHaveText('Privacy notice.');
     await expect(page).toHaveTitle('Privacy notice / Full Circle');
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('the services (5 Dec 2026)', () => {
+  test('/services: every service on its part, with what you get, who it is for, its button and WhatsApp', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/services');
+    await expect(page.locator('h1')).toHaveText('Services.');
+    await expect(page.locator('.svc-part h2')).toHaveText(ARCS.map((a) => a.n));
+    for (const [p, id] of ['design', 'build', 'launch'].entries()) {
+      await expect(page.locator(`#${id} .svc h3`)).toHaveText(SERVICES.filter((s) => s.part === p).map((s) => s.n));
+    }
+    for (const s of SERVICES) {
+      const card = page.locator(`#svc-${s.key}`);
+      await expect(card.locator('.line')).toHaveText(s.get);
+      await expect(card.locator('.for')).toHaveText(`For${s.who}`);
+      await expect(card.locator('.btn-red')).toHaveText(s.cta);
+      await expect(card.locator('.btn-red')).toHaveAttribute('href', `/request-a-sample?want=${s.key}`);
+      // WhatsApp opens in Arabic, asking about this service
+      expect(decodeURIComponent((await card.locator('.btn-line').getAttribute('href'))!)).toBe(`https://wa.me/201011435406?text=${WA_HELLO} وعايز أعرف عن ${s.wa}.`);
+    }
+    // a photo still to come is never shown marked outside a preview build: the card goes without it
+    await expect(page.locator('.wait')).toHaveCount(0);
+    await expect(page.locator('.svc.bare')).toHaveCount(SERVICES.filter((s) => s.asset).length);
+    // the page in the header, and every service on the business's catalog for search engines
+    await expect(page.locator('.nav a[aria-current="page"]')).toHaveText('Services');
+    const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
+    const catalog = graph.find((n: any) => n['@type'] === 'Service').hasOfferCatalog;
+    expect(catalog.itemListElement.map((c: any) => c.name)).toEqual(ARCS.map((a) => a.n));
+    expect(catalog.itemListElement.flatMap((c: any) => c.itemListElement.map((o: any) => o.itemOffered.name))).toEqual(SERVICES.map((s) => s.n));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('a service\'s button opens the request with what it picks, and it goes with the request', async ({ page }) => {
+    const sent = await mockBackend(page);
+    await page.goto('/services');
+    await clickStill(page.locator('#svc-brand .btn-red'));
+    await expect(page).toHaveURL(/\/request-a-sample\?want=brand$/);
+    await expect(page.locator('#opts-path .opt[aria-pressed="true"]')).toHaveText('Starting');
+    await expect(page.locator('#opts-also .opt[aria-pressed="true"]')).toHaveText(['Branding']);
+    await page.goto('/request-a-sample?want=design');
+    await expect(page.locator('#opts-have .opt[aria-pressed="true"]')).toHaveText('An idea');
+    await page.goto('/request-a-sample?want=production');
+    await expect(page.locator('#opts-path .opt[aria-pressed="true"]')).toHaveText('Scaling');
+    // the new options of question 05, sent as the form shows them
+    await page.goto('/request-a-sample?want=store');
+    await expect(page.locator('#opts-also .opt')).toHaveText(['Branding', 'Tech pack', 'Patterns', 'Product photos', 'Ad creatives', 'Online store (Shopify)']);
+    await clickStill(page.locator('#opts-also .opt', { hasText: 'Tech pack' }));
+    await expect(page.locator('#srows .srow').last()).toHaveText(/Also\s*Tech pack \+ Online store \(Shopify\)/);
+    for (const [k, v] of [['path', 'Starting'], ['product', 'Tees']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    await page.locator('#fContact').fill('hello@acme.test');
+    await clickStill(page.locator('#send'));
+    await expect(page.locator('#sentCode')).toHaveText('FC-2501');
+    expect(postedData(sent[0]).also).toEqual(['Tech pack', 'Online store (Shopify)']);
+    // an unknown service picks nothing
+    await page.goto('/services');
+    await page.goto('/request-a-sample?want=__proto__');
+    await expect(page.locator('#qs .opt[aria-pressed="true"]')).toHaveCount(0);
+  });
+
+  test('Home: under the two paths, every service on its part, each a link to its card', async ({ page }) => {
+    await page.goto('/');
+    const strip = page.locator('.svc-strip');
+    await expect(strip.locator('b')).toHaveText(ARCS.map((a) => a.n));
+    await expect(strip.locator('li a')).toHaveText(SERVICES.map((s) => s.n));
+    await expect(strip.locator('.linkline')).toHaveAttribute('href', '/services');
+    await expect(page.locator('#whoRow .who-card').first().locator('.btn-red')).toHaveText('Start a brand');
+    await strip.locator('li a', { hasText: 'Online store' }).click();
+    await expect(page).toHaveURL(/\/services#svc-store$/);
+    await expect(page.locator('#svc-store')).toBeInViewport();
   });
 });
