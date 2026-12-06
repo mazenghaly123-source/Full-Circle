@@ -116,7 +116,7 @@ const REDESIGN = {
   // Home's tracking demo on the three parts (5 Dec 2026), as it opens: at the sample, in Build
   rail: {
     cols: STAGE_SPLIT.map((n) => `${n}fr`).join(' '), stage: stageLabel(5),
-    html: ARCS.map((a, p) => `<div class="${p === 1 ? 'here' : ''}"${p > 1 ? ' style="opacity: 0.45;"' : ''}><div class="segs">${STAGES.map((g, k) => ({ g, k })).filter(({ g }) => g.part === p).map(({ k }) => `<i class="${k <= 4 ? 'done' : ''}">${k === 4 ? '<b></b>' : ''}</i>`).join('')}</div><span>${a.n}</span></div>`).join(''),
+    html: ARCS.map((a, p) => `<div class="${p === 1 ? 'here' : ''}"><div class="segs" style="opacity: ${p > 1 ? '0.45' : '1'};">${STAGES.map((g, k) => ({ g, k })).filter(({ g }) => g.part === p).map(({ k }) => `<i class="${k <= 4 ? 'done' : ''}">${k === 4 ? '<b></b>' : ''}</i>`).join('')}</div><span>${a.n}</span></div>`).join(''),
   },
   // the services (5 Dec 2026): Home's strip under the two path cards, and the header's, the phone menu's and the
   // footer's link to the page

@@ -14,7 +14,8 @@ function render(doc: Document) {
   g('pStamp').classList.toggle('show', approved); g('pApprove').textContent = approved ? 'Reset demo' : 'Approve sample';
   // the stages on the three parts: the ones behind done, the red dot on the one it is at, the parts ahead faded
   [...rail.querySelectorAll('i')].forEach((i, k) => { i.className = k <= t ? 'done' : ''; i.innerHTML = k === t ? '<b></b>' : ''; });
-  [...rail.children].forEach((d, p) => { (d as HTMLElement).style.opacity = p > STAGES[t].part ? '0.45' : '1'; d.classList.toggle('here', p === STAGES[t].part); });
+  // (the bars of a part ahead fade, never its name, which stays readable on the light card)
+  [...rail.children].forEach((d, p) => { (d.firstElementChild as HTMLElement).style.opacity = p > STAGES[t].part ? '0.45' : '1'; d.classList.toggle('here', p === STAGES[t].part); });
 }
 
 /** The whole log, for a page coming back (entries replay their entrance, as the prototype's did). */
