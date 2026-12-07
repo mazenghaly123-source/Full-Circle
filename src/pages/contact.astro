@@ -2,13 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { EMAIL, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL } from '../data/site';
+import { EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, pad } from '../data/site';
 import { PRIVACY } from '../data/backend';
 import { NOTICE } from '../../supabase/functions/_shared/forms';
 ---
 <Base page="contact">
 <PageHero crumb="Contact" title="Talk to us." lead="WhatsApp is the fastest way to reach us." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
-<section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(88px,10vw,150px)">
+<section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(64px,8vw,120px)">
   <div class="cgrid">
     <div class="ccards">
       <div><span class="mono dim"><Icon name="video" />Book a call</span><span><a class="cv" href={ROUTES.book}><b>At the floor, by phone or online</b></a><a class="copy" href={ROUTES.book}>Pick <span aria-hidden="true">→</span></a></span></div>
@@ -38,5 +38,9 @@ import { NOTICE } from '../../supabase/functions/_shared/forms';
       <div id="cDone" hidden style="display:grid;gap:10px"><h2 class="camp" id="cDoneH" tabindex="-1" style="font-size:56px">Sent.</h2><p style="margin:0;color:var(--cotton)">We will reply on the contact you gave.</p></div>
     </div>
   </div>
+</section>
+<section class="wrap" id="faq" style="padding-bottom:clamp(88px,10vw,150px);scroll-margin-top:80px">
+  <div class="sh"><h2 class="camp wide">Questions</h2></div>
+  <div class="faq" id="faqList">{FAQ.map(([q, a], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{q}</h3><span class="plus"></span></summary><p class="ans">{a}</p></details>)}</div>
 </section>
 </Base>

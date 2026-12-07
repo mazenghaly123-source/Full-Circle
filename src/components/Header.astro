@@ -7,21 +7,17 @@ interface Props {
 
 const { current } = Astro.props;
 const NAV = [
-  { key: 'how', label: 'How it works' },
   { key: 'services', label: 'Services' },
-  { key: 'make', label: 'What we make' },
+  { key: 'how', label: 'How it works' },
   { key: 'about', label: 'About' },
   { key: 'contact', label: 'Contact' },
 ] as const;
 const MENU = [
   { key: 'home', label: 'Home' },
-  { key: 'how', label: 'How it works' },
   { key: 'services', label: 'Services' },
-  { key: 'make', label: 'What we make' },
+  { key: 'how', label: 'How it works' },
   { key: 'about', label: 'About' },
-  { key: 'track', label: 'Track order' },
   { key: 'contact', label: 'Contact' },
-  { key: 'book', label: 'Book a call' },
 ] as const;
 const on = (key: string) => (key === current ? 'on' : undefined);
 const here = (key: string) => (key === current ? 'page' : undefined);
@@ -34,13 +30,14 @@ const here = (key: string) => (key === current ? 'page' : undefined);
     </nav>
     <div class="hdr-r">
       <a href={ROUTES.book} class:list={['mono track-link book-link', on('book')]} data-nav="book" aria-current={here('book')}>Book a call</a>
-      <a href={ROUTES.track} class:list={['mono track-link', on('track')]} data-nav="track" aria-current={here('track')}>Track order</a>
       <a href={ROUTES.start} class="btn btn-red" style="padding:10px 14px">Request a sample</a>
       <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
   <nav class="mmenu" aria-label="Mobile">
     {MENU.map((n, i) => <a href={ROUTES[n.key]} aria-current={here(n.key)}>{n.label}<span class="mono dim">{String(i).padStart(2, '0')}</span></a>)}
-    <div class="mfoot"><a href={ROUTES.start} class="btn btn-red">Request a sample</a><a href={waPage(current)} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
+    <div class="mfoot"><a href={ROUTES.start} class="btn btn-red">Request a sample</a></div>
+    <div class="mfoot mfoot-2"><a href={ROUTES.book} class="btn btn-line">Book a call</a><a href={waPage(current)} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
+    <a href={ROUTES.track} class="mtrack mono" aria-current={here('track')}>Track order</a>
   </nav>
 </header>

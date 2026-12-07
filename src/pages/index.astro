@@ -5,8 +5,8 @@ import BgImg from '../components/BgImg.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import sprite from '../components/sprite.svg?raw';
-import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths, minimark } from '../data/mark';
-import { ARCS, FAQ, INSTAGRAM, INSTAGRAM_URL, MAKE, PHONE, PHONE_URL, PLAIN_LINE, ROUTES, SERVICES, SITE, STAGES, STAGE_SPLIT, WHATSAPP, WHATSAPP_URL, pad, ring, sampleLine, stageLabel } from '../data/site';
+import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
+import { ARCS, MAKE, PLAIN_LINE, ROUTES, pad, ring, sampleLine } from '../data/site';
 
 // hero ring: one label per part of the work (Design, Build, Launch), just outside the ring
 const heroLabels = ARCS.map((a, i) => {
@@ -65,38 +65,7 @@ const arcPaths = markArcPaths(sprite);
   </div>
 </section>
 
-<section class="wrap sec" id="who">
-  <div class="sh"><h2 class="camp wide">Where is your brand?</h2></div>
-  <div class="who snap" id="whoRow">
-    <article class="who-card"><BgImg img="path-starting" sizes="(max-width: 760px) 80vw, (max-width: 820px) 92vw, (max-width: 1300px) 46vw, 600px" describe />
-      <div class="glow" style="background:radial-gradient(40% 40% at 20% 20%,#C96832,transparent 70%)"></div>
-      <div class="who-t"><h3 class="camp">Starting.</h3><p>An idea, no factory yet.</p></div>
-      <div class="icrow"><span><Icon name="design" />Design</span><span><Icon name="techpack" />Tech pack</span><span><Icon name="sample" />First samples</span></div>
-      <div><a class="btn btn-red" href={`${ROUTES.start}?path=Starting`}>Start a brand</a></div>
-    </article>
-    <article class="who-card"><BgImg img="path-scaling" sizes="(max-width: 760px) 80vw, (max-width: 820px) 92vw, (max-width: 1300px) 46vw, 600px" describe />
-      <div class="glow" style="background:radial-gradient(40% 40% at 80% 20%,#243E8F,transparent 70%)"></div>
-      <div class="who-t"><h3 class="camp">Scaling.</h3><p>Selling already. Bulk must match.</p></div>
-      <div class="icrow"><span><Icon name="pattern" />Pattern review</span><span><Icon name="bulk" />Bulk samples</span><span><Icon name="qc" />QC every run</span></div>
-      <div><a class="btn btn-red" href={`${ROUTES.start}?path=Scaling`}>Move production to us</a></div>
-    </article>
-  </div>
-  <div class="dots" data-for="whoRow"></div>
-  <nav class="svc-strip" aria-labelledby="svcStripH">
-    <div class="svc-strip-h"><h3 class="camp" id="svcStripH">Every service, one team.</h3><p>Take one on its own, or the whole circle.</p><a class="linkline" href={ROUTES.services}>All services</a></div>
-    {ARCS.map((a, p) => <div class="svc-strip-p"><div class="t"><Fragment set:html={minimark(arcPaths, p)} /><b>{a.n}</b></div><ul>{SERVICES.filter((s) => s.part === p).map((s) => <li><a href={`${ROUTES.services}#svc-${s.key}`}>{s.n}</a></li>)}</ul></div>)}
-  </nav>
-</section>
-
-<section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">
-  <div class="sh"><h2 class="camp wide">What we make</h2><p>Denim first. Imported fabrics and trims.</p></div>
-  <div class="make snap acc" id="makeGrid">{MAKE.map((m, i) => (
-    <a class={i === 0 ? 'cat on' : 'cat'} href={`${ROUTES.make}#cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} sizes="(max-width: 760px) 72vw, 480px" describe /><span class="num mono">{i === 0 ? 'Our speciality' : pad(i + 1)}</span><span class="v" aria-hidden="true">{m.n}</span><div class="t"><h3 class="camp">{m.n}</h3><div class="meta"><span><Icon name="pieces" />{m.sub}</span><span><Icon name="clock" />{sampleLine(m.samp)}</span></div><span class="go mono">See details</span></div></a>
-  ))}</div><div class="dots" data-for="makeGrid"></div>
-  <div class="make-foot"><a href={ROUTES.make} class="btn btn-line">All capabilities</a></div>
-</section>
-
-<section class="wrap sec" id="h-how" style="border-top:1px solid var(--faint)">
+<section class="wrap sec" id="h-how">
   <div class="sh"><h2 class="camp wide">How it works</h2><p>Design, build, launch. One team, one circle.</p></div>
   <div class="howscroll" id="howScroll"><div class="howpin" id="howPin">
   <div class="hbgs" aria-hidden="true">{ARCS.map((a, i) => <BgImg img={a.photo} sizes="100vw" phoneUpTo={860} class={i === 0 ? 'on' : undefined} describe />)}</div>
@@ -111,71 +80,18 @@ const arcPaths = markArcPaths(sprite);
     </div>
     <div><ol class="steps" id="steps">{ARCS.map((a, i) => (
       <li class="step"><button aria-expanded="false"><span class="n">{pad(i + 1)}</span><span class="t">{a.n}</span><span class="a">{a.steps.length} steps</span></button><div class="body"><div><p>{a.line}</p><ul class="chips">{a.steps.map((st, k) => <li class={k === a.gate ? 'ok' : undefined}>{st}</li>)}</ul></div></div></li>
-    ))}</ol><div class="howfoot"><span class="mono dim hownext" id="howNext"></span><a href={ROUTES.how} class="linkline">The full process</a></div></div>
+    ))}</ol><div class="howfoot"><span class="mono dim hownext" id="howNext"></span><span class="howlinks"><a href={ROUTES.services} class="linkline">All services</a><a href={ROUTES.how} class="linkline">The full process</a></span></div></div>
   </div>
   </div></div>
 </section>
 
-<section class="promise grain">
-  <div class="light"></div>
-  <div class="wrap sec">
-    <div>
-      <h2 class="camp wide">What you approve is what ships.</h2>
-      <p>Every bulk piece is checked against your signed sample.</p>
-      <ul class="checks" aria-label="Checked against the sample">{(['chest', 'length', 'sleeve', 'stitch', 'colour'] as const).map((k) => <li><Icon name={k} />{k}</li>)}</ul>
-    </div>
-    <div class="vs">
-      <Photo img="promise-sample" describe tone="radial-gradient(70% 60% at 40% 40%,#3b4f7a,#1d2638 72%)" caption={['Sample 03', 'Signed']} sizes="(max-width: 760px) 135px, 240px" />
-      <span class="eq">=</span>
-      <Photo img="promise-bulk" describe tone="radial-gradient(70% 60% at 60% 40%,#3b4f7a,#1d2638 72%)" caption={['Bulk 0412', 'QC pass']} sizes="(max-width: 760px) 135px, 240px" />
-    </div>
-  </div>
+<section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">
+  <div class="sh"><h2 class="camp wide">What we make</h2><p>Denim first. Imported fabrics and trims.</p></div>
+  <div class="make snap acc" id="makeGrid">{MAKE.map((m, i) => (
+    <a class={i === 0 ? 'cat on' : 'cat'} href={`${ROUTES.services}#cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} sizes="(max-width: 760px) 72vw, 480px" describe /><span class="num mono">{i === 0 ? 'Our speciality' : pad(i + 1)}</span><span class="v" aria-hidden="true">{m.n}</span><div class="t"><h3 class="camp">{m.n}</h3><div class="meta"><span><Icon name="pieces" />{m.sub}</span><span><Icon name="clock" />{sampleLine(m.samp)}</span></div><span class="go mono">See details</span></div></a>
+  ))}</div><div class="dots" data-for="makeGrid"></div>
+  <div class="make-foot"><a href={`${ROUTES.services}#make`} class="btn btn-line">Everything we make</a></div>
 </section>
 
-<section class="bone" id="h-track">
-  <div class="wrap sec">
-    <div class="sh"><h2 class="camp wide">Nothing ships unseen.</h2></div>
-    <div class="track">
-      <div>
-        <p>Every order gets a code and a page.</p>
-        <ul class="iclist"><li><Icon name="phone" />Approve from your phone</li><li><Icon name="camera" />Ask for a photo of any stage</li><li><Icon name="log" />Every decision on record</li></ul>
-        <div style="margin-top:28px"><a href={ROUTES.track} class="btn btn-line">Track your order</a></div>
-      </div>
-      <div class="portal">
-        <div class="prow"><span class="mono" style="font-size:13px">FC-2418 / Denim jeans</span><span class="chipst mono" id="pChip"><i></i><span id="pChipT">Awaiting approval</span></span></div>
-        <div class="pbody">
-          <Photo img="portal-sample" describe caption={['Sample 03', 'Photo']} sizes="(max-width: 760px) 110px, (max-width: 860px) 34vw, 230px" />
-          <div class="kv">
-            <div><span>Stage</span><span id="pStage">{stageLabel(5)}</span></div>
-            <div><span>Item</span><span>Sample 03 / Fit + fabric</span></div>
-            <div><span>Next decision</span><span id="pNext">Approve sample 03</span></div>
-            <div class="stamp" id="pStamp">✓ Approved</div>
-          </div>
-        </div>
-        <div class="rail" id="pRail" style={`grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')}`}>{ARCS.map((a, p) => <div><div class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</div><span>{a.n}</span></div>)}</div>
-        <div class="prow" style="border-bottom:0;border-top:1px solid var(--line-d)">
-          <button class="btn btn-line" id="pPhoto">Request a photo</button>
-          <button class="btn btn-red" id="pApprove">Approve sample</button>
-        </div>
-        <div class="plog" id="pLog" hidden></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<CtaBand title="Request a sample." text="Four picks, under a minute. No account needed."><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Start the request</a></CtaBand>
-
-<section class="wrap sec" id="faq">
-  <div class="sh"><h2 class="camp wide">Questions</h2></div>
-  <div class="faq" id="faqList">{FAQ.map(([q, a], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{q}</h3><span class="plus"></span></summary><p class="ans">{a}</p></details>)}</div>
-</section>
-
-<section class="wrap" id="h-contact" style="padding-bottom:clamp(64px,7vw,100px)">
-  <div class="contact">
-    <div><span class="mono dim">WhatsApp</span><a class="cv" href={WHATSAPP_URL} target="_blank" rel="noopener"><b>{WHATSAPP}</b><span class="ar" aria-hidden="true">↗</span></a></div>
-    <div><span class="mono dim">Phone</span><a class="cv" href={PHONE_URL}><b>{PHONE}</b></a></div>
-    <div><span class="mono dim">Instagram</span><a class="cv" href={INSTAGRAM_URL} target="_blank" rel="noopener"><b>{INSTAGRAM}</b><span class="ar" aria-hidden="true">↗</span></a></div>
-    <div><span class="mono dim">Studio + floor</span><b>{SITE.address.street}, Cairo</b></div>
-  </div>
-</section>
+<CtaBand title="Request a sample." text="Four picks, under a minute. No account needed."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Start the request</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>
 </Base>
