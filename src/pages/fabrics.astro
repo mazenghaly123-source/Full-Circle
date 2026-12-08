@@ -1,0 +1,52 @@
+---
+// Mock (8 Dec 2026): the fabric library. The fabrics the site already names, each with what it is good for, its
+// minimum and sampling time (from What we make), a way to see it at the floor, and a way to design with it. The
+// swatches are drawn stand-ins until Mazen's close-up phone photos (window light) replace them.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import { ROUTES } from '../data/site';
+
+const FABRICS = [
+  { tx: 'denim', n: 'Denim 12 oz', imported: true, good: 'Jeans, denim jackets', min: '150 per colour', samp: 'Up to 25 days', piece: 'jeans', asset: 'FAB-DENIM-01' },
+  { tx: 'twill', n: 'Cotton twill', imported: true, good: 'Jackets, work jackets', min: '100', samp: '7–25 days', piece: 'jacket', asset: 'FAB-TWILL-01' },
+  { tx: 'fleece', n: 'Fleece 380 gsm', good: 'Hoodies, sweatpants', min: '60', samp: 'From 7 days', piece: 'hoodie', asset: 'FAB-FLEECE-01' },
+  { tx: 'jersey', n: 'Jersey 220 gsm', good: 'T-shirts, tops', min: '60 per colour', samp: 'From 7 days', piece: 'tee', asset: 'FAB-JERSEY-01' },
+  { tx: 'leather', n: 'Leather', good: 'For whoever needs it', min: '100', samp: '7–25 days', asset: 'FAB-LEATHER-01' },
+];
+---
+<Base page="fabrics">
+<PageHero crumb="Fabrics" title="Fabrics the local market doesn't have." wide lead="Imported fabrics and denim, close enough to see the weave. Pick one to design with, or come and touch it." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%),radial-gradient(40% 50% at 15% 85%,#C96832,transparent 72%)" />
+<section class="wrap fab" aria-label="Fabrics">
+  <p class="mono pf-mock">Mock: drawn swatches until the close-up photos arrive. The list and the weights are for you to confirm.</p>
+  <div class="fab-grid">{FABRICS.map((f) => (
+    <article class="fab-c">
+      <div class={`fab-sw tx-${f.tx}`} role="img" aria-label={`${f.n}, drawn swatch`}>
+        {f.imported && <span class="imp mono">Imported</span>}
+        <span class="fab-wait mono">Close-up photo to come: {f.asset}</span>
+      </div>
+      <div class="fab-b">
+        <h2 class="camp">{f.n}</h2>
+        <dl>
+          <div><dt class="mono dim">Good for</dt><dd>{f.good}</dd></div>
+          <div><dt class="mono dim">Minimum</dt><dd>{f.min}</dd></div>
+          <div><dt class="mono dim">Sample</dt><dd>{f.samp}</dd></div>
+        </dl>
+        <div class="fab-go">
+          {f.piece && <a class="linkline" href={`${ROUTES.design}?piece=${f.piece}`}>Design with it</a>}
+          <a class="linkline" href={ROUTES.book}>See it at the floor</a>
+        </div>
+      </div>
+    </article>
+  ))}
+    <article class="fab-c fab-more">
+      <Icon name="source" />
+      <h2 class="camp">More imported fabrics.</h2>
+      <p>Distinctive fabrics at a competitive price. We show the full range at the floor.</p>
+      <a class="btn btn-line" href={ROUTES.book}>Book a call</a>
+    </article>
+  </div>
+</section>
+<CtaBand title="Touch it first." text="Book a call and see the fabrics at the floor, or send your request."><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a></CtaBand>
+</Base>

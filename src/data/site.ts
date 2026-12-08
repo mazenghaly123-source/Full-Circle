@@ -38,7 +38,7 @@ export const EMAIL = 'fullcircleworks.co@gmail.com';
 export const INSTAGRAM = '@fullcircle_eg';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fullcircle_eg/';
 
-export type PageKey = 'home' | 'how' | 'services' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'privacy' | 'notfound' | LandingKey;
+export type PageKey = 'home' | 'how' | 'services' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'design' | 'fabrics' | 'made' | 'privacy' | 'notfound' | LandingKey;
 
 /** The search pages (Mazen, 9 Nov 2026): one per search a brand makes, built from LANDINGS below. */
 export type LandingKey = 'egypt' | 'jeans' | 'privatelabel' | 'hoodies';
@@ -54,6 +54,9 @@ export const ROUTES = {
   track: '/track',
   contact: '/contact',
   book: '/book-a-call',
+  design: '/design-your-sample',
+  fabrics: '/fabrics',
+  made: '/made-here',
 } as const;
 
 /** What Full Circle is, in one plain line under the headline (Mazen, 9 Nov 2026): Home, What we make, About. */
@@ -98,6 +101,18 @@ export const PRIVATE_PATHS = ['/admin'];
  * agents (the `ai-summary` tag; elsewhere the description stands in).
  */
 export const PAGES: Record<PageKey, { title: string; description: string; summary?: string; /** kept out of search (the portal's sign-in) */ noindex?: boolean }> = {
+  design: {
+    title: 'Design your sample / Full Circle',
+    description: 'Build your piece from the fabric up: fit, fabric, colour, trims, details and your label. Get its spec sheet and send it as your sample request.',
+  },
+  fabrics: {
+    title: 'Fabrics / Imported fabrics and denim / Full Circle',
+    description: 'The fabrics we make with, close up: imported fabrics you will not find in the local market, and our denim. See them at the floor.',
+  },
+  made: {
+    title: 'Made here / Pieces we made / Full Circle',
+    description: 'Pieces made at our Cairo floor, each from its sketch to its sample, its bulk and its launch.',
+  },
   home: {
     title: 'Full Circle / Clothing manufacturer in Cairo, Egypt',
     description: 'Branding, design, denim and bulk production in Cairo, then product photos and ads, for clothing brands starting or scaling. From 60 pieces per colour.',

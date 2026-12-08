@@ -1,0 +1,70 @@
+---
+// Mock (8 Dec 2026): Made here. Fewer pieces, each with its story on the circle: the sketch (Design), the approved
+// sample and a piece from the bulk (Build), the launch photo (Launch), then the facts. The first case turns the real
+// sample around (a phone video of one turn, read into frames in the browser). All slots and facts wait for three
+// brands that agree to be shown; nothing here is invented.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Pending from '../components/Pending.astro';
+import sprite from '../components/sprite.svg?raw';
+import { ARCS, ROUTES, pad } from '../data/site';
+import { markArcPaths, minimark } from '../data/mark';
+
+const paths = markArcPaths(sprite);
+const STOPS = [
+  { key: 'SKETCH', n: 'Sketch', part: 0, spec: 'The first sketch or a tech pack page, 4:5' },
+  { key: 'SAMPLE', n: 'Sample', part: 1, spec: 'The approved sample on the table, phone photo, 4:5' },
+  { key: 'BULK', n: 'Bulk', part: 1, spec: 'A piece from the bulk, same angle as the sample, 4:5' },
+  { key: 'LAUNCH', n: 'Launch', part: 2, spec: 'The brand’s launch photo, 4:5' },
+];
+const CASES = [{ piece: 'Jeans', key: 'JEANS' }, { piece: 'Hoodie', key: 'HOODIE' }, { piece: 'Jacket', key: 'JACKET' }];
+const HANDS = [
+  { n: 'Cutting', asset: 'HANDS-CUT-01' },
+  { n: 'Sewing', asset: 'HANDS-SEW-01' },
+  { n: 'Checking', asset: 'HANDS-QC-01' },
+  { n: 'Packing', asset: 'HANDS-PACK-01' },
+];
+---
+<Base page="made">
+<PageHero crumb="Made here" title="Made here." wide lead="Fewer pieces, each with its story: the sketch, the sample, the bulk and the launch." light="radial-gradient(40% 50% at 80% 20%,#C96832,transparent 70%),radial-gradient(45% 55% at 20% 90%,#243E8F,transparent 72%)" />
+<section class="wrap made" aria-label="Pieces made here">
+  <p class="mono pf-mock">Mock: three brands that agree to be shown, with their photos at each stage. Every photo and number here is to come.</p>
+  {CASES.map((c, k) => (
+    <article class="case" id={`case-${k + 1}`} aria-labelledby={`case-${k + 1}-h`}>
+      <header class="case-h"><span class="mono dim">Case {pad(k + 1)}</span><h2 class="camp wide" id={`case-${k + 1}-h`}>{c.piece}</h2><span class="mono dim">A brand, with its OK</span></header>
+      <ol class="case-track">{STOPS.map((st) => (
+        <li><span class="case-st"><Fragment set:html={minimark(paths, st.part)} /><span class="mono">{ARCS[st.part].n} / {st.n}</span></span><Pending asset={`MADE-${c.key}-${st.key}`} spec={st.spec} /></li>
+      ))}</ol>
+      <dl class="case-facts">
+        <div><dt class="mono dim">Pieces</dt><dd>To come</dd></div>
+        <div><dt class="mono dim">Sample</dt><dd>To come</dd></div>
+        <div><dt class="mono dim">Sells in</dt><dd>To come</dd></div>
+      </dl>
+      {k === 0 && (
+        <div class="spin" id="spin">
+          <div class="spin-t">
+            <span class="mono dim">The real sample, 360°</span>
+            <b class="camp">Turn the sample.</b>
+            <p>The sample we approved together, not a render. Drag it round to see every seam.</p>
+            <span class="mono dim spin-msg" aria-live="polite">Drag to turn, once the frames are in.</span>
+            <label class="spin-try mono">Try your video<input type="file" accept="video/*" id="spinFile"></label>
+            <p class="mono pf-mock">Mock: your video stays on your phone or computer. It is read into frames here, and nothing is sent.</p>
+          </div>
+          <div class="spin-box">
+            <canvas aria-label="The sample, drag to turn"></canvas>
+            <div class="spin-wait"><span class="mono">Asset pending</span><b class="mono">SPIN-JEANS-01</b><span class="mono">One full turn, a phone video of 10–15 seconds</span></div>
+          </div>
+        </div>
+      )}
+    </article>
+  ))}
+</section>
+<section class="wrap hands" aria-labelledby="hands-h">
+  <div class="sh"><h2 class="camp wide" id="hands-h">The hands that make it.</h2><p>Close, real photos from our floor. The same photos show on each order in Track.</p></div>
+  <div class="hands-row">{HANDS.map((h) => (
+    <figure><Pending asset={h.asset} spec="Close-up of hands at work, real, phone photo, 4:5" /><figcaption class="mono dim">{h.n}</figcaption></figure>
+  ))}</div>
+</section>
+<CtaBand title="Yours next." text="Design it first, or send your request."><div style="display:flex;gap:8px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.design} class="btn btn-line" style="padding:16px 22px">Design your sample</a></div></CtaBand>
+</Base>

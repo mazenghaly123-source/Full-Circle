@@ -29,11 +29,24 @@ const parts = [
   part(1, 'Made in our Cairo factory. Scaling brands enter here.'),
   part(2, 'It reaches you packed, shot and ready to sell.'),
 ];
+/** The three doors (mock, Dec 2026): where a brand stands, and the one page that starts it there. */
+const doors = [
+  { p: 0, t: 'I have an idea.', l: 'No sketch or name yet. We design the brand and the piece with you.', go: 'Design your sample', href: ROUTES.design },
+  { p: 1, t: 'I have a sample or a tech pack.', l: 'We make it in our Cairo factory. You approve the sample, and bulk matches it.', go: 'Request a sample', href: ROUTES.start },
+  { p: 2, t: 'I have the product.', l: 'We shoot the product photos and make the ads.', go: 'Book a call', href: ROUTES.book },
+];
 ---
 <Base page="how">
-<PageHero crumb="How it works" title="Design. Build. Launch." wide lead="One partner for the whole circle. Below, a demo order goes all the way round. Scroll, and make the decisions." light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(50% 60% at 60% 90%,#243E8F,transparent 72%)">
+<PageHero crumb="How it works" title="Three parts. One circle." wide lead="Design, build, launch. Find where you are on the circle, or walk a demo order all the way round." light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(50% 60% at 60% 90%,#243E8F,transparent 72%)">
   <Fragment set:html={mini(0)} />
 </PageHero>
+<section class="wrap doors" id="doors" aria-labelledby="doors-h">
+  <h2 class="camp wide" id="doors-h">Where are you on the circle?</h2>
+  <div class="door-row">{doors.map((d) => (
+    <a class="door" href={d.href}><Fragment set:html={mini(d.p)} /><span class="mono dim">{pad(d.p + 1)} / {ARCS[d.p].n}</span><b class="camp">{d.t}</b><span class="l">{d.l}</span><span class="go mono">{d.go}<span class="arrow" aria-hidden="true">→</span></span></a>
+  ))}</div>
+  <p class="door-or mono dim"><a class="linkline" href="#yo">Or walk a demo order all the way round</a></p>
+</section>
 <section class="yo parts" id="yo">
   <div class="yo-stations">
     <div class="yo-part" id={parts[0].id}><span class="n">{parts[0].n}</span><div><h2 class="camp wide">{parts[0].name}</h2><p>{parts[0].line}</p></div></div>

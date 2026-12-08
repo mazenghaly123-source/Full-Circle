@@ -28,7 +28,7 @@ const PAGE_TYPE: Partial<Record<PageKey, string>> = { about: 'AboutPage', contac
 function pathAndName(page: PageKey): [string, string] {
   if (page === 'privacy') return ['/privacy', 'Privacy notice'];
   if (page in ROUTES) {
-    const names: Record<keyof typeof ROUTES, string> = { home: 'Home', how: 'How it works', services: 'Services', make: 'What we make', about: 'About', start: 'Request a sample', track: 'Track order', contact: 'Contact', book: 'Book a call' };
+    const names: Record<keyof typeof ROUTES, string> = { home: 'Home', how: 'How it works', services: 'Services', make: 'What we make', about: 'About', start: 'Request a sample', track: 'Track order', design: 'Design your sample', fabrics: 'Fabrics', made: 'Made here', contact: 'Contact', book: 'Book a call' };
     return [ROUTES[page as keyof typeof ROUTES], names[page as keyof typeof ROUTES]];
   }
   const l = landing(page as LandingKey);

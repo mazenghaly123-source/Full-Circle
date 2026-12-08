@@ -4,6 +4,8 @@ import Photo from '../components/Photo.astro';
 import BgImg from '../components/BgImg.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
+import Pending from '../components/Pending.astro';
+import { PIECES, flatSvg } from '../data/builder';
 import sprite from '../components/sprite.svg?raw';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
 import { ARCS, MAKE, PLAIN_LINE, ROUTES, pad, ring, sampleLine } from '../data/site';
@@ -66,7 +68,7 @@ const arcPaths = markArcPaths(sprite);
 </section>
 
 <section class="wrap sec" id="h-how">
-  <div class="sh"><h2 class="camp wide">How it works</h2><p>Design, build, launch. One team, one circle.</p></div>
+  <div class="sh"><h2 class="camp wide">Eleven jobs. One circle.</h2><p>Design, build, launch. One team does every one of them.</p></div>
   <div class="howscroll" id="howScroll"><div class="howpin" id="howPin">
   <div class="hbgs" aria-hidden="true">{ARCS.map((a, i) => <BgImg img={a.photo} sizes="100vw" phoneUpTo={860} class={i === 0 ? 'on' : undefined} describe />)}</div>
   <div class="how">
@@ -85,12 +87,33 @@ const arcPaths = markArcPaths(sprite);
   </div></div>
 </section>
 
+<section class="wrap dysband" id="h-design">
+  <div class="dysband-t"><h2 class="camp wide">Design your sample.</h2><p>Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request.</p><a href={ROUTES.design} class="btn btn-line">Design your sample</a></div>
+  <div class="dysband-pcs">{PIECES.map((p) => <a href={`${ROUTES.design}?piece=${p.key}`}><svg viewBox="-20 -10 240 245" aria-hidden="true" set:html={flatSvg(p, { fit: 0, on: {} }, 'sketch')}></svg><span class="camp">{p.n}</span><span class="mono dim">From {p.min}{p.perColour ? ' / colour' : ' pcs'}</span></a>)}</div>
+</section>
+
 <section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">
   <div class="sh"><h2 class="camp wide">What we make</h2><p>Denim first. Imported fabrics and trims.</p></div>
   <div class="make snap acc" id="makeGrid">{MAKE.map((m, i) => (
     <a class={i === 0 ? 'cat on' : 'cat'} href={`${ROUTES.services}#cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} sizes="(max-width: 760px) 72vw, 480px" describe /><span class="num mono">{i === 0 ? 'Our speciality' : pad(i + 1)}</span><span class="v" aria-hidden="true">{m.n}</span><div class="t"><h3 class="camp">{m.n}</h3><div class="meta"><span><Icon name="pieces" />{m.sub}</span><span><Icon name="clock" />{sampleLine(m.samp)}</span></div><span class="go mono">See details</span></div></a>
   ))}</div><div class="dots" data-for="makeGrid"></div>
   <div class="make-foot"><a href={`${ROUTES.services}#make`} class="btn btn-line">Everything we make</a></div>
+</section>
+
+<section class="wrap sec" id="h-proof" style="padding-top:0">
+  <div class="sh"><h2 class="camp wide">What you approve is what ships.</h2><p>Proof you can check, not a big number.</p></div>
+  <div class="proof">
+    <div class="pf-floor">
+      <div class="pf-h"><span class="pf-live"><i></i>On the floor now</span><span class="mono dim">Live from our own system</span></div>
+      <div class="pf-n"><div><b>7</b><span>Samples on the table</span></div><div><b>4</b><span>Orders in production</span></div><div><b>2,600</b><span>Pieces this month</span></div></div>
+      <p class="mono pf-mock">Mock: example numbers. The real ones come from the portal, counts only, no names.</p>
+    </div>
+    <div class="pf-match">
+      <div class="pf-pics"><figure><Pending asset="PROOF-SAMPLE-01" spec="The approved sample, laid flat, phone photo" /><figcaption class="mono">Approved sample</figcaption></figure><figure><Pending asset="PROOF-BULK-01" spec="The same piece from the bulk, same angle" /><figcaption class="mono">From the bulk</figcaption></figure></div>
+      <ul class="pf-checks">{['Chest', 'Length', 'Sleeve', 'Stitch', 'Colour'].map((c) => <li><span>{c}</span><b>Checked</b></li>)}</ul>
+      <a href={ROUTES.made} class="linkline">See pieces we made</a>
+    </div>
+  </div>
 </section>
 
 <CtaBand title="Request a sample." text="Four picks, under a minute. No account needed."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Start the request</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>

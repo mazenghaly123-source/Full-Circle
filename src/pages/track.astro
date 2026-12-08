@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
 import sprite from '../components/sprite.svg?raw';
-import { ARCS, STAGES, STAGE_SPLIT } from '../data/site';
+import { ARCS, STAGES, STAGE_SPLIT, pad } from '../data/site';
 import { ARC_PAD, MARK_ARCS, MARK_C, arcMidRadii, markArcPaths } from '../data/mark';
 import { NOTICE } from '../../supabase/functions/_shared/forms';
 
@@ -10,6 +11,8 @@ import { NOTICE } from '../../supabase/functions/_shared/forms';
 // in the middle, and the parts' steps in a rail under it
 const arcPaths = markArcPaths(sprite);
 const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')}`;
+/** Mock (8 Dec 2026): a demo order at the sample, with the dates it passed each stage (examples). */
+const DEMO_DATES = ['3 Nov', '10 Nov', '17 Nov', '24 Nov', '1 Dec'];
 ---
 <Base page="track">
 <PageHero crumb="Track order" title="Track your order." lead="Sign in with the email or WhatsApp on your order, or the email on your request." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" titleId="tTitle" leadId="tLead" wide />
@@ -32,6 +35,7 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
       </div>
       <span class="mono errline" id="tErr" role="alert"></span>
       <div class="ts" id="tTs"></div>
+      <a class="linkline" href="#tDemo" style="justify-self:start">No order yet? See a demo order</a>
     </div>
   </div>
   <!-- orders -->
@@ -73,6 +77,47 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
         <div data-panel="specs" role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" tabindex="0" hidden><table class="spec2" id="oSpecs"></table></div>
         <div data-panel="log" role="tabpanel" id="panel-log" aria-labelledby="tab-log" tabindex="0" hidden><div style="overflow-x:auto"><table class="log2"><thead><tr><th>Date</th><th>Decision</th><th>By</th></tr></thead><tbody id="oLog"></tbody></table></div></div>
       </div>
+    </div>
+  </div>
+</section>
+<section class="wrap tdemo" id="tDemo" aria-labelledby="tdemo-h">
+  <div class="sh"><h2 class="camp wide" id="tdemo-h">A demo order.</h2><p>Your order on the circle, with photos of your own pieces at every stage.</p></div>
+  <p class="mono pf-mock">Mock: an example order. The photos are the site's stage photos until the team shoots each order's own from the admin.</p>
+  <div class="op td">
+    <div class="op-viz">
+      <div class="op-ring" aria-hidden="true">
+        <svg viewBox="0 0 256.86 262.3" id="dMark" data-mid={JSON.stringify(arcMidRadii(arcPaths))}>
+          <defs>{MARK_ARCS.map((a, i) => <mask id={`dM${i}`} maskUnits="userSpaceOnUse" x="-30" y="-30" width="320" height="330"><circle cx={MARK_C[0]} cy={MARK_C[1]} r="80" fill="none" stroke="#fff" stroke-width="160" pathLength="360" stroke-dasharray="0 400" transform={`rotate(${a.start - ARC_PAD} ${MARK_C[0]} ${MARK_C[1]})`}/></mask>)}</defs>
+          {arcPaths.map((d) => <path class="trk" d={d}/>)}
+          {arcPaths.map((d, i) => <path class="arc" mask={`url(#dM${i})`} d={d}/>)}
+          <circle class="dot" id="dDot" r="5.6" transform={`translate(${MARK_C[0]} 20)`}/>
+          <text class="big" id="dNum" x={MARK_C[0]} y="141" text-anchor="middle">Build</text>
+          <text class="sub" id="dSub" x={MARK_C[0]} y="160" text-anchor="middle">Sample</text>
+        </svg>
+      </div>
+      <div class="op-rail" id="dRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{a.n}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
+    </div>
+    <div class="td-main">
+      <div class="td-now">
+        <span class="mono dim">FC-2531 / Hoodie / 120 pieces</span>
+        <h3 class="camp" id="dH">Your sample is on the table.</h3>
+        <p id="dP">Fleece 380 gsm, black, oversized. Check it against the spec, then approve it or ask for changes.</p>
+        <div class="td-btns" id="dBtns"><button class="btn btn-red" id="dApprove">Approve the sample</button><button class="btn btn-line" id="dChanges">Ask for changes</button></div>
+      </div>
+      <div class="td-pay" id="dPay" hidden>
+        <span class="mono">Deposit</span>
+        <b class="camp">Pay the deposit here.</b>
+        <p>By card or wallet. It confirms itself: no transfer to send, no screenshot.</p>
+        <button class="btn btn-line" id="dPayBtn">Pay the deposit</button>
+        <p class="mono pf-mock">Mock: online payment is your decision, and no payment company is chosen.</p>
+      </div>
+      <ol class="td-log" id="dLog">{STAGES.map((g, i) => (
+        <li class={i < 4 ? 'done' : i === 4 ? 'now' : ''} data-i={i}>
+          <Photo img={`stage-${pad(i + 1)}`} tone={g.tone} sizes="88px" />
+          <div><span class="mono dim">{DEMO_DATES[i] ?? 'Next'}</span><b>{ARCS[g.part].n} / {g.step}</b><span>{g.get}</span></div>
+          <span class="st mono">{i < 4 ? 'Done' : i === 4 ? 'Now' : ''}</span>
+        </li>
+      ))}</ol>
     </div>
   </div>
 </section>

@@ -16,6 +16,9 @@ import { requestFeature } from './pages/request';
 import { trackFeature } from './pages/track';
 import { contactFeature } from './pages/contact';
 import { bookFeature } from './pages/book';
+import { builderFeature } from './pages/builder';
+import { trackDemoFeature } from './pages/track-demo';
+import { spinFeature } from './pages/spin';
 import { revealFeature } from './shell/reveal';
 import { dotsFeature } from './shell/dots';
 import { imagesFeature } from './shell/images';
@@ -47,6 +50,9 @@ start([
   trackFeature,
   contactFeature,
   bookFeature,
+  builderFeature,
+  trackDemoFeature,
+  spinFeature,
   revealFeature,
   dotsFeature,
   imagesFeature,
