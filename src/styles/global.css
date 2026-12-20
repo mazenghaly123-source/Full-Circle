@@ -1757,31 +1757,22 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dysband-pcs .fd{display:none}
 .dysband-pcs .camp{font-size:19px;text-transform:uppercase}
 .dysband-pcs .mono{font-size:10px}
-.proof{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
-.pf-floor,.pf-match{border:1px solid var(--faint);border-radius:var(--r-l);padding:clamp(18px,2.4vw,30px);display:grid;gap:20px;align-content:start;background:var(--raise)}
-.pf-h{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.pf-live{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
-.pf-live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(197,50,43,.6);animation:pfpulse 2s infinite}
-@keyframes pfpulse{70%{box-shadow:0 0 0 10px rgba(197,50,43,0)}100%{box-shadow:0 0 0 0 rgba(197,50,43,0)}}
-.pf-h .mono{font-size:11px}
-.pf-n{display:grid;gap:14px}
-.pf-n div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--faint);padding-bottom:12px}
-.pf-n b{font-family:var(--f-camp);font-size:clamp(44px,5vw,72px);line-height:.9;order:2}
-.pf-n span{color:var(--cotton)}
+.proof{display:block}
+.pf-match{border:1px solid var(--faint);border-radius:var(--r-l);padding:clamp(18px,2.4vw,30px);display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px clamp(20px,3vw,44px);align-content:start;align-items:center;background:var(--raise)}
+.pf-match .pf-pics{grid-row:span 2}
 .pf-mock{margin:0;font-size:10.5px;color:var(--dim)}
 .pf-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pf-pics figure{margin:0;display:grid;gap:6px}
 .pf-pics .ph{aspect-ratio:4/5;border-radius:var(--r-m)}
 .pf-pics figcaption{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
-.pf-checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.pf-checks li{display:grid;gap:4px;padding:10px;border:1px solid var(--faint);border-radius:var(--r-m)}
+.pf-checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-self:end}
+.pf-checks li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--faint);border-radius:var(--r-m)}
 .pf-checks span{font-family:var(--f-camp);font-size:18px;text-transform:uppercase}
 .pf-checks b{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cotton);display:flex;align-items:center;gap:6px}
 .pf-checks b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
-.pf-match .linkline{justify-self:start}
-@media (max-width:1100px){.dysband,.proof{grid-template-columns:minmax(0,1fr)}}
+.pf-match .linkline{justify-self:start;align-self:start}
+@media (max-width:1100px){.dysband{grid-template-columns:minmax(0,1fr)}.pf-match{grid-template-columns:minmax(0,1fr)}.pf-match .pf-pics{grid-row:auto}.pf-checks{grid-template-columns:repeat(5,minmax(0,1fr))}.pf-checks li{display:grid;gap:4px;padding:10px}}
 @media (max-width:760px){.dysband-pcs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:38%;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gut) * -1);padding-inline:var(--gut);scrollbar-width:none}.dysband-pcs a{scroll-snap-align:start}.pf-checks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (prefers-reduced-motion:reduce){.pf-live i{animation:none}}
 
 /* mock (8 Dec 2026): How it works' three doors, Track's demo order, the fabric library, Made here */
 .doors{padding-block:clamp(56px,7vw,104px) clamp(24px,3vw,40px);display:grid;gap:clamp(20px,2.4vw,32px)}
