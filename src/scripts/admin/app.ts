@@ -3,6 +3,7 @@
 // One page; the address after # says which screen (#/inbox, #/order/12...), so Back and links work.
 // Phone first: under 860px the sidebar becomes a tab bar at the bottom, the last four under More.
 import { BACKEND } from '../../data/backend';
+import { PROJECT } from '../../data/project';
 import { readContact } from '../../../supabase/functions/_shared/forms';
 import { AUTH_ERRORS } from '../core/auth';
 import { humanToken } from '../core/turnstile';
@@ -164,8 +165,8 @@ async function start() {
 }
 
 function boot() {
-  // staging holds test data only, and says so on every screen
-  if (/kmsrzeqxgufrodefclty/.test(BACKEND.url)) $('stage-tag').hidden = false;
+  // the default project holds the real requests since 30 Oct 2026; a build for any other project says so
+  if (BACKEND.url !== PROJECT.url) $('stage-tag').hidden = false;
   addEventListener('hashchange', route);
   addEventListener('fc-signed-out', () => signIn(AUTH_ERRORS.signedOut));
   $('sign-out').addEventListener('click', () => { api.session.signOut(); location.hash = ''; signIn(); });

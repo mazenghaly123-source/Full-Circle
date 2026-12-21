@@ -27,6 +27,16 @@ test('admin: staff sign in by code; someone not on the team is told so', async (
   expect(errors.filter((e) => !/status of 403/.test(e))).toEqual([]);
 });
 
+test('admin: the live project, which holds the real requests, is never labelled as test data', async ({ page }, info) => {
+  test.skip(isPhone(info), 'the label is in the desktop header');
+  await mockAdmin(page);
+  await page.goto('/admin');
+  await signInAdmin(page);
+  await expect(page.locator('#who-name')).not.toBeEmpty();
+  await expect(page.getByText(/test data/i)).toHaveCount(0);
+  await expect(page.locator('#stage-tag')).toBeHidden();
+});
+
 test('admin: the inbox, marking replied, and converting a request into an order', async ({ page }, info) => {
   const { calls, requests } = await mockAdmin(page);
   await page.goto('/admin#/inbox');
