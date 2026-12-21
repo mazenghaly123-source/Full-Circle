@@ -156,8 +156,21 @@ export const FLOOR = 'Full Circle, Gisr El Suez, Cairo';
 
 const icsTime = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const icsText = (t: string) => t.replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
-/** Lines over 75 characters go on, after a space, on the next line (RFC 5545). */
-const fold = (line: string) => line.match(/.{1,73}/g)!.join('\r\n ');
+/**
+ * Lines over 75 octets go on, after a space, on the next line (RFC 5545). Counted in UTF-8 and cut only
+ * between characters, so a name, brand or note typed in Arabic or with an emoji reads back whole.
+ */
+function fold(line: string) {
+  const out: string[] = [];
+  let cur = '', size = 0;
+  for (const ch of line) {
+    const n = ch.length === 2 ? 4 : ch.charCodeAt(0) < 0x80 ? 1 : ch.charCodeAt(0) < 0x800 ? 2 : 3;
+    // the first line holds 75 octets; the ones after it 74, after their leading space
+    if (size + n > (out.length ? 74 : 75)) { out.push(cur); cur = ''; size = 0; }
+    cur += ch; size += n;
+  }
+  return [...out, cur].join('\r\n ');
+}
 
 /**
  * The calendar file sent with the booking's emails (Gmail, Outlook and Apple Mail show "Add to calendar"). PUBLISH:
