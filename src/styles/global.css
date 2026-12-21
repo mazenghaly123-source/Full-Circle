@@ -1450,7 +1450,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .consent span{font-size:12.5px;line-height:1.4}
   .consent .cbtn{grid-column:auto;flex-direction:row;gap:6px;align-self:center}
   .consent .cbtn .btn{flex:none;min-height:44px;padding:10px 14px}
-  .mbar{left:auto;width:min(420px,calc(100% - 20px));padding:5px}
+  .mbar{left:auto;right:max(12px,env(safe-area-inset-right,0px));width:min(420px,calc(100% - 20px));padding:5px}
   .mbar .btn{min-height:44px;padding:10px 12px}
 }
 /* the next step under Track's sign-in, for someone with no order yet */
