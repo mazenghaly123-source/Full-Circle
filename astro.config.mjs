@@ -1,5 +1,6 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, fontProviders } from 'astro/config';
 
 /**
@@ -36,13 +37,13 @@ const SUBSETS = ['latin', 'latin-ext'];
  * @returns {any}
  */
 function localWithSubsets() {
-  const local = fontProviders.local();
+  const local = /** @type {any} */ (fontProviders.local());
   return {
     name: local.name,
     init: (/** @type {any} */ context) => local.init(context),
     async resolveFont(/** @type {any} */ options) {
       const { fonts } = await local.resolveFont(options);
-      return { fonts: fonts.map((font, i) => ({ ...font, meta: { ...font.meta, subset: options.options?.variants?.[i]?.subset } })) };
+      return { fonts: fonts.map((/** @type {any} */ font, /** @type {number} */ i) => ({ ...font, meta: { ...font.meta, subset: options.options?.variants?.[i]?.subset } })) };
     },
   };
 }
@@ -54,6 +55,8 @@ export default defineConfig({
   // about.html rather than about/index.html: Workers then serves /about without a redirect to /about/
   build: { format: 'file' },
   vite: {
+    // three.js as only the parts the hero mark uses (src/scripts/vendor/three.module.ts)
+    resolve: { alias: [{ find: /^three$/, replacement: fileURLToPath(new URL('./src/scripts/vendor/three.module.ts', import.meta.url)) }] },
     // Phones on iOS 15–17 are still common and need -webkit-backdrop-filter (header, phone bar,
     // demo ticket). With Vite's default targets (Safari 16.4+) the CSS minifier drops it.
     build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15', 'ios15'] },
