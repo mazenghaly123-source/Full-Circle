@@ -28,7 +28,9 @@ let lastY = scrollY;
 addEventListener('scroll', () => {
   const y = scrollY;
   if (hdr && !hdr.classList.contains('open')) {
-    if (y > lastY + 6 && y > 140) hdr.classList.add('up'); else if (y < lastY - 6 || y < 140) hdr.classList.remove('up');
+    // a phone's rubber band past the end springs back up: that is not a scroll up, so the header stays away
+    const bounced = lastY > document.documentElement.scrollHeight - innerHeight + 1;
+    if (y > lastY + 6 && y > 140) hdr.classList.add('up'); else if ((y < lastY - 6 && !bounced) || y < 140) hdr.classList.remove('up');
   }
   lastY = y; updBar();
 }, { passive: true });
