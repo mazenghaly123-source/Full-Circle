@@ -114,7 +114,7 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
   },
   notfound: { title: 'Not found / Full Circle', description: 'This page does not exist.' },
   egypt: {
-    title: 'Clothing manufacturer in Egypt / Cairo factory / Full Circle',
+    title: 'Clothing manufacturer in Egypt, Cairo factory / Full Circle',
     description: 'A clothing manufacturer in Cairo for brands starting or scaling: denim, hoodies, tees, jackets and more. From 60 pieces per colour, samples in 7 to 25 days.',
     summary: 'Full Circle as a clothing manufacturer in Egypt: what it makes in its Cairo factory and from how many pieces, sampling times, denim and imported fabrics, how an order runs, and who it makes for.',
   },
@@ -191,7 +191,7 @@ export const FAQ: [string, string][] = [
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
   ['Do you work with brands outside Egypt?', 'Yes. We work with brands in the Gulf and the Middle East, Turkey and China, and you follow every stage on the tracking page.'],
-  ['Can I visit the floor?', 'Yes. Book a visit when we schedule your first call.'],
+  ['Can I visit the floor?', 'Yes. Book a visit to the floor in Gisr El Suez, Sunday to Thursday.'],
 ];
 
 /**
