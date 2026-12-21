@@ -80,7 +80,7 @@ test('the first screen preloads its latin faces only', async ({ page }, info) =>
     return [...document.querySelectorAll<HTMLLinkElement>('link[rel=preload][as=font]')].map((l) => {
       const face = faces.find((f) => f.style.getPropertyValue('src').includes(new URL(l.href).pathname));
       const range = face?.style.getPropertyValue('unicode-range') ?? '?';
-      return `${face?.style.getPropertyValue('font-family').replace(/"/g, '')} ${face?.style.getPropertyValue('font-weight')} ${!range ? 'all' : /U\+0-FF\b|U\+0000-00FF/i.test(range) ? 'latin' : range}`;
+      return `${face?.style.getPropertyValue('font-family').replace(/"/g, '').replace(/-[0-9a-f]{16}$/, '')} ${face?.style.getPropertyValue('font-weight')} ${!range ? 'all' : /U\+0-FF\b|U\+0000-00FF/i.test(range) ? 'latin' : range}`;
     }).sort();
   });
   expect(preloads).toEqual(['Geist 400 latin', 'Geist 500 latin', 'IBM Plex Mono 400 latin', 'Microgramma D Extended 700 all']);
