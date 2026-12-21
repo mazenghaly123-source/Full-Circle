@@ -30,6 +30,25 @@ test('admin: staff sign in by code; someone not on the team is told so', async (
   expect(errors.filter((e) => !/status of 403/.test(e))).toEqual([]);
 });
 
+test('admin: a session kept when the check of who is signed in cannot reach the server, with a way to try again', async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto('/admin');
+  await signInAdmin(page);
+  // offline at the next visit: the check of who is signed in fails
+  let offline = true;
+  await page.route(/\/rest\/v1\/staff\?/, (route) => offline ? route.abort('internetdisconnected') : route.fallback());
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Could not connect' })).toBeVisible();
+  await expect(page.locator('#signin [role=alert]')).toHaveText('Could not reach Full Circle. Check your connection and try again.');
+  await expect(page.locator('#si-e')).toHaveCount(0);
+  await expect(page.locator('#app')).toBeHidden();
+  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => (localStorage.getItem(k) ?? '').includes('access_token')))).toBe(true);
+  offline = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#who-name')).toHaveText('Mazen');
+});
+
 test('admin: the live project, which holds the real requests, is never labelled as test data', async ({ page }, info) => {
   test.skip(isPhone(info), 'the label is in the desktop header');
   await mockAdmin(page);
