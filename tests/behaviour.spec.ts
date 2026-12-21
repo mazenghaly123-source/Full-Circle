@@ -723,6 +723,29 @@ test.describe('track, from New York', () => {
   });
 });
 
+test('contact: an email or number typed wrong is said when the field is left, and the line goes once it is fixed', async ({ page }) => {
+  await page.goto('/contact');
+  const reach = page.locator('#cReach');
+  // left empty: nothing said yet
+  await reach.focus();
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
+  await reach.fill('sara@kind');
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('Check the email or WhatsApp number');
+  await expect(reach).toHaveAttribute('aria-invalid', 'true');
+  await expect(reach).toHaveAttribute('aria-describedby', 'cErr');
+  // the focus stays where the visitor went
+  await expect(page.locator('#cMsg')).toBeFocused();
+  await reach.fill('sara@kind.studio');
+  await expect(page.locator('#cErr')).toHaveText('');
+  await expect(reach).not.toHaveAttribute('aria-invalid', /./);
+  // a number is fine too
+  await reach.fill('0101 143 5406');
+  await page.locator('#cName').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
+});
+
 test('contact: copy, and the form checks before sending', async ({ page }) => {
   await page.goto('/contact');
   await page.locator('#cForm button[type=submit]').click();
