@@ -1397,4 +1397,14 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .bk-days .opt{flex:none}
   .bk-times{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* UX review (21 Dec 2026): on phones the open menu lost its Request a sample button (the rule that hides
+   the header's own red button reached it too, and the bottom bar hides while the menu is open), and its
+   WhatsApp button took the menu links' 37px type. Both buttons show again, at button size. */
+@media (max-width:760px){
+  .mmenu .mfoot .btn-red{display:flex}
+  .mmenu .mfoot .btn{font-size:13px!important;padding:15px 12px!important}
+}
+/* the next step under Track's sign-in, for someone with no order yet */
+.t-none{margin:0;color:var(--cotton);font-size:14px}
+.t-none a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
 /* ===== end approved changes ===== */
