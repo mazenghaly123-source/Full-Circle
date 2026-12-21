@@ -577,6 +577,29 @@ test('track: a session that ends while turning on WhatsApp updates leaves the bo
   await expect(page.locator('#tUpdates')).not.toBeChecked();
 });
 
+test('track: orders that cannot be loaded say so and can be tried again; an account with none says that', async ({ page }) => {
+  await mockPortal(page);
+  let down = true, none = false;
+  await page.route(/\/rest\/v1\/orders\?/, (route) => (down ? route.fulfill({ status: 503, json: {} }) : none ? route.fulfill({ json: [] }) : route.fallback()));
+  const signIn = async () => {
+    await page.locator('#tId').fill('laila@demo.test');
+    await page.locator('#tSendCode').click();
+    await page.locator('#tCode').fill('123456');
+    await page.locator('#tVerify').click();
+  };
+  await page.goto('/track');
+  await signIn();
+  // never "Loading" for good: the list says it could not, with a way to try again
+  await expect(page.locator('#tList')).toContainText('Could not load your orders.');
+  down = false;
+  await page.locator('#tRetry').click();
+  await expect(page.locator('#tList .ord')).toHaveCount(3);
+  none = true;
+  await page.locator('#tOut').click();
+  await signIn();
+  await expect(page.locator('#tList')).toHaveText('No orders on this account yet. Once we start one, it shows here.');
+});
+
 test('track: a WhatsApp number asks for its code on WhatsApp, and says so when that is not switched on or does not go', async ({ page }) => {
   await mockPortal(page);
   // this route comes after mockPortal's, so it answers every code request: it keeps what was asked
