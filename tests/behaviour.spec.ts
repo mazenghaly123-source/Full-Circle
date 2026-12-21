@@ -706,6 +706,34 @@ test('a time taken meanwhile is said so, and the free times come again without i
   expect(sent).toHaveLength(2);
 });
 
+test('a time taken while you leave the page: no error, and it is said so when you come back', async ({ page }) => {
+  const errors = watchErrors(page);
+  const { days } = await mockCalendar(page, { answer: () => ({ status: 409, json: { error: BOOK_ERRORS.taken, field: 'slot' } }) });
+  // the free times asked for again after the refusal come slowly, and without the time taken
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots || ++asked === 1) return route.fallback();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ json: { calendar: true, days: [{ ...days[0], slots: days[0].slots.slice(1) }, days[1]] } });
+  });
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  await page.locator('#bSend').click();
+  await expect.poll(() => asked).toBe(2);
+  await page.locator('footer a[href="/what-we-make"]').click();
+  await page.waitForURL('**/what-we-make');
+  await page.waitForTimeout(2000);
+  await page.goBack();
+  await page.waitForURL('**/book-a-call');
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.taken);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(days[0].slots.length - 1);
+  // the refusal itself is logged by the browser as a 409; nothing else is
+  expect(errors.filter((e) => !e.includes('409 (Conflict)'))).toEqual([]);
+});
+
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {
   await page.goto('/#how');
   await page.waitForURL('**/how-it-works');
