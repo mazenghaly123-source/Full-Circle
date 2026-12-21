@@ -2,7 +2,7 @@
 // /robots.txt and the markdown catalog. All are built from src/data/site.ts and the markdown
 // registry, so they say the same things and list the same pages. Keep the three policy files
 // (robots.txt, llms.txt, ai.txt) in sync with one another: change them here, together.
-import { EMAIL, INSTAGRAM_URL, MAKE, PAGES, PHONE, PRIVATE_PATHS, SITE, WHATSAPP, type PageKey } from '../data/site';
+import { BOOKING_LENGTH, EMAIL, INSTAGRAM_URL, MAKE, PAGES, PHONE, PRIVATE_PATHS, SITE, WHATSAPP, type PageKey } from '../data/site';
 import { abs, day, link, list } from './format';
 import { listMarkdownRoutes, mdFile, renderMarkdown } from './registry';
 
@@ -15,9 +15,10 @@ const summaryOf = (k: PageKey) => PAGES[k].summary ?? PAGES[k].description;
 const facts = () => [
   `Based in ${SITE.address.street}, Cairo, Egypt.`,
   `Makes ${MAKE.map((m) => m.n.replace(' + ', ' and ').toLowerCase()).join(', ')}.`,
-  'Minimum orders from 60 pieces per colour for most products and 150 per colour for denim; knitwear is quoted per order.',
+  `Minimum orders: ${MAKE.map((m) => `${m.n.replace(' + ', ' and ').toLowerCase()} ${m.sub.replace(/^From /, 'from ').replace(' pcs', ' pieces').replace(' / ', ' per ').toLowerCase()}`).join('; ')}.`,
   'Samples take 7 to 25 days (cotton fastest, denim longest).',
   'Works with brands in the Gulf and the Middle East, Turkey and China.',
+  `A first call is free: at the floor, by phone or online, ${BOOKING_LENGTH}.`,
   'No prices are published: a first call gives a sample price and a bulk range.',
   `Contact: WhatsApp ${WHATSAPP}, phone ${PHONE}, email ${EMAIL}; hours ${SITE.hours} (Cairo).`,
 ].join(' ');
