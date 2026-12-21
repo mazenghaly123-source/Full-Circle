@@ -967,6 +967,49 @@ test.describe('accessibility', () => {
     await expect(page.getByRole('tabpanel', { name: 'Photos' })).toBeVisible();
     await expect(page.locator('.tabs2 [tabindex="0"]')).toHaveCount(1);
   });
+
+  test('book a call: the kinds say what they pick, and a day or time picked from the keyboard keeps the focus', async ({ page }) => {
+    await mockCalendar(page);
+    await page.goto('/book-a-call');
+    await expect(page.locator('#bookCal')).toBeVisible();
+    // the button's name starts with the word it shows (voice control), then what it picks
+    await page.getByRole('button', { name: 'Pick Online meeting', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bookKinds [data-kind="online"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+    // the days and times are drawn anew on each pick: the picked one still has the focus
+    const day = page.locator('#bkDays .opt').nth(1);
+    await day.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bkDays .opt').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkDays .opt').nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+  });
+
+  test('numbered buttons are read with a space, and the demo rail marks the part the order is in', async ({ page }) => {
+    await page.goto('/what-we-make');
+    await expect(page.getByRole('button', { name: '01 Denim', exact: true })).toBeVisible();
+    await page.goto('/how-it-works');
+    const rail = page.getByRole('group', { name: 'Go to a part' }).getByRole('button');
+    await expect(rail).toHaveCount(3);
+    await expect(rail.first()).toHaveAccessibleName(/^(01 )?Design$/);
+    await expect(rail.first()).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('#yoRail [aria-current]')).toHaveCount(1);
+  });
+
+  test('home: the portal demo\'s stamp is silent until the sample is approved, and its log is read out', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#pLog')).toHaveAttribute('role', 'log');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'false');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+  });
+
 });
 
 // Mazen's decisions on the site audit, part B (docs/audits/2026-10-08-site-audit.md). The parity

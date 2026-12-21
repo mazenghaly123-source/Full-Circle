@@ -22,7 +22,7 @@ import { PRIVACY } from '../data/backend';
         <h2 class="camp">{b.n}</h2>
         <p>{b.line}</p>
         <a class="btn btn-red wa-go" href={bookingHref(b)} target="_blank" rel="noopener" data-book={b.kind}>{b.go}</a>
-        <button type="button" class="btn btn-line cal-go" aria-pressed="false" aria-label={b.n} data-pick={b.kind}><span class="tk"></span>Pick</button>
+        <button type="button" class="btn btn-line cal-go" aria-pressed="false" data-pick={b.kind}><span class="tk"></span>Pick<span class="vh"> {b.n}</span></button>
       </div>
     ))}</div>
     <p class="mono dim book-how" id="bookHow" aria-live="polite">You pick the time with us on WhatsApp.</p>
