@@ -191,7 +191,7 @@ export const FAQ: [string, string][] = [
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
   ['Do you work with brands outside Egypt?', 'Yes. We work with brands in the Gulf and the Middle East, Turkey and China, and you follow every stage on the tracking page.'],
-  ['Can I visit the floor?', 'Yes. Book a visit when we schedule your first call.'],
+  ['Can I visit the floor?', 'Yes. Book a call and pick a visit to the floor.'],
 ];
 
 /**
