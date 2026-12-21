@@ -563,6 +563,20 @@ test('track: a session is kept, order updates on WhatsApp can be turned on, and 
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
+test('track: a session that ends while turning on WhatsApp updates leaves the box usable after signing in again', async ({ page }) => {
+  await mockPortal(page);
+  let refuse = true;
+  await page.route(/\/rest\/v1\/rpc\/set_updates_consent$/, (route) => (refuse ? route.fulfill({ status: 401, json: { message: 'JWT expired' } }) : route.fallback()));
+  await page.goto('/track');
+  await signInPortal(page);
+  await page.locator('#tUpdates').check();
+  await expect(page.locator('#tErr')).toHaveText('You were signed out. Sign in again');
+  refuse = false;
+  await signInPortal(page);
+  await expect(page.locator('#tUpdates')).toBeEnabled();
+  await expect(page.locator('#tUpdates')).not.toBeChecked();
+});
+
 test('track: a WhatsApp number asks for its code on WhatsApp, and says so when that is not switched on or does not go', async ({ page }) => {
   await mockPortal(page);
   // this route comes after mockPortal's, so it answers every code request: it keeps what was asked

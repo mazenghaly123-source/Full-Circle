@@ -240,7 +240,8 @@ export const trackFeature: Feature = {
       const box = e.target as HTMLInputElement, on = box.checked;
       box.disabled = true;
       let problem;
-      try { problem = await api.setUpdates(on); } catch { toLogin(api.AUTH_ERRORS.signedOut); return; }
+      // the session ended meanwhile: the box is left as it was, and usable after the next sign-in
+      try { problem = await api.setUpdates(on); } catch { box.disabled = false; box.checked = !on; toLogin(api.AUTH_ERRORS.signedOut); return; }
       box.disabled = false;
       if (problem) { box.checked = !on; toast(problem.error); return; }
       if (portal.data) portal.data.updates = on;
