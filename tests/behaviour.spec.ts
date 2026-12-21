@@ -810,6 +810,92 @@ test('a time taken while you leave the page: no error, and it is said so when yo
   expect(errors.filter((e) => !e.includes('409 (Conflict)'))).toEqual([]);
 });
 
+test('book a call: laid out as the calendar while the free times come, so nothing moves when they do', async ({ page }) => {
+  await mockCalendar(page);
+  // the free times are held until the page has been measured
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (JSON.parse(route.request().postData() ?? '{}').slots) await held;
+    await route.fallback();
+  });
+  await page.goto('/book-a-call');
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'wait');
+  await expect(page.locator('#bookKinds a[data-book]').first()).toBeHidden();
+  await expect(page.locator('#bookCal')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#bkTimes .opt.sk')).toHaveCount(16);
+  await expect(page.locator('.book-how')).toHaveText('Pick a time: it is booked on the spot, and the invite comes by email.');
+  // a kind can be picked already
+  await page.locator('#bookKinds [data-kind="phone"]').click();
+  await expect(page.locator('#bkKind')).toHaveText('Phone call');
+  const boxes = async () => Promise.all(['#bookKinds', '#bookHow', '#bookCal'].map((s) => page.locator(s).boundingBox()));
+  const [kinds, how, cal] = await boxes();
+  release();
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'on');
+  await expect(page.locator('#bkTimes .opt')).toHaveText(['09:00', '09:30', '10:00', '10:30']);
+  await expect(page.locator('#bookCal')).not.toHaveAttribute('aria-busy', /./);
+  const [kinds2, how2, cal2] = await boxes();
+  expect(kinds2).toEqual(kinds);
+  expect(how2).toEqual(how);
+  expect(cal2!.y).toBe(cal!.y);
+  await expect(page.locator('#bookKinds [data-kind="phone"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+});
+
+/** Free times like the function's, the first `minutes` past the 3 hours' notice from now (the real clock). */
+function soonDays(minutes: number) {
+  const first = Date.now() + 3 * 3600_000 + minutes * 60_000;
+  const slots = [0, 1, 2].map((i) => new Date(first + i * 30 * 60_000).toISOString());
+  return [{ date: slots[0].slice(0, 10), slots }];
+}
+
+test('a time that falls inside the 3 hours while the page sits open is called too soon, not taken', async ({ page }) => {
+  const { sent } = await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    asked++;
+    await route.fulfill({ json: { calendar: true, days } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  // twenty minutes later the first time is inside the notice (the function still offers it, as a stale page would have it)
+  await page.clock.fastForward('20:00');
+  await page.locator('#bSend').click();
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  // and the free times were asked for again
+  expect(asked).toBeGreaterThan(1);
+});
+
+test('a page left open asks for the free times again, and says why a picked time has gone', async ({ page }) => {
+  await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    // after the first time, the function leaves out the time that is now too soon
+    const now = ++asked === 1 ? days : [{ ...days[0], slots: days[0].slots.slice(1) }];
+    await route.fulfill({ json: { calendar: true, days: now } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bkTimes .opt').first().click();
+  await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#bName').focus();
+  await page.clock.fastForward('20:00');
+  await expect.poll(() => asked).toBeGreaterThan(1);
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(2);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  // said without taking the focus from the field being filled
+  await expect(page.locator('#bName')).toBeFocused();
+});
+
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {
   await page.goto('/#how');
   await page.waitForURL('**/how-it-works');

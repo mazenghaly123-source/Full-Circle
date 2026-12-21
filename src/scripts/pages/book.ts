@@ -1,7 +1,9 @@
 // Book a call: the page books on the spot (supabase/functions/book-call; the site keeps its own calendar). It
-// asks the function for the free times; once they come, the three kinds become a choice, then the day, the time
-// and the details, and "Book it" sends them. The client and staff get the invite by email. If the function cannot
-// be reached, the page stays as its markup has it: each kind opens WhatsApp with the request ready.
+// asks the function for the free times; the page is laid out as the calendar meanwhile (greyed days and times,
+// set before the first paint by the page's inline script), so nothing jumps when they come. Then the three kinds
+// are a choice, then the day, the time and the details, and "Book it" sends them. The client and staff get the
+// invite by email. If the function cannot be reached, the page goes back to its markup: each kind opens WhatsApp
+// with the request ready. A page left open asks for the free times again now and then.
 import type { Feature } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { book } from '../core/state';
@@ -10,11 +12,13 @@ import { track } from '../shell/analytics';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
 import { BOOKING, whatsappLink } from '../../data/site';
-import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
+import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
-/** The free times are fetched again when the page comes back after this long. */
+/** The free times are fetched again when the page comes back, or has been open, this long. */
 const FRESH_MS = 3 * 60_000;
+/** How often a page left open looks whether its free times are older than that. */
+const CHECK_MS = 60_000;
 /** What an error line can be about. */
 const CHECKED = ['bookKinds', 'bkTimes', 'bName', 'bPhone', 'bEmail', 'bBrand'] as const;
 const FIELD: Record<string, string> = { slot: 'bkTimes', name: 'bName', phone: 'bPhone', email: 'bEmail', brand: 'bBrand' };
@@ -23,8 +27,11 @@ const FIELDS = [['bName', 'name'], ['bPhone', 'phone'], ['bEmail', 'email'], ['b
 const kindName = (k: string) => BOOKING.find((b) => b.kind === k)?.n ?? '';
 const dayOf = (date: string): Day | undefined => book.days.find((d) => d.date === date);
 
-/** Asks the function for the free times. False when the calendar cannot be used. */
-async function fetchDays(): Promise<boolean> {
+/** Asks the function for the free times, once at a time. False when the calendar cannot be used. */
+let asking: Promise<boolean> | null = null;
+const fetchDays = (): Promise<boolean> => (asking ??= askDays().finally(() => { asking = null; }));
+
+async function askDays(): Promise<boolean> {
   try {
     const res = await fetch(`${BACKEND.functions}/book-call`, { method: 'POST', body: JSON.stringify({ slots: true }) });
     const out = await res.json();
@@ -45,6 +52,18 @@ function opt(doc: Document, label: string, value: string, on: boolean) {
   return b;
 }
 
+/** The kinds and the summary rows, from the state (also while the free times are still coming). */
+function renderKinds(doc: Document) {
+  const g = byId(doc);
+  doc.querySelectorAll<HTMLElement>('#bookKinds [data-kind]').forEach((c) => {
+    const on = c.dataset.kind === book.kind;
+    c.classList.toggle('on', on); c.querySelector('.cal-go')!.setAttribute('aria-pressed', String(on));
+  });
+  const k = g('bkKind'), w = g('bkWhen');
+  k.textContent = kindName(book.kind) || '—'; k.className = book.kind ? '' : 'empty';
+  w.textContent = book.start ? `${dayLabel(book.day)}, ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
+}
+
 /** Days, times and the summary rows, from the state. */
 function renderPicks(doc: Document) {
   const g = byId(doc);
@@ -55,22 +74,30 @@ function renderPicks(doc: Document) {
   g('bkDays').replaceChildren(...book.days.map((d) => opt(doc, dayLabel(d.date), d.date, d.date === book.day)));
   g('bkTimes').replaceChildren(...(dayOf(book.day)?.slots ?? []).map((s) => opt(doc, timeLabel(s), s, s === book.start)));
   if (keep) doc.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true });
-  doc.querySelectorAll<HTMLElement>('#bookKinds [data-kind]').forEach((c) => {
-    const on = c.dataset.kind === book.kind;
-    c.classList.toggle('on', on); c.querySelector('.cal-go')!.setAttribute('aria-pressed', String(on));
-  });
-  const k = g('bkKind'), w = g('bkWhen');
-  k.textContent = kindName(book.kind) || '—'; k.className = book.kind ? '' : 'empty';
-  w.textContent = book.start ? `${dayLabel(book.day)}, ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
+  renderKinds(doc);
+}
+
+/**
+ * The page's layout: `wait` while the free times are asked for (the calendar's, greyed), `on` when it books
+ * itself, `off` when each kind opens WhatsApp (the markup's own).
+ */
+function showMode(doc: Document, mode: 'wait' | 'on' | 'off') {
+  const g = byId(doc), cal = g('bookCal'), how = g('bookHow');
+  g('book').dataset.cal = mode;
+  cal.hidden = mode === 'off';
+  if (mode === 'wait') cal.setAttribute('aria-busy', 'true'); else cal.removeAttribute('aria-busy');
+  how.textContent = (mode === 'off' ? how.dataset.waText : how.dataset.calText) ?? '';
 }
 
 /** The calendar is on: the page books itself. */
 function showCalendar(doc: Document) {
-  const g = byId(doc);
-  g('book').dataset.cal = 'on';
-  g('bookCal').hidden = false;
-  g('bookHow').textContent = 'Pick a time: it is booked on the spot, and the invite comes by email.';
+  showMode(doc, 'on');
   renderPicks(doc);
+}
+
+/** The error line, without moving the focus (a refresh found the picked time gone while the visitor typed). */
+function say(doc: Document, msg: string, bad: string[]) {
+  book.err = msg; book.bad = bad; doc.getElementById('bErr')!.textContent = msg; markInvalid(doc, CHECKED, bad, 'bErr');
 }
 
 function showSending(doc: Document) {
@@ -92,7 +119,10 @@ function restore(doc: Document) {
   for (const [id, k] of FIELDS) (doc.getElementById(id) as HTMLInputElement).value = book[k];
   doc.getElementById('bErr')!.textContent = book.err; markInvalid(doc, CHECKED, book.bad, 'bErr');
   showSending(doc);
+  // the page's inline script leaves a page whose calendar is known alone
+  if (book.calendar !== null) doc.getElementById('book')!.setAttribute('data-known', '');
   if (book.calendar) showCalendar(doc);
+  else { showMode(doc, book.calendar === false ? 'off' : 'wait'); renderKinds(doc); }
   if (book.sent) showSent(doc);
 }
 
@@ -107,21 +137,32 @@ export const bookFeature: Feature = {
   mount(signal) {
     if (!document.getElementById('bookCal')) return;
     restore(document);
-    if (!book.sent && (book.calendar === null || Date.now() - book.fetched > FRESH_MS)) {
-      if (book.calendar === null) $('bookHow').textContent = 'Checking the calendar…';
+    /** Asks for the free times when there are none yet, or when they are old (the page was left open). */
+    const update = () => {
+      if (book.sent || book.sending || book.calendar === false) return;
+      if (book.calendar && Date.now() - book.fetched <= FRESH_MS) return;
+      const first = book.calendar === null, picked = book.start;
       fetchDays().then((ok) => {
-        book.calendar = ok;
+        // a later ask that fails keeps the times on screen: sending says what is wrong, if anything
+        if (first) book.calendar = ok; else if (!ok) return;
         if (signal.aborted) return;
-        if (ok) showCalendar(document);
-        else { $('bookHow').textContent = 'You pick the time with us on WhatsApp.'; $('book').dataset.cal = 'off'; $('bookCal').hidden = true; }
+        if (!ok) { showMode(document, 'off'); return; }
+        showCalendar(document);
+        // the picked time has gone meanwhile: said why, the focus left where it is
+        if (picked && !book.start && !book.sending) say(document, tooSoon(picked, new Date()) ? BOOK_ERRORS.soon : BOOK_ERRORS.taken, ['bkTimes']);
       });
-    }
+    };
+    update();
+    const tick = setInterval(() => { if (document.visibilityState === 'visible') update(); }, CHECK_MS);
+    signal.addEventListener('abort', () => clearInterval(tick), { once: true });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') update(); }, { signal });
 
     $('bookKinds').addEventListener('click', (e) => {
-      // once the calendar is on, the whole card picks its kind
+      // the whole card picks its kind, already while the free times are coming (not when they cannot come)
       const c = (e.target as Element).closest<HTMLElement>('[data-kind]');
-      if (!c || !book.calendar || book.sent) return;
-      vib(); book.kind = c.dataset.kind!; renderPicks(document);
+      if (!c || book.calendar === false || book.sent) return;
+      vib(); book.kind = c.dataset.kind!;
+      if (book.calendar) renderPicks(document); else renderKinds(document);
     }, { signal });
     $('bkDays').addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('.opt');
@@ -150,8 +191,15 @@ export const bookFeature: Feature = {
       vib();
       if (!book.kind) return fail(BOOK_ERRORS.kind, ['bookKinds']);
       if (!book.start) return fail(BOOK_ERRORS.slot, ['bkTimes']);
+      // the page sat open and the time is now inside the 3 hours' notice: said so, and the free times come again
+      if (tooSoon(book.start, new Date())) {
+        book.start = ''; renderPicks(document); fail(BOOK_ERRORS.soon, ['bkTimes']);
+        if (await fetchDays() && document.getElementById('bookCal')) renderPicks(document);
+        return;
+      }
       const checked = checkBooking(JSON.parse(payload('')));
       if (!checked.ok) return fail(checked.error, [FIELD[checked.field]]);
+      const start = book.start;
       book.sending = true; book.err = ''; book.bad = []; $('bErr').textContent = ''; markInvalid(document, CHECKED, [], 'bErr'); showSending(document);
       const out = await submit<{ ok: true; when: string; meet: string | null }>('book-call', $('bTs'), payload);
       book.sending = false;
@@ -160,6 +208,8 @@ export const bookFeature: Feature = {
       if (here) showSending(document);
       if (isProblem(out)) {
         const bad = out.field && FIELD[out.field] ? [FIELD[out.field]] : [];
+        // a function not yet told about the notice calls a time inside it taken: the page knows better
+        if (out.field === 'slot' && tooSoon(start, new Date())) out.error = BOOK_ERRORS.soon;
         book.err = out.error; book.bad = bad;
         // the time was just taken: the free times are fetched again, without it (and the page may change meanwhile)
         if (out.field === 'slot') { book.start = ''; await fetchDays(); here = !!document.getElementById('bookCal'); if (here) renderPicks(document); }
