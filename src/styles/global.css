@@ -958,8 +958,8 @@ main:focus,h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:foc
 @media (max-width:1020px){.mmenu{overflow-y:auto;overscroll-behavior:contain}}
 /* phones: the small links and buttons get a 44px touch area around them, which moves nothing on screen
    (accessibility pass, 21 Dec 2026): the header logo, the crumb, Contact's copy buttons, the contact links, the
-   rail under How it works' demo */
-@media (max-width:760px){
+   rail under How it works' demo; also on any touch screen, so phones held sideways keep them */
+@media (max-width:760px),(pointer:coarse){
   .hdr .word,.crumb a,.copy,a.cv,.yo-rail button{position:relative}
   .hdr .word::after,.crumb a::after,.copy::after,a.cv::after,.yo-rail button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
@@ -1410,12 +1410,48 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .bk-days .opt{flex:none}
   .bk-times{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-/* UX review (21 Dec 2026): on phones the open menu lost its Request a sample button (the rule that hides
-   the header's own red button reached it too, and the bottom bar hides while the menu is open), and its
-   WhatsApp button took the menu links' 37px type. Both buttons show again, at button size. */
+/* 21 Dec 2026, phone pass: fixes that move nothing at 1440, 390 and 375 (the menu is closed there and the
+   safe areas are zero), so the prototype needs no mirror.
+   - The phone menu's own buttons: the menu's 42px link size reached them too (a giant "WHATSAPP"), and the
+     rule that hides the header's red button on phones hid Request a sample with it, the bottom bar being
+     hidden while the menu is open, so the menu had no way to the main action */
 @media (max-width:760px){
-  .mmenu .mfoot .btn-red{display:flex}
-  .mmenu .mfoot .btn{font-size:13px!important;padding:15px 12px!important}
+  .mmenu .mfoot .btn{font-size:12px!important;padding:15px 12px!important;min-height:48px}
+  .hdr .mmenu .mfoot .btn-red{display:inline-flex}
+}
+/* - Notched phones turned sideways: with viewport-fit=cover the page runs under the notch, so the gutters and
+     the fixed bars keep clear of it */
+:root{--gut:max(clamp(16px,4.4vw,64px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+@media (max-width:760px){:root{--gut:max(18px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}}
+@media (max-width:760px){.mbar{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px))}}
+/* - Hit areas of 44px: see the accessibility pass's block above (phones and touch screens) */
+@media (max-width:760px){.yo-ticket .btn{min-height:44px}}
+/* - The bottom bar steps down while a text field has focus (scripts/shell/mbar.ts): the keyboard is up then, and the
+     bar riding on it covered the field being typed in */
+@media (max-width:760px){.mbar.show.typing{transform:translateY(160%)}}
+/* - Phones turned sideways (under 500px tall): the Home hero puts its words beside the ring, so the headline
+     and the buttons are on the first screen; How it works keeps its mark beside the steps (stacked above
+     them it left a band of 150px to read through); the consent bar and the bottom bar take less height */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1020px){
+  .hero>.wrap:not(:last-child){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:16px 20px}
+  .hero .ringwrap{order:0;justify-self:center;width:100%;max-width:min(260px,calc(100svh - 150px))!important;margin:0!important}
+  .hero h1.wide{font-size:clamp(26px,4.2vw,40px)}
+  .hero .lead{margin-top:12px}
+  .hero .cta{margin-top:16px}
+  .hero .cta .btn{flex:none}
+  .yo{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+  .yo-viz{position:sticky;top:0;height:100svh;order:0;z-index:auto;margin-inline:0;padding:68px 0 calc(78px + env(safe-area-inset-bottom,0px));background:none;border-bottom:0;justify-content:center;gap:12px}
+  .yo-inst{width:min(100%,calc(100svh - 196px))}
+  .yo-rail{width:100%}
+  .consent{grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:0;padding:10px 10px 10px 16px;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(620px,calc(100% - 20px))}
+  .consent .ic{display:none}
+  .consent p{gap:3px}
+  .consent b{font-size:18px}
+  .consent span{font-size:12.5px;line-height:1.4}
+  .consent .cbtn{grid-column:auto;flex-direction:row;gap:6px;align-self:center}
+  .consent .cbtn .btn{flex:none;min-height:44px;padding:10px 14px}
+  .mbar{left:auto;width:min(420px,calc(100% - 20px));padding:5px}
+  .mbar .btn{min-height:44px;padding:10px 12px}
 }
 /* the next step under Track's sign-in, for someone with no order yet */
 .t-none{margin:0;color:var(--cotton);font-size:14px}

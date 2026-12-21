@@ -137,6 +137,59 @@ test('phone: full-screen menu opens, closes with Escape, and the bottom bar show
   await expect(page.locator('#mbar')).toHaveClass(/show/);
 });
 
+test('phone: the menu offers Request a sample and WhatsApp as buttons of the usual size', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/about');
+  await page.locator('#burger').click();
+  for (const name of ['Request a sample', 'WhatsApp']) {
+    const btn = page.locator('.mmenu .mfoot a', { hasText: name });
+    await expect(btn).toBeVisible();
+    expect(parseFloat(await btn.evaluate((el) => getComputedStyle(el).fontSize))).toBeLessThanOrEqual(13);
+    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('phone: the bottom bar steps aside while a field is typed in', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/contact');
+  await expect(page.locator('#mbar')).toHaveClass(/show/);
+  const below = () => page.locator('#mbar').evaluate((el) => el.getBoundingClientRect().top >= innerHeight);
+  await page.locator('#cName').focus();
+  await expect(page.locator('#mbar')).toHaveClass(/typing/);
+  await expect.poll(below).toBe(true);
+  await page.locator('#cName').blur();
+  await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
+  await expect.poll(below).toBe(false);
+});
+
+// 360px is the narrowest common Android width; nothing may stick out past the screen's edge (the body clips
+// sideways, so it would be cut off rather than scroll). Runs once, from the 390 project.
+test('phone: nothing runs off the side at 360 wide, on any page', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'phone-390', 'once, on the phone project');
+  test.setTimeout(240_000);
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const routes = ['/', '/how-it-works', '/what-we-make', '/about', '/request-a-sample', '/track', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path), '/no-such-page'];
+  for (const route of routes) {
+    const page = await ctx.newPage();
+    await mockBackend(page);
+    await page.route(/\/_astro\/three\.module[^/]*\.js$/, (r) => r.fulfill({ body: 'throw new Error("3D off in this test")', contentType: 'text/javascript' }));
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const out = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      // inside a box that clips or scrolls sideways (a carousel, a photo) is fine; only the body's clip is not
+      const held = (el: Element) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)) return true; return false; };
+      return [...document.querySelectorAll('body *')].filter((el) => {
+        const s = getComputedStyle(el), b = el.getBoundingClientRect();
+        return s.display !== 'none' && s.position !== 'fixed' && b.width > 0 && (b.right > vw + 1 || b.left < -1) && !held(el);
+      }).map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
+    });
+    expect(out, route).toEqual([]);
+    await page.close();
+  }
+  await ctx.close();
+});
+
 test('desktop: the bottom bar stays out of the way', async ({ page }, info) => {
   test.skip(isPhone(info), 'desktop only');
   await page.goto('/');

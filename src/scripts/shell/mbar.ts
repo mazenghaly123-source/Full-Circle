@@ -19,6 +19,12 @@ export function updBar() {
   const past = p !== 'home' || innerWidth <= 760 || !hero || hero.getBoundingClientRect().bottom < 80;
   mbar.classList.toggle('show', past && !hdr?.classList.contains('open') && !(p === 'start' && request.sent) && !(p === 'how' && yo.visible));
 }
+// While a text field has focus the keyboard is up, and the bar riding on it would cover the field being typed
+// in: it steps down until the field lets go (a class of its own, so what the bar shows and says is kept).
+const typing = () => mbar.classList.toggle('typing', !!document.activeElement?.matches('input:not([type=checkbox],[type=radio],[type=button],[type=submit]),textarea,select'));
+document.addEventListener('focusin', typing);
+// focus has not moved on yet while it leaves, so the check waits for the move to be done
+document.addEventListener('focusout', () => setTimeout(typing));
 
 goBtn.addEventListener('click', () => {
   vib();
