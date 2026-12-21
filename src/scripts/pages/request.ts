@@ -6,7 +6,7 @@
 // (FC-####) and tells the team. The form checks the same rules first (supabase/functions/_shared/forms.ts).
 // Once sent, a button opens WhatsApp with the code, as the conversation carries on there, and two
 // optional questions (how they heard of us, where they sell) are sent on their own as they are tapped.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { picked, request } from '../core/state';
 import { arrival } from '../core/nav';
@@ -102,7 +102,7 @@ const payload = (turnstile: string): string => JSON.stringify({
   notice: NOTICE.version, source, turnstile,
 } satisfies RequestData);
 
-export const requestFeature: Feature = {
+export const requestFeature = provide('request', {
   prepare: restore,
   mount(signal) {
     if (!document.getElementById('qs')) return;
@@ -165,4 +165,4 @@ export const requestFeature: Feature = {
       focusHeading($('sentH'));
     }, { signal });
   },
-};
+});

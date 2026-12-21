@@ -1,5 +1,9 @@
 // Browser entry: loaded once, then every feature mounts on each page (see core/lifecycle.ts).
-import { start } from './core/lifecycle';
+// The features of the form, Track and How it works pages are split out (loaded with their page), so
+// Home, the landing page of most visits, downloads about half the script.
+import { start, type Lazy } from './core/lifecycle';
+// read on the first page opened, whichever it is (where the visitor came from)
+import './core/source';
 import { pointerFeature } from './shell/pointer';
 import { headerFeature } from './shell/header';
 import './shell/wipe';
@@ -8,21 +12,18 @@ import { heroMarkFeature } from './pages/hero-mark';
 import { howScrollFeature } from './pages/how-scroll';
 import { portalDemoFeature } from './pages/portal-demo';
 import { faqFeature } from './pages/faq';
-import { demoOrderFeature } from './pages/demo-order';
-import { garmentFeature } from './pages/garment';
 import { makeFeature } from './pages/make';
 import { makeRowFeature } from './pages/make-row';
-import { requestFeature } from './pages/request';
-import { trackFeature } from './pages/track';
-import { contactFeature } from './pages/contact';
-import { bookFeature } from './pages/book';
 import { revealFeature } from './shell/reveal';
 import { dotsFeature } from './shell/dots';
 import { imagesFeature } from './shell/images';
 import { mbarFeature } from './shell/mbar';
 import { analyticsFeature } from './shell/analytics';
-import { ROUTES } from '../data/site';
+import { initPrefetch } from './shell/prefetch';
+import { ROUTES, type PageKey } from '../data/site';
 import { decode } from './core/util';
+
+const lazy = (name: string, pages: PageKey[], load: () => Promise<unknown>): Lazy => ({ lazy: name, pages, load });
 
 // Links from the single-file prototype (/#how, /#cat-denim) land on the real pages.
 const old = decode(location.hash.slice(1));
@@ -31,7 +32,7 @@ if (location.pathname === '/' && old) {
   else if (old.startsWith('cat-')) location.replace(`${ROUTES.make}#${old}`);
 }
 
-start([
+const warm = start([
   pointerFeature,
   headerFeature,
   heroRingFeature,
@@ -39,17 +40,18 @@ start([
   howScrollFeature,
   portalDemoFeature,
   faqFeature,
-  demoOrderFeature,
-  garmentFeature,
+  lazy('demo-order', ['how'], () => import('./pages/demo-order')),
+  lazy('garment', ['how'], () => import('./pages/garment')),
   makeFeature,
   makeRowFeature,
-  requestFeature,
-  trackFeature,
-  contactFeature,
-  bookFeature,
+  lazy('request', ['start'], () => import('./pages/request')),
+  lazy('track', ['track'], () => import('./pages/track')),
+  lazy('contact', ['contact'], () => import('./pages/contact')),
+  lazy('book', ['book'], () => import('./pages/book')),
   revealFeature,
   dotsFeature,
   imagesFeature,
   mbarFeature,
   analyticsFeature,
 ]);
+initPrefetch(warm);

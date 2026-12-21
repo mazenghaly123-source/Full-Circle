@@ -2,8 +2,7 @@
 // Build and Launch, step by step on the mark's own arcs as you scroll. Production waits at the sample
 // until it is approved, and once the order has gone all the way round the arcs close into the mark.
 import { navigate } from 'astro:transitions/client';
-import type { Feature } from '../core/lifecycle';
-import { later } from '../core/lifecycle';
+import { later, provide } from '../core/lifecycle';
 import { $, byId, pad, rm, toast, vib } from '../core/util';
 import { yo } from '../core/state';
 import { ARCS, DEMO_GATE, DEMO_PRODUCTS, DEMO_STEPS, ROUTES } from '../../data/site';
@@ -136,7 +135,7 @@ function restore(doc: Document) {
   paint(doc, shown);
 }
 
-export const demoOrderFeature: Feature = {
+export const demoOrderFeature = provide('demo-order', {
   prepare: restore,
   mount(signal) {
     if (!document.getElementById('yo')) return;
@@ -189,4 +188,4 @@ export const demoOrderFeature: Feature = {
     if (yo.here === 6 && yo.ok && yo.units < 300) yoUnits();
     later(signal, yoMeasure, 50);
   },
-};
+});

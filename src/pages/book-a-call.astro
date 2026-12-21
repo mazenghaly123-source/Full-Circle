@@ -65,4 +65,8 @@ import { LIMITS } from '../../supabase/functions/_shared/forms';
   </dl>
   <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={WHATSAPP_URL} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
 </section>
+{/* this page's own feature, split out of the main script (see how-it-works.astro) */}
+<script>
+  import '../scripts/pages/book';
+</script>
 </Base>

@@ -1,5 +1,5 @@
 // Contact: copy buttons and the message form, which posts to the submit-contact Edge Function.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { $, focusHeading, markInvalid, toast } from '../core/util';
 import { source } from '../core/source';
 import { isProblem, submit } from '../core/send';
@@ -28,7 +28,7 @@ function restore(doc: Document) {
   showSending(doc);
 }
 
-export const contactFeature: Feature = {
+export const contactFeature = provide('contact', {
   prepare: restore,
   mount(signal) {
     const form = document.getElementById('cForm') as HTMLFormElement | null; if (!form) return;
@@ -62,4 +62,4 @@ export const contactFeature: Feature = {
       focusHeading($('cDoneH'));
     }, { signal });
   },
-};
+});

@@ -4,7 +4,7 @@
 // where each is, the decision waiting on them, the stage photos and the approval log. Approve, Ask
 // for changes and Request a photo go to checked database functions that write the log. Approving
 // does not move the stage (docs/adr/0005): the order says so until staff move it on.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, pad, ring, rm, toast, vib } from '../core/util';
 import { STAGES } from '../../data/site';
 import { bindPhoto, isLoaded } from '../shell/images';
@@ -167,7 +167,7 @@ function restore(doc: Document) {
   tView(doc);
 }
 
-export const trackFeature: Feature = {
+export const trackFeature = provide('track', {
   prepare: restore,
   mount(signal) {
     if (!document.getElementById('tLogin')) return;
@@ -312,5 +312,5 @@ export const trackFeature: Feature = {
     $('tOut').addEventListener('click', () => toLogin(), { signal });
     $('tAll').addEventListener('click', showList, { signal });
   },
-};
+});
 
