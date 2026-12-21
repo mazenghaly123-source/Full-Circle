@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { REQUEST_QUESTIONS, ROUTES, WHATSAPP_URL } from '../data/site';
-import { FOLLOW_UP, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { FOLLOW_UP, LIMITS, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
 ---
 <Base page="start">
@@ -27,12 +27,12 @@ import { PRIVACY } from '../data/backend';
       <div id="srows">{[...REQUEST_QUESTIONS, REQUEST_ALSO].map((q) => <div class="srow"><span class="dim">{q.summary}</span><span class="empty">—</span></div>)}</div>
       <div class="form-box" style="display:grid;gap:12px">
         <label class="mono dim flabel" for="fBrand">Brand name</label>
-        <input class="field" id="fBrand" placeholder="Brand name" autocomplete="organization">
+        <input class="field" id="fBrand" maxlength={LIMITS.brand} placeholder="Brand name" autocomplete="organization">
         <label class="mono dim flabel" for="fContact">Email or WhatsApp</label>
-        <input class="field" id="fContact" placeholder="Email or WhatsApp" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <input class="field" id="fContact" maxlength={LIMITS.contact} placeholder="Email or WhatsApp" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
         <div class="wa-opt" id="waOpt" hidden><span class="dim">{NOTICE.whatsappReply}</span><label class="check"><input type="checkbox" id="fWaUpdates"><span>{NOTICE.whatsappUpdates}</span></label></div>
         <label class="mono dim flabel" for="fNote">Notes (optional)</label>
-        <textarea class="field" id="fNote" placeholder="Anything we should know (optional)" style="min-height:64px"></textarea>
+        <textarea class="field" id="fNote" maxlength={LIMITS.note} placeholder="Anything we should know (optional)" style="min-height:64px"></textarea>
         <div class="ts" id="rTs"></div>
         <button class="btn btn-red" id="send">Request a sample</button>
         <span class="mono errline" id="err" role="alert"></span>

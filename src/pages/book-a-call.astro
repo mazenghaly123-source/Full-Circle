@@ -10,6 +10,7 @@ import Icon from '../components/Icon.astro';
 import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, WHATSAPP_URL, bookingHref } from '../data/site';
 import { BOOKING_NOTICE } from '../../supabase/functions/_shared/booking';
 import { PRIVACY } from '../data/backend';
+import { LIMITS } from '../../supabase/functions/_shared/forms';
 ---
 <Base page="book">
 <PageHero crumb="Book a call" title="Book a call." lead="Thirty minutes with us, at the floor, on the phone or online. The first call is free." light="radial-gradient(40% 50% at 80% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 20% 90%,#243E8F,transparent 72%)" wide />
@@ -39,15 +40,15 @@ import { PRIVACY } from '../data/backend';
         <div id="bkRows"><div class="srow"><span class="dim">How</span><span class="empty" id="bkKind">—</span></div><div class="srow"><span class="dim">When</span><span class="empty" id="bkWhen">—</span></div></div>
         <div class="form-box" style="display:grid;gap:12px">
           <label class="mono dim flabel" for="bName">Your name</label>
-          <input class="field" id="bName" placeholder="Your name" autocomplete="name" autocapitalize="words">
+          <input class="field" id="bName" maxlength={LIMITS.name} placeholder="Your name" autocomplete="name" autocapitalize="words">
           <label class="mono dim flabel" for="bPhone">WhatsApp</label>
-          <input class="field" id="bPhone" type="tel" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">
+          <input class="field" id="bPhone" maxlength={LIMITS.contact} type="tel" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">
           <label class="mono dim flabel" for="bEmail">Email</label>
-          <input class="field" id="bEmail" placeholder="Email, for the invite" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <input class="field" id="bEmail" maxlength={LIMITS.contact} placeholder="Email, for the invite" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
           <label class="mono dim flabel" for="bBrand">Brand name</label>
-          <input class="field" id="bBrand" placeholder="Brand name" autocomplete="organization">
+          <input class="field" id="bBrand" maxlength={LIMITS.brand} placeholder="Brand name" autocomplete="organization">
           <label class="mono dim flabel" for="bNote">What it's about (optional)</label>
-          <textarea class="field" id="bNote" placeholder="The product, the quantity (optional)" style="min-height:64px"></textarea>
+          <textarea class="field" id="bNote" maxlength={LIMITS.note} placeholder="The product, the quantity (optional)" style="min-height:64px"></textarea>
           <div class="ts" id="bTs"></div>
           <button class="btn btn-red" id="bSend">Book it</button>
           <span class="mono errline" id="bErr" role="alert"></span>

@@ -130,6 +130,14 @@ test('the Worker: one address per page, www, plain http, workers.dev, a trailing
     ['https://fullcircle-co.com/index.html', 'https://fullcircle-co.com/'],
     ['https://fullcircle-co.com/about.html', 'https://fullcircle-co.com/about'],
     ['https://fullcircle-co.com/about/index.html', 'https://fullcircle-co.com/about'],
+    // in one hop, never a chain: the query kept, slashes and .html in any order, several slashes
+    ['https://fullcircle-co.com/about.html/', 'https://fullcircle-co.com/about'],
+    ['https://fullcircle-co.com/index.html/', 'https://fullcircle-co.com/'],
+    ['https://fullcircle-co.com/about/index.html/', 'https://fullcircle-co.com/about'],
+    ['https://fullcircle-co.com/contact//', 'https://fullcircle-co.com/contact'],
+    ['https://fullcircle-co.com/request-a-sample/?product=Denim&also=Branding', 'https://fullcircle-co.com/request-a-sample?product=Denim&also=Branding'],
+    ['http://www.fullcircle-co.com/about.html?x=1#team', 'https://fullcircle-co.com/about?x=1#team'],
+    ['https://fullcircle-co.com/about.md/', 'https://fullcircle-co.com/about.md'],
   ];
   for (const [from, to] of cases) {
     const res = await go(from);
@@ -137,6 +145,10 @@ test('the Worker: one address per page, www, plain http, workers.dev, a trailing
     expect(res.headers.get('location'), from).toBe(to);
   }
   expect((await go('https://www.fullcircle-co.com/about', 'HEAD')).status).toBe(301);
+  // every redirect lands where no other one would send it on
+  for (const [, to] of cases) expect((await go(to)).status, to).not.toBe(301);
+  // a form post is never redirected (it would lose its body)
+  expect((await go('https://www.fullcircle-co.com/about/', 'POST')).status).not.toBe(301);
   // already there, a preview build's own address, a markdown file and a preflight: served as they are
   for (const url of ['https://fullcircle-co.com/', 'https://fullcircle-co.com/about', 'https://abc123-full-circle.mazenghaly123.workers.dev/about', 'https://fullcircle-co.com/about.md'])
     expect((await go(url)).status, url).not.toBe(301);

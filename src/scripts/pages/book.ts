@@ -155,13 +155,15 @@ export const bookFeature: Feature = {
       book.sending = true; book.err = ''; book.bad = []; $('bErr').textContent = ''; markInvalid(document, CHECKED, [], 'bErr'); showSending(document);
       const out = await submit<{ ok: true; when: string; meet: string | null }>('book-call', $('bTs'), payload);
       book.sending = false;
-      const here = !!document.getElementById('bookCal');
+      // the visitor may have gone to another page meanwhile: the state is kept, and shown when they come back
+      let here = !!document.getElementById('bookCal');
       if (here) showSending(document);
       if (isProblem(out)) {
         const bad = out.field && FIELD[out.field] ? [FIELD[out.field]] : [];
-        // the time was just taken: the free times are fetched again, without it
-        if (out.field === 'slot') { book.start = ''; await fetchDays(); if (here) renderPicks(document); }
-        if (here) fail(out.error, bad); else { book.err = out.error; book.bad = bad; }
+        book.err = out.error; book.bad = bad;
+        // the time was just taken: the free times are fetched again, without it (and the page may change meanwhile)
+        if (out.field === 'slot') { book.start = ''; await fetchDays(); here = !!document.getElementById('bookCal'); if (here) renderPicks(document); }
+        if (here) fail(out.error, bad);
         return;
       }
       book.sent = true; book.when = out.when; book.meet = out.meet;

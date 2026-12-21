@@ -30,6 +30,8 @@ const portal = {
   fresh: 0,
   /** a call to the server is under way: the buttons wait */
   busy: false,
+  /** the orders could not be loaded: the list says so, with a way to try again */
+  failed: false,
 };
 const LOGIN_LEAD = 'Sign in with the email or WhatsApp on your order, or the email on your request.';
 
@@ -101,7 +103,8 @@ function renderLogin(doc: Document) {
 function renderList(doc: Document) {
   const g = byId(doc), d = portal.data;
   g('tWho').textContent = d?.brand ? 'Signed in / ' + d.brand : 'Signed in';
-  g('tList').innerHTML = !d ? '<p class="mono dim" style="margin:0;padding:18px 0">Loading your orders</p>'
+  g('tList').innerHTML = !d && portal.failed ? '<p class="dim" style="margin:0;padding:18px 0">Could not load your orders. <button class="btn" id="tRetry" style="padding:0;text-decoration:underline;text-underline-offset:4px">Try again</button></p>'
+    : !d ? '<p class="mono dim" style="margin:0;padding:18px 0">Loading your orders</p>'
     : !d.orders.length && !d.requests.length ? '<p class="dim" style="margin:0;padding:18px 0">No orders on this account yet. Once we start one, it shows here.</p>'
     : d.requests.map((r) => `<div class="ord req"><span class="code">${esc(r.code)}</span><span>${esc(r.product)}<br><span class="mono dim">Sample request</span></span><span class="mono">Sent ${new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}</span><span class="mono dim">${esc(REQUEST_LINE[r.status] ?? '')}</span><span></span></div>`).join('')
     + d.orders.map((o) => `<button class="ord" data-o="${o.id}"><span class="code">${esc(o.code)}</span><span>${esc(o.name)}<br><span class="mono dim">${esc(o.summary ?? o.product)}</span></span><span class="mono">${pad(o.stage)} / ${stage(o.stage).n}</span><span class="mono ${need(o).kind === 'open' ? 'need' : 'dim'}">${esc(needLine(o))}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('');
@@ -171,13 +174,16 @@ export const trackFeature: Feature = {
     restore(document);
     const live = () => !signal.aborted;
     const bindPhotos = () => $('oPhotos').querySelectorAll<HTMLImageElement>('img').forEach(bindPhoto);
-    const bindList = () => $('tList').querySelectorAll<HTMLElement>('.ord[data-o]').forEach((b) => b.addEventListener('click', () => openOrder(+b.dataset.o!), { signal }));
+    const bindList = () => {
+      $('tList').querySelectorAll<HTMLElement>('.ord[data-o]').forEach((b) => b.addEventListener('click', () => openOrder(+b.dataset.o!), { signal }));
+      document.getElementById('tRetry')?.addEventListener('click', () => { portal.failed = false; renderList(document); bindList(); reload(); }, { signal });
+    };
     bindList(); bindPhotos();
     const busy = (on: boolean) => { portal.busy = on; if (live()) { renderLogin(document); if (order()) { for (const id of ['oApprove', 'oChanges']) $<HTMLButtonElement>(id).disabled = on; } } };
 
     /** Back to the sign-in, with a line saying why (the session ended). */
     const toLogin = (msg = '') => {
-      api.signOut(); portal.data = null; portal.cur = null; portal.view = 'login'; portal.codeStep = false; portal.code = ''; portal.err = msg; portal.bad = [];
+      api.signOut(); portal.data = null; portal.failed = false; portal.cur = null; portal.view = 'login'; portal.codeStep = false; portal.code = ''; portal.err = msg; portal.bad = [];
       if (!live()) return;
       renderLogin(document); tView(document); focusHeading($('tTitle'));
     };
@@ -191,9 +197,11 @@ export const trackFeature: Feature = {
         portal.data = await api.load();
       } catch (e) {
         if (e instanceof api.SignedOut) { toLogin(api.AUTH_ERRORS.signedOut); return false; }
-        if (live()) toast('Could not reach Full Circle. Try again');
+        portal.failed = true;
+        if (live()) { toast('Could not reach Full Circle. Try again'); if (!portal.data) { renderList(document); bindList(); } }
         return false;
       }
+      portal.failed = false;
       const o = order();
       portal.fresh = o && before.size ? o.order_events.filter((e) => !before.has(e.id)).length : 0;
       if (portal.view === 'order' && !o) portal.view = 'orders';
@@ -240,7 +248,8 @@ export const trackFeature: Feature = {
       const box = e.target as HTMLInputElement, on = box.checked;
       box.disabled = true;
       let problem;
-      try { problem = await api.setUpdates(on); } catch { toLogin(api.AUTH_ERRORS.signedOut); return; }
+      // the session ended meanwhile: the box is left as it was, and usable after the next sign-in
+      try { problem = await api.setUpdates(on); } catch { box.disabled = false; box.checked = !on; toLogin(api.AUTH_ERRORS.signedOut); return; }
       box.disabled = false;
       if (problem) { box.checked = !on; toast(problem.error); return; }
       if (portal.data) portal.data.updates = on;
@@ -290,7 +299,7 @@ export const trackFeature: Feature = {
       setErr(''); busy(true);
       const problem = await api.verifyCode(portal.who, code);
       if (problem) { busy(false); return setErr(problem.error, 'tCode'); }
-      portal.codeStep = false; portal.code = ''; portal.data = null; portal.view = 'orders';
+      portal.codeStep = false; portal.code = ''; portal.data = null; portal.failed = false; portal.view = 'orders';
       busy(false);
       if (!live()) return;
       showList(); toast('Signed in');

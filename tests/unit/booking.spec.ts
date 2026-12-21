@@ -100,3 +100,18 @@ test('the calendar invite: the time in UTC, the text escaped, long lines folded'
   // a folded line goes on after a space, and reads back whole
   expect(f.replace(/\r\n /g, '')).toContain('DESCRIPTION:Line one\\, with a comma\\; and more\\nLine two Line one');
 });
+
+test('the calendar invite: lines are folded at 75 octets, never inside a character (emoji, Arabic)', () => {
+  // what staff get carries the name, the brand and the note as typed
+  const description = 'Laila 👋🏽 Brand, ' + 'ليلى للأزياء '.repeat(8) + '🧵'.repeat(40);
+  const f = inviteFile({ id: 3, kind: 'online', start: '2026-11-16T08:30:00.000Z', end: '2026-11-16T09:00:00.000Z', title: `Online meeting: ${'جينز 🔥 '.repeat(6)}`, description }, new Date('2026-11-09T10:00:00Z'));
+  const bytes = (s: string) => new TextEncoder().encode(s).length;
+  for (const l of f.split('\r\n')) {
+    expect(bytes(l), l).toBeLessThanOrEqual(75);
+    expect(l, 'no half of a character').not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/);
+  }
+  // unfolded, the text reads back exactly as typed
+  const unfolded = f.replace(/\r\n /g, '');
+  expect(unfolded).toContain(`DESCRIPTION:${description.replace(/,/g, '\\,')}\r\n`);
+  expect(unfolded).toContain(`SUMMARY:Online meeting: ${'جينز 🔥 '.repeat(6)}\r\n`);
+});

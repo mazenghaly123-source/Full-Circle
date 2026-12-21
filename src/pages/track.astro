@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { ROUTES, STAGES, ring } from '../data/site';
-import { NOTICE } from '../../supabase/functions/_shared/forms';
+import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 
 // order ring: stage labels just outside the ring
 const oLabels = STAGES.map((g, i) => {
@@ -20,7 +20,7 @@ const oLabels = STAGES.map((g, i) => {
       <h2 class="camp" id="tLoginH">Sign in</h2>
       <div id="tA" style="display:grid;gap:12px">
         <label class="mono dim flabel" for="tId">Email or WhatsApp number</label>
-        <input class="field" id="tId" placeholder="Email or WhatsApp number" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        <input class="field" id="tId" maxlength={LIMITS.contact} placeholder="Email or WhatsApp number" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
         <button class="btn btn-red" id="tSendCode">Send me a code</button>
         <p class="t-none">No order yet? <a href={ROUTES.start}>Request a sample</a></p>
       </div>

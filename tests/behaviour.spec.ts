@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, postedData, signInPortal, watchErrors } from './helpers';
-import { ERRORS, NOTICE } from '../supabase/functions/_shared/forms';
+import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
 import { LANDINGS } from '../src/data/site';
@@ -616,6 +616,43 @@ test('track: a session is kept, order updates on WhatsApp can be turned on, and 
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
+test('track: a session that ends while turning on WhatsApp updates leaves the box usable after signing in again', async ({ page }) => {
+  await mockPortal(page);
+  let refuse = true;
+  await page.route(/\/rest\/v1\/rpc\/set_updates_consent$/, (route) => (refuse ? route.fulfill({ status: 401, json: { message: 'JWT expired' } }) : route.fallback()));
+  await page.goto('/track');
+  await signInPortal(page);
+  await page.locator('#tUpdates').check();
+  await expect(page.locator('#tErr')).toHaveText('You were signed out. Sign in again');
+  refuse = false;
+  await signInPortal(page);
+  await expect(page.locator('#tUpdates')).toBeEnabled();
+  await expect(page.locator('#tUpdates')).not.toBeChecked();
+});
+
+test('track: orders that cannot be loaded say so and can be tried again; an account with none says that', async ({ page }) => {
+  await mockPortal(page);
+  let down = true, none = false;
+  await page.route(/\/rest\/v1\/orders\?/, (route) => (down ? route.fulfill({ status: 503, json: {} }) : none ? route.fulfill({ json: [] }) : route.fallback()));
+  const signIn = async () => {
+    await page.locator('#tId').fill('laila@demo.test');
+    await page.locator('#tSendCode').click();
+    await page.locator('#tCode').fill('123456');
+    await page.locator('#tVerify').click();
+  };
+  await page.goto('/track');
+  await signIn();
+  // never "Loading" for good: the list says it could not, with a way to try again
+  await expect(page.locator('#tList')).toContainText('Could not load your orders.');
+  down = false;
+  await page.locator('#tRetry').click();
+  await expect(page.locator('#tList .ord')).toHaveCount(3);
+  none = true;
+  await page.locator('#tOut').click();
+  await signIn();
+  await expect(page.locator('#tList')).toHaveText('No orders on this account yet. Once we start one, it shows here.');
+});
+
 test('track: a WhatsApp number asks for its code on WhatsApp, and says so when that is not switched on or does not go', async ({ page }) => {
   await mockPortal(page);
   // this route comes after mockPortal's, so it answers every code request: it keeps what was asked
@@ -743,6 +780,34 @@ test('a time taken meanwhile is said so, and the free times come again without i
   await page.locator('#bSend').click();
   await expect(page.locator('#bSentLine')).toContainText('See you at the floor in Gisr El Suez.');
   expect(sent).toHaveLength(2);
+});
+
+test('a time taken while you leave the page: no error, and it is said so when you come back', async ({ page }) => {
+  const errors = watchErrors(page);
+  const { days } = await mockCalendar(page, { answer: () => ({ status: 409, json: { error: BOOK_ERRORS.taken, field: 'slot' } }) });
+  // the free times asked for again after the refusal come slowly, and without the time taken
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots || ++asked === 1) return route.fallback();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ json: { calendar: true, days: [{ ...days[0], slots: days[0].slots.slice(1) }, days[1]] } });
+  });
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  await page.locator('#bSend').click();
+  await expect.poll(() => asked).toBe(2);
+  await page.locator('footer a[href="/what-we-make"]').click();
+  await page.waitForURL('**/what-we-make');
+  await page.waitForTimeout(2000);
+  await page.goBack();
+  await page.waitForURL('**/book-a-call');
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.taken);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(days[0].slots.length - 1);
+  // the refusal itself is logged by the browser as a 409; nothing else is
+  expect(errors.filter((e) => !e.includes('409 (Conflict)'))).toEqual([]);
 });
 
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {
@@ -1408,6 +1473,26 @@ test.describe('the forms send to the backend', () => {
     await expect(page.locator('#cErr')).toHaveText(ERRORS.failed);
     await expect(page.locator('#cForm')).toBeVisible();
     await expect(page.locator('#cMsg')).toHaveValue('Hello');
+  });
+
+  test('no field takes more than the function accepts, so a long answer is never turned away with the wrong line', async ({ page }) => {
+    const fields: [string, string[]][] = [
+      ['/request-a-sample', ['fBrand:brand', 'fContact:contact', 'fNote:note']],
+      ['/contact', ['cName:name', 'cReach:contact', 'cMsg:message']],
+      ['/track', ['tId:contact']],
+      ['/book-a-call', ['bName:name', 'bPhone:contact', 'bEmail:contact', 'bBrand:brand', 'bNote:note']],
+    ];
+    for (const [route, ids] of fields) {
+      await page.goto(route);
+      for (const f of ids) {
+        const [id, limit] = f.split(':') as [string, keyof typeof LIMITS];
+        await expect(page.locator(`#${id}`), id).toHaveAttribute('maxlength', String(LIMITS[limit]));
+      }
+    }
+    // typed or pasted past the limit, the field keeps what the function takes, emoji and Arabic included
+    await page.goto('/request-a-sample');
+    await page.locator('#fBrand').fill('ليلى & Co 🧵 '.repeat(30));
+    expect((await page.locator('#fBrand').inputValue()).length).toBeLessThanOrEqual(LIMITS.brand);
   });
 
   test('both forms carry the privacy line, and the privacy notice opens', async ({ page }) => {
