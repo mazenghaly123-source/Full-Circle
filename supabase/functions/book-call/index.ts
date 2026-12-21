@@ -6,7 +6,7 @@
 // BookingData (_shared/booking.ts): checks it and the Turnstile token, checks the time is still free, saves the
 //   booking (one booking per time, held by the database too), and emails the client a confirmation and staff an
 //   alert, each with the calendar invite attached. Answers with the time in words.
-import { BOOKING_NOTICE, BOOKING_RULES, BOOK_ERRORS, FLOOR, KIND_TITLES, checkBooking, endOf, freeDays, inviteFile, isFree, whenText, type Busy } from '../_shared/booking.ts';
+import { BOOKING_NOTICE, BOOKING_RULES, BOOK_ERRORS, FLOOR, KIND_TITLES, MEET_URL, checkBooking, endOf, freeDays, inviteFile, isFree, whenText, type Busy } from '../_shared/booking.ts';
 import { clientBookingEmail, staffBookingEmail } from '../_shared/emails.ts';
 import { ERRORS } from '../_shared/forms.ts';
 import { crash, db, human, later, preflight, refuse, reply, sendEmail, staffEmails } from '../_shared/server.ts';
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     return crash('insert booking', err, ERRORS.failed);
   }
 
-  const when = whenText(b.start), meet: string | null = null;
+  const when = whenText(b.start), meet = b.kind === 'online' ? MEET_URL : null;
   later((async () => {
     const reach = b.whatsapp ?? b.phone;
     const invite = (title: string, description: string) => ({
@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     });
     const toClient = await sendEmail({
       to: [b.email], ...clientBookingEmail({ ...b, when, meet }),
-      attachments: [invite(`${KIND_TITLES[b.kind]} with Full Circle`, b.kind === 'phone' ? `We call you on ${reach}.` : b.kind === 'online' ? 'We send the video link on WhatsApp before the call.' : 'At the floor, Gisr El Suez, Cairo.')],
+      attachments: [invite(`${KIND_TITLES[b.kind]} with Full Circle`, b.kind === 'phone' ? `We call you on ${reach}.` : b.kind === 'online' ? (meet ? `Join the call: ${meet}` : 'We send the video link on WhatsApp before the call.') : 'At the floor, Gisr El Suez, Cairo.')],
     });
     if (toClient.status !== 'sent') console.error('[booking email to client]', toClient.status, toClient.detail);
     const toStaff = await sendEmail({

@@ -153,6 +153,12 @@ export function checkBooking(d: Partial<BookingData>): Checked<BookingData & { k
 export const KIND_TITLES = { visit: 'Visit at the floor', phone: 'Phone call', online: 'Online meeting' } as const;
 /** Where a visit is. */
 export const FLOOR = 'Full Circle, Gisr El Suez, Cairo';
+/**
+ * Mazen's fixed video link for online meetings (a Google Meet room), sent in the invite and the confirmation.
+ * Null until he gives one, and the link goes on WhatsApp instead. [PLACEHOLDER: fixed Google Meet link, e.g.
+ * 'https://meet.google.com/abc-defg-hij'] (docs/placeholders.md)
+ */
+export const MEET_URL: string | null = null;
 
 const icsTime = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const icsText = (t: string) => t.replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
