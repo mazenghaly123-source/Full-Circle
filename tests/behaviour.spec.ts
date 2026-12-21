@@ -711,6 +711,73 @@ test('track: a WhatsApp number asks for its code on WhatsApp, and says so when t
   expect(asked).toHaveLength(2);
 });
 
+test('track: the code can be sent again after a minute, and WhatsApp is there for trouble', async ({ page }) => {
+  const { calls } = await mockPortal(page);
+  const codes = () => calls.filter((c) => c.fn === 'auth/otp');
+  await page.clock.install();
+  await page.goto('/track');
+  await page.locator('#tId').fill('laila@demo.test');
+  await page.locator('#tSendCode').click();
+  await expect(page.locator('#tLoginH')).toHaveText('Enter the code');
+  const resend = page.locator('#tResend');
+  await expect(resend).toBeDisabled();
+  await expect(resend).toHaveText(/^Resend code in \d+s$/);
+  const help = page.locator('#tHelp');
+  await expect(help).toBeVisible();
+  await expect(help).toHaveAttribute('target', '_blank');
+  expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe("Hi Full Circle, I can't sign in to Track (laila@demo.test).");
+  await page.clock.fastForward('01:01');
+  await expect(resend).toHaveText('Resend code');
+  await page.locator('#tCode').fill('12');
+  await resend.click();
+  await expect.poll(() => codes().length).toBe(2);
+  expect(codes()[1].body).toMatchObject({ email: 'laila@demo.test', create_user: false });
+  await expect(page.locator('#tCode')).toBeFocused();
+  await expect(page.locator('#tCode')).toHaveValue('');
+  await expect(resend).toBeDisabled();
+  // the new code signs in
+  await page.locator('#tCode').fill('123456');
+  await page.locator('#tVerify').click();
+  await expect(page.locator('#tOrders')).toBeVisible();
+});
+
+test.describe('track, from New York', () => {
+  test.use({ timezoneId: 'America/New_York' });
+  test('track: the log reads in Cairo time, wherever the client is', async ({ page }) => {
+    await mockPortal(page);
+    await page.goto('/track');
+    await signInPortal(page);
+    await page.locator('#tList .ord').first().click();
+    await page.locator('.tabs2 [data-tab="log"]').click();
+    await expect(page.locator('.log2 thead th').first()).toHaveText('Cairo time');
+    // the first entry, 2 October at 10:00 UTC: 13:00 in Cairo (summer time), 06:00 in New York
+    await expect(page.locator('#oLog tr').last().locator('td').first()).toHaveText('02 Oct 13:00');
+  });
+});
+
+test('contact: an email or number typed wrong is said when the field is left, and the line goes once it is fixed', async ({ page }) => {
+  await page.goto('/contact');
+  const reach = page.locator('#cReach');
+  // left empty: nothing said yet
+  await reach.focus();
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
+  await reach.fill('sara@kind');
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('Check the email or WhatsApp number');
+  await expect(reach).toHaveAttribute('aria-invalid', 'true');
+  await expect(reach).toHaveAttribute('aria-describedby', 'cErr');
+  // the focus stays where the visitor went
+  await expect(page.locator('#cMsg')).toBeFocused();
+  await reach.fill('sara@kind.studio');
+  await expect(page.locator('#cErr')).toHaveText('');
+  await expect(reach).not.toHaveAttribute('aria-invalid', /./);
+  // a number is fine too
+  await reach.fill('0101 143 5406');
+  await page.locator('#cName').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
+});
+
 test('contact: copy, and the form checks before sending', async ({ page }) => {
   await page.goto('/contact');
   await page.locator('#cForm button[type=submit]').click();
@@ -840,6 +907,92 @@ test('a time taken while you leave the page: no error, and it is said so when yo
   await expect(page.locator('#bkTimes .opt')).toHaveCount(days[0].slots.length - 1);
   // the refusal itself is logged by the browser as a 409; nothing else is
   expect(errors.filter((e) => !e.includes('409 (Conflict)'))).toEqual([]);
+});
+
+test('book a call: laid out as the calendar while the free times come, so nothing moves when they do', async ({ page }) => {
+  await mockCalendar(page);
+  // the free times are held until the page has been measured
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (JSON.parse(route.request().postData() ?? '{}').slots) await held;
+    await route.fallback();
+  });
+  await page.goto('/book-a-call');
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'wait');
+  await expect(page.locator('#bookKinds a[data-book]').first()).toBeHidden();
+  await expect(page.locator('#bookCal')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#bkTimes .opt.sk')).toHaveCount(16);
+  await expect(page.locator('.book-how')).toHaveText('Pick a time: it is booked on the spot, and the invite comes by email.');
+  // a kind can be picked already
+  await page.locator('#bookKinds [data-kind="phone"]').click();
+  await expect(page.locator('#bkKind')).toHaveText('Phone call');
+  const boxes = async () => Promise.all(['#bookKinds', '#bookHow', '#bookCal'].map((s) => page.locator(s).boundingBox()));
+  const [kinds, how, cal] = await boxes();
+  release();
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'on');
+  await expect(page.locator('#bkTimes .opt')).toHaveText(['09:00', '09:30', '10:00', '10:30']);
+  await expect(page.locator('#bookCal')).not.toHaveAttribute('aria-busy', /./);
+  const [kinds2, how2, cal2] = await boxes();
+  expect(kinds2).toEqual(kinds);
+  expect(how2).toEqual(how);
+  expect(cal2!.y).toBe(cal!.y);
+  await expect(page.locator('#bookKinds [data-kind="phone"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+});
+
+/** Free times like the function's, the first `minutes` past the 3 hours' notice from now (the real clock). */
+function soonDays(minutes: number) {
+  const first = Date.now() + 3 * 3600_000 + minutes * 60_000;
+  const slots = [0, 1, 2].map((i) => new Date(first + i * 30 * 60_000).toISOString());
+  return [{ date: slots[0].slice(0, 10), slots }];
+}
+
+test('a time that falls inside the 3 hours while the page sits open is called too soon, not taken', async ({ page }) => {
+  const { sent } = await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    asked++;
+    await route.fulfill({ json: { calendar: true, days } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  // twenty minutes later the first time is inside the notice (the function still offers it, as a stale page would have it)
+  await page.clock.fastForward('20:00');
+  await page.locator('#bSend').click();
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  // and the free times were asked for again
+  expect(asked).toBeGreaterThan(1);
+});
+
+test('a page left open asks for the free times again, and says why a picked time has gone', async ({ page }) => {
+  await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    // after the first time, the function leaves out the time that is now too soon
+    const now = ++asked === 1 ? days : [{ ...days[0], slots: days[0].slots.slice(1) }];
+    await route.fulfill({ json: { calendar: true, days: now } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bkTimes .opt').first().click();
+  await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#bName').focus();
+  await page.clock.fastForward('20:00');
+  await expect.poll(() => asked).toBeGreaterThan(1);
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(2);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  // said without taking the focus from the field being filled
+  await expect(page.locator('#bName')).toBeFocused();
 });
 
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {

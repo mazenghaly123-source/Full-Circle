@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
-  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
+  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, TRACK_HELP, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
 } from '../data/site';
 import { abs, b, day, h2, h3, link, list, ordered, page, table } from './format';
 import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
@@ -185,6 +185,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
       'Sign in with the email or WhatsApp on your order, or the email on your request.',
       h2('Sign in'),
       ordered(['Email or WhatsApp number: Send me a code', '6-digit code: Sign in']),
+      `Resend code. Trouble? ${link('WhatsApp us', TRACK_HELP(''))}`,
       `No order yet? ${link('Request a sample', abs(site, ROUTES.start))}`,
     ],
   },

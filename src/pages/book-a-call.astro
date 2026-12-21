@@ -11,6 +11,11 @@ import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, WHATSAPP_URL, bookingHref } from
 import { BOOKING_NOTICE } from '../../supabase/functions/_shared/booking';
 import { PRIVACY } from '../data/backend';
 import { LIMITS } from '../../supabase/functions/_shared/forms';
+
+const WA_TEXT = 'You pick the time with us on WhatsApp.';
+const CAL_TEXT = 'Pick a time: it is booked on the spot, and the invite comes by email.';
+// the greyed days and times shown while the free times are asked for: a full week and a full day
+const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ length: 16 });
 ---
 <Base page="book">
 <PageHero crumb="Book a call" title="Book a call." lead="Thirty minutes with us, at the floor, on the phone or online. The first call is free." light="radial-gradient(40% 50% at 80% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 20% 90%,#243E8F,transparent 72%)" wide />
@@ -26,14 +31,14 @@ import { LIMITS } from '../../supabase/functions/_shared/forms';
         <button type="button" class="btn btn-line cal-go" aria-pressed="false" data-pick={b.kind}><span class="tk"></span>Pick<span class="vh"> {b.n}</span></button>
       </div>
     ))}</div>
-    <p class="mono dim book-how" id="bookHow" aria-live="polite">You pick the time with us on WhatsApp.</p>
+    <p class="mono dim book-how" id="bookHow" aria-live="polite" data-cal-text={CAL_TEXT} data-wa-text={WA_TEXT}>{WA_TEXT}</p>
 
     <div class="start bk" id="bookCal" hidden>
       <div class="bk-pick">
         <div class="q"><div class="q-h"><span class="mono" id="bk-day">02 / Day</span><span class="mono dim">Cairo time</span></div>
-          <div class="opts bk-days" id="bkDays" role="group" aria-labelledby="bk-day"></div></div>
+          <div class="opts bk-days" id="bkDays" role="group" aria-labelledby="bk-day">{SKELETON_DAYS.map(() => <span class="opt sk" aria-hidden="true">Sun 16 Nov</span>)}</div></div>
         <div class="q"><div class="q-h"><span class="mono" id="bk-time">03 / Time</span><span class="mono dim">{BOOKING_LENGTH}</span></div>
-          <div class="opts bk-times" id="bkTimes" role="group" aria-labelledby="bk-time"></div></div>
+          <div class="opts bk-times" id="bkTimes" role="group" aria-labelledby="bk-time">{SKELETON_TIMES.map(() => <span class="opt sk" aria-hidden="true">10:30</span>)}</div></div>
       </div>
       <aside class="summary bk-box" id="bkBox">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="mono">Your call</span><span class="mono dim" id="bkLen">{BOOKING_LENGTH}</span></div>
@@ -58,6 +63,17 @@ import { LIMITS } from '../../supabase/functions/_shared/forms';
       </aside>
     </div>
   </div>
+  <script is:inline>
+    // Before the first paint: with scripts on, the page is laid out as the calendar while it asks for the free
+    // times (greyed days and times), so nothing jumps when they come. scripts/pages/book.ts takes over from here
+    // and, if the calendar cannot be reached, goes back to the WhatsApp buttons. A page already known is left alone.
+    (function () {
+      var b = document.getElementById('book');
+      if (!b || b.hasAttribute('data-known')) return;
+      var h = document.getElementById('bookHow'), c = document.getElementById('bookCal');
+      b.dataset.cal = 'wait'; c.hidden = false; c.setAttribute('aria-busy', 'true'); h.textContent = h.dataset.calText;
+    })();
+  </script>
   <dl class="kv2 book-kv">
     <dt>Length</dt><dd>{BOOKING_LENGTH}</dd>
     <dt>Hours</dt><dd>{SITE.hours}, Cairo time</dd>

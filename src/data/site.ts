@@ -10,6 +10,8 @@ import type { IconName } from './icons';
 export const whatsappLink = (text: string) => `https://wa.me/201011435406?text=${encodeURIComponent(text)}`;
 export const WHATSAPP_URL = whatsappLink('Hi Full Circle, I found you through your website.');
 export const WHATSAPP = '+20 101 143 5406';
+/** Track's sign-in, for someone whose code does not come: a WhatsApp message with the email or number they typed. */
+export const TRACK_HELP = (id: string) => whatsappLink(`Hi Full Circle, I can't sign in to Track${id.trim() ? ` (${id.trim()})` : ''}.`);
 export const PHONE = '+20 2 2698 7277';
 export const PHONE_URL = 'tel:+20226987277';
 export const EMAIL = 'fullcircleworks.co@gmail.com';
