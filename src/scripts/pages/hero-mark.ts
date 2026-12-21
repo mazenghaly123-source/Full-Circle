@@ -16,8 +16,16 @@ import { arrival } from '../core/nav';
 import { WIPE_CLEAR_MS } from '../shell/wipe';
 import type { MeshData } from './hero-mesh.worker';
 
-let gl = false;
-try { const c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { /* no WebGL */ }
+/** Whether the browser can draw WebGL, asked once and only on Home (a test context is costly to set up, and
+ *  the other pages have no use for it). */
+let glFound: boolean | undefined;
+function hasGL() {
+  if (glFound === undefined) {
+    glFound = false;
+    try { const c = document.createElement('canvas'); glFound = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { /* no WebGL */ }
+  }
+  return glFound;
+}
 
 let ready = false, failed = false, started = false, building: Promise<void> | null = null;
 let canvas: HTMLCanvasElement | null = null, rw: HTMLElement | null = null;
@@ -26,7 +34,7 @@ let io: IntersectionObserver | null = null, loop: () => void = () => {};
 let listen: (signal: AbortSignal) => void = () => {};
 
 function ensureBuilt() {
-  if (!gl) return Promise.resolve();
+  if (!hasGL()) return Promise.resolve();
   building ??= build().catch((err) => { console.warn('[hero mark] 3D unavailable, showing the flat mark', err); failed = true; });
   return building;
 }
@@ -184,7 +192,7 @@ export const heroMarkFeature: Feature = {
     if (ready) { attach(wrap, signal); return; }
     // no WebGL, or the 3D mark already failed: the flat mark draws itself (again on each visit,
     // as the prototype's CSS sweep restarted whenever Home came back)
-    if (!gl || failed) { wrap.classList.remove('m3wait'); return; }
+    if (!hasGL() || failed) { wrap.classList.remove('m3wait'); return; }
     // wait briefly for three.js, otherwise draw the flat mark; once it has arrived, wait for the build
     if (!canvas) canvas = wrap.querySelector('canvas.mark3');
     wrap.classList.add('m3wait');

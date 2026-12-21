@@ -39,21 +39,6 @@ const arcPaths = markArcPaths(sprite);
       <svg class="heromark" viewBox="0 0 256.86 262.30" aria-hidden="true"><use href="#fc-mark"/></svg>
       <canvas class="mark3" id="mark3" aria-hidden="true"></canvas>
     </div>
-    <script is:inline>
-      // before the first paint, as in the prototype: hold the flat mark back while the 3D one loads,
-      // and with reduced motion show the ring complete
-      (function () {
-        if (document.readyState !== 'loading') return; // after a page swap the scripts handle it
-        var w = document.currentScript.previousElementSibling;
-        if (!w || !w.classList.contains('ringwrap')) return;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          w.querySelector('#heroArc').style.strokeDashoffset = '14';
-          w.querySelectorAll('#heroLabels text').forEach(function (t) { t.classList.add('on'); });
-          var d = w.querySelector('#heroDot'); d.setAttribute('cx', '200'); d.setAttribute('cy', '50');
-        }
-        try { var c = document.createElement('canvas'); if (c.getContext('webgl2') || c.getContext('webgl')) w.classList.add('m3wait'); } catch (e) {}
-      })();
-    </script>
   </div>
   <div class="wrap">
     <div class="facts">
@@ -64,6 +49,24 @@ const arcPaths = markArcPaths(sprite);
     </div>
   </div>
 </section>
+<script is:inline>
+  // before the first paint, as in the prototype: hold the flat mark back while the 3D one loads,
+  // and with reduced motion show the ring complete. (After the hero, not inside it: setting up the
+  // WebGL test takes a while, and the browser may paint during it; a hero painted before its facts
+  // row had arrived then jumped up as the row came in.)
+  (function () {
+    if (document.readyState !== 'loading') return; // after a page swap the scripts handle it
+    var s = document.currentScript.previousElementSibling;
+    var w = s && s.querySelector('.ringwrap');
+    if (!w) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      w.querySelector('#heroArc').style.strokeDashoffset = '14';
+      w.querySelectorAll('#heroLabels text').forEach(function (t) { t.classList.add('on'); });
+      var d = w.querySelector('#heroDot'); d.setAttribute('cx', '200'); d.setAttribute('cy', '50');
+    }
+    try { var c = document.createElement('canvas'); if (c.getContext('webgl2') || c.getContext('webgl')) w.classList.add('m3wait'); } catch (e) {}
+  })();
+</script>
 
 <section class="wrap sec" id="who">
   <div class="sh"><h2 class="camp wide">Where is your brand?</h2></div>
