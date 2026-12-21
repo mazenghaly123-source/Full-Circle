@@ -1461,4 +1461,10 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 /* the next step under Track's sign-in, for someone with no order yet */
 .t-none{margin:0;color:var(--cotton);font-size:14px}
 .t-none a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+/* 21 Dec 2026: Track's step 2 can send the code again (after a minute, as Auth allows) and points to WhatsApp */
+.t-help{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.t-link{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--bone);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+.t-help a{display:inline-flex;align-items:center;min-height:44px}
+.t-link:disabled{cursor:default;color:var(--dim);text-decoration-color:var(--line)}
+.t-link:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
 /* ===== end approved changes ===== */

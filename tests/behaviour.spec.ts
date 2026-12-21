@@ -679,6 +679,50 @@ test('track: a WhatsApp number asks for its code on WhatsApp, and says so when t
   expect(asked).toHaveLength(2);
 });
 
+test('track: the code can be sent again after a minute, and WhatsApp is there for trouble', async ({ page }) => {
+  const { calls } = await mockPortal(page);
+  const codes = () => calls.filter((c) => c.fn === 'auth/otp');
+  await page.clock.install();
+  await page.goto('/track');
+  await page.locator('#tId').fill('laila@demo.test');
+  await page.locator('#tSendCode').click();
+  await expect(page.locator('#tLoginH')).toHaveText('Enter the code');
+  const resend = page.locator('#tResend');
+  await expect(resend).toBeDisabled();
+  await expect(resend).toHaveText(/^Resend code in \d+s$/);
+  const help = page.locator('#tHelp');
+  await expect(help).toBeVisible();
+  await expect(help).toHaveAttribute('target', '_blank');
+  expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe("Hi Full Circle, I can't sign in to Track (laila@demo.test).");
+  await page.clock.fastForward('01:01');
+  await expect(resend).toHaveText('Resend code');
+  await page.locator('#tCode').fill('12');
+  await resend.click();
+  await expect.poll(() => codes().length).toBe(2);
+  expect(codes()[1].body).toMatchObject({ email: 'laila@demo.test', create_user: false });
+  await expect(page.locator('#tCode')).toBeFocused();
+  await expect(page.locator('#tCode')).toHaveValue('');
+  await expect(resend).toBeDisabled();
+  // the new code signs in
+  await page.locator('#tCode').fill('123456');
+  await page.locator('#tVerify').click();
+  await expect(page.locator('#tOrders')).toBeVisible();
+});
+
+test.describe('track, from New York', () => {
+  test.use({ timezoneId: 'America/New_York' });
+  test('track: the log reads in Cairo time, wherever the client is', async ({ page }) => {
+    await mockPortal(page);
+    await page.goto('/track');
+    await signInPortal(page);
+    await page.locator('#tList .ord').first().click();
+    await page.locator('.tabs2 [data-tab="log"]').click();
+    await expect(page.locator('.log2 thead th').first()).toHaveText('Cairo time');
+    // the first entry, 2 October at 10:00 UTC: 13:00 in Cairo (summer time), 06:00 in New York
+    await expect(page.locator('#oLog tr').last().locator('td').first()).toHaveText('02 Oct 13:00');
+  });
+});
+
 test('contact: copy, and the form checks before sending', async ({ page }) => {
   await page.goto('/contact');
   await page.locator('#cForm button[type=submit]').click();
