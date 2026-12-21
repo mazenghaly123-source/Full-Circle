@@ -51,7 +51,9 @@ function localWithSubsets() {
 export default defineConfig({
   // the live domain (for the sitemap and canonical URLs)
   site: 'https://fullcircle-co.com',
-  prefetch: true,
+  // page changes feel instant: a page is fetched when a mouse rests on its link or the link gets focus (the
+  // ClientRouter's own default, said here); scripts/shell/prefetch.ts adds a finger's touch
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // about.html rather than about/index.html: Workers then serves /about without a redirect to /about/
   build: { format: 'file' },
   vite: {
@@ -59,7 +61,23 @@ export default defineConfig({
     resolve: { alias: [{ find: /^three$/, replacement: fileURLToPath(new URL('./src/scripts/vendor/three.module.ts', import.meta.url)) }] },
     // Phones on iOS 15–17 are still common and need -webkit-backdrop-filter (header, phone bar,
     // demo ticket). With Vite's default targets (Safari 16.4+) the CSS minifier drops it.
-    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15', 'ios15'] },
+    build: {
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari15', 'ios15'],
+      // The main script's own modules in one file and the data it shares with the admin in another, so a page
+      // loads a few files, not one per module (the page features split out are each a file of their own,
+      // scripts/core/lifecycle.ts). The admin (which also gets Astro's prefetch script) must never load the shell,
+      // whose modules bind the site's own page.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'common', priority: 2, test: /src[\\/]data[\\/](site|project|backend)\.ts|_shared[\\/](forms|booking)\.ts|astro[\\/]dist[\\/](prefetch[\\/]|virtual-modules[\\/]prefetch)/ },
+              { name: 'shell', priority: 1, test: /src[\\/]scripts[\\/](shell[\\/]|core[\\/](util|state|nav|lifecycle|source)\.ts)|src[\\/]data[\\/](mark|analytics)\.ts/ },
+            ],
+          },
+        },
+      },
+    },
   },
   fonts: [
     { provider: localWithSubsets(), name: 'Saira Condensed', cssVariable: '--font-saira-condensed', fallbacks: ['Arial Narrow', 'sans-serif'], options: fontsource('@fontsource/saira-condensed', [600, 700], SUBSETS) },

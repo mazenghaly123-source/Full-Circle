@@ -78,7 +78,8 @@ function paintCounts(root: ParentNode) {
     root.querySelectorAll<HTMLElement>(`[data-count="${k}"]`).forEach((c) => {
       c.innerHTML = n ? `${red ? '<span class="mk mk-us" aria-hidden="true"></span>' : ''}${n}` : '';
       const host = c.closest<HTMLElement>('a,button');
-      host?.setAttribute('aria-label', `${host.dataset.label}${n ? `, ${n} ${said[k]}` : ''}`);
+      // the name starts with what the item shows (its label, then the count), as a speech user would say it
+      host?.setAttribute('aria-label', `${host.dataset.label}${n ? ` ${n} ${said[k]}` : ''}`);
     });
   }
 }

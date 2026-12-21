@@ -4,7 +4,7 @@
 // are a choice, then the day, the time and the details, and "Book it" sends them. The client and staff get the
 // invite by email. If the function cannot be reached, the page goes back to its markup: each kind opens WhatsApp
 // with the request ready. A page left open asks for the free times again now and then.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { book } from '../core/state';
 import { source } from '../core/source';
@@ -132,7 +132,7 @@ const payload = (turnstile: string): string => JSON.stringify({
   notice: BOOKING_NOTICE.version, source, turnstile,
 } satisfies BookingData);
 
-export const bookFeature: Feature = {
+export const bookFeature = provide('book', {
   prepare: restore,
   mount(signal) {
     if (!document.getElementById('bookCal')) return;
@@ -224,4 +224,4 @@ export const bookFeature: Feature = {
       focusHeading($('bSentH'));
     }, { signal });
   },
-};
+});

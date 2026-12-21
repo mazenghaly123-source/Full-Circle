@@ -185,4 +185,10 @@ const parts = [
   </div>
 </section>
 <CtaBand title="See it on your order." text="Every client gets a tracking page with the stage, the next decision and photos on request."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.track} class="btn btn-line" style="padding:16px 22px">See the portal</a></div></CtaBand>
+{/* this page's own features, split out of the main script (scripts/core/lifecycle.ts): loaded with the
+    page, so they are in when it mounts */}
+<script>
+  import '../scripts/pages/demo-order';
+  import '../scripts/pages/garment';
+</script>
 </Base>

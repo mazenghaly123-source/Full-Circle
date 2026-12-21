@@ -1467,4 +1467,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .t-help a{display:inline-flex;align-items:center;min-height:44px}
 .t-link:disabled{cursor:default;color:var(--dim);text-decoration-color:var(--line)}
 .t-link:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
+/* phones: a control that takes keyboard focus, or that a link jumps to the end of, is kept clear of the bottom bar
+   (its height plus its gap; the bar steps down while a text field is in use) */
+@media (max-width:760px){html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* ===== end approved changes ===== */

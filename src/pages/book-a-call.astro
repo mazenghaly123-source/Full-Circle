@@ -81,4 +81,8 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
   </dl>
   <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={WHATSAPP_URL} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
 </section>
+{/* this page's own feature, split out of the main script (see how-it-works.astro) */}
+<script>
+  import '../scripts/pages/book';
+</script>
 </Base>

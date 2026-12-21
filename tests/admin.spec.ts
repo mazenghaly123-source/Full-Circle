@@ -65,6 +65,8 @@ test('admin: the inbox, marking replied, and converting a request into an order'
   await signInAdmin(page);
   await expect(page.locator('#main h1')).toHaveText('Inbox');
   await expect(page.locator(isPhone(info) ? '.tabbar [data-count="inbox"]' : '.side [data-count="inbox"]')).toHaveText('3');
+  // its name starts with what it shows, as a speech user would say it
+  await expect(page.locator(isPhone(info) ? '.tabbar [data-nav="inbox"]' : '.side [data-nav="inbox"]')).toHaveAccessibleName('Inbox 3 new');
   await page.locator('.li', { hasText: 'Atelier Sahel' }).click();
   await expect(page.locator('#detail h2')).toHaveText('Atelier Sahel');
   await expect(page.locator('#detail')).toContainText('Raw selvedge, two washes');
