@@ -35,5 +35,7 @@ goBtn.addEventListener('click', () => {
 });
 
 export const mbarFeature: Feature = {
-  mount() { updGo(); updBar(); },
+  // typing is checked again on each page: a field that leaves with its page need not send a focusout (iOS,
+  // where a tapped link takes no focus)
+  mount() { typing(); updGo(); updBar(); },
 };

@@ -70,6 +70,22 @@ test.describe('every page', () => {
   }
 });
 
+// The preloads lean on astro.config.mjs recording each file's subset (localWithSubsets): without it Astro
+// silently preloads nothing, or every subset again.
+test('the first screen preloads its latin faces only', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the same markup at every size; run once');
+  await page.goto('/');
+  const preloads = await page.evaluate(() => {
+    const faces = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule);
+    return [...document.querySelectorAll<HTMLLinkElement>('link[rel=preload][as=font]')].map((l) => {
+      const face = faces.find((f) => f.style.getPropertyValue('src').includes(new URL(l.href).pathname));
+      const range = face?.style.getPropertyValue('unicode-range') ?? '?';
+      return `${face?.style.getPropertyValue('font-family').replace(/"/g, '')} ${face?.style.getPropertyValue('font-weight')} ${!range ? 'all' : /U\+0-FF\b|U\+0000-00FF/i.test(range) ? 'latin' : range}`;
+    }).sort();
+  });
+  expect(preloads).toEqual(['Geist 400 latin', 'Geist 500 latin', 'IBM Plex Mono 400 latin', 'Microgramma D Extended 700 all']);
+});
+
 test('client-side navigation runs the ring wipe, keeps the shell and updates the page', async ({ page }, info) => {
   const errors = watchErrors(page);
   await page.goto('/');
@@ -160,6 +176,22 @@ test('phone: the bottom bar steps aside while a field is typed in', async ({ pag
   await page.locator('#cName').blur();
   await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
   await expect.poll(below).toBe(false);
+});
+
+test('phone: the bottom bar comes back on the next page when a field had the focus as the page changed', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/contact');
+  await page.locator('#cName').focus();
+  await expect(page.locator('#mbar')).toHaveClass(/typing/);
+  // as on iOS, where a tapped link takes no focus: the field goes with the old page, and a browser need not
+  // send a focusout for a field taken out of the page (none is let through here)
+  await page.evaluate(() => {
+    addEventListener('focusout', (e) => e.stopImmediatePropagation(), true);
+    (document.querySelector('.foot a[href="/about"]') as HTMLElement).click();
+  });
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('#mbar')).toHaveClass(/show/);
+  await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
 });
 
 // 360px is the narrowest common Android width; nothing may stick out past the screen's edge (the body clips
