@@ -1,7 +1,7 @@
 // Booking a call (supabase/functions/_shared/booking.ts): the free times worked out from the calendar's
 // booked times, Cairo time all year, the checks on a booking, its emails and its calendar invite.
 import { expect, test } from '@playwright/test';
-import { BOOK_ERRORS, checkBooking, dayShort, endOf, freeDays, inviteFile, isFree, timeShort, whenShort, whenText, zoned } from '../../supabase/functions/_shared/booking';
+import { BOOK_ERRORS, checkBooking, dayShort, endOf, freeDays, inviteFile, isFree, slotRefusal, timeShort, tooSoon, whenShort, whenText, zoned } from '../../supabase/functions/_shared/booking';
 import { clientBookingEmail, staffBookingEmail } from '../../supabase/functions/_shared/emails';
 
 const cairo = (s: string) => new Date(`${s}+02:00`);
@@ -47,6 +47,18 @@ test('a time is bookable only on the grid, in the hours, ahead and free', () => 
   expect(isFree(at('2026-11-13T08:00:00Z'), now, [])).toBe(false); // a Friday
   expect(isFree(at('2026-11-09T08:00:00Z'), now, [{ start: cairo('2026-11-09T10:00:00'), end: cairo('2026-11-09T11:00:00') }])).toBe(false);
   expect(endOf(at('2026-11-09T08:00:00Z'))).toBe(at('2026-11-09T08:30:00Z'));
+});
+
+test('a time refused says why: too soon once inside the 3 hours, taken when booked', () => {
+  // the page was opened at 8:00 and 11:00 picked; at 8:30 it is inside the notice
+  const later = cairo('2026-11-08T08:30:00'), eleven = at('2026-11-08T09:00:00Z');
+  expect(tooSoon(eleven, cairo('2026-11-08T08:00:00'))).toBe(false);
+  expect(tooSoon(eleven, later)).toBe(true);
+  expect(slotRefusal(eleven, later, [])).toBe(BOOK_ERRORS.soon);
+  expect(slotRefusal(at('2026-11-08T08:00:00Z'), later, [])).toBe(BOOK_ERRORS.soon); // already gone
+  const monday = at('2026-11-09T08:00:00Z');
+  expect(slotRefusal(monday, later, [])).toBeNull();
+  expect(slotRefusal(monday, later, [{ start: cairo('2026-11-09T10:00:00'), end: cairo('2026-11-09T10:30:00') }])).toBe(BOOK_ERRORS.taken);
 });
 
 test('the time in words is Cairo time', () => {

@@ -79,6 +79,13 @@ export function freeDays(now: Date, busy: Busy[], r: Rules = BOOKING_RULES): Day
 export const isFree = (start: string, now: Date, busy: Busy[], r: Rules = BOOKING_RULES) =>
   freeDays(now, busy, r).some((d) => d.slots.includes(start));
 
+/** Whether a start time has fallen inside the notice (3 hours), as one does on a page left open. */
+export const tooSoon = (start: string, now: Date, r: Rules = BOOKING_RULES) => Date.parse(start) < now.getTime() + r.noticeHours * 3600_000;
+
+/** Why a start time cannot be booked now (the error line), or null when it can. */
+export const slotRefusal = (start: string, now: Date, busy: Busy[], r: Rules = BOOKING_RULES): string | null =>
+  tooSoon(start, now, r) ? BOOK_ERRORS.soon : isFree(start, now, busy, r) ? null : BOOK_ERRORS.taken;
+
 /** The end of a meeting that starts at `start`. */
 export const endOf = (start: string, r: Rules = BOOKING_RULES) => new Date(new Date(start).getTime() + r.minutes * 60000).toISOString();
 
@@ -118,6 +125,7 @@ export const BOOK_ERRORS = {
   kind: 'Pick how we meet',
   slot: 'Pick a day and a time',
   taken: 'That time was just taken. Pick another',
+  soon: 'That time is too soon now. Pick another',
   name: 'Add your name',
   phone: 'Add a WhatsApp or phone number',
   email: 'Add your email: the invite goes there',
