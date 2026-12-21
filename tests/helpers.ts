@@ -6,6 +6,7 @@ import { NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
 import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, ring, sampleLine } from '../src/data/site';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../src/data/mark';
 import { ICONS, iconSvg, type IconName } from '../src/data/icons';
+import { GOOGLE_BUSINESS_URL, real } from '../src/data/placeholders';
 
 export const PROTOTYPE = pathToFileURL(resolve('prototype/index.html')).href;
 
@@ -102,6 +103,8 @@ const REDESIGN = {
   // after the SEO audit (9 Nov 2026): the plain line, the address, the footer's search pages
   plain: PLAIN_LINE,
   street: SITE.address.street,
+  // Contact's Map link, once the Google Business Profile is real (src/data/placeholders.ts)
+  map: real(GOOGLE_BUSINESS_URL),
   tagline: SITE.description,
   landings: LANDINGS.map((l) => ({ path: l.path, crumb: l.crumb })),
   // What we make's cards that link to their search page (9 Nov 2026), by card
@@ -314,6 +317,10 @@ export async function approvePrototype(page: Page) {
       const byB = (root: Element, start: string) => [...root.querySelectorAll('b')].find((e) => e.textContent!.startsWith(start))!;
       [...home.querySelectorAll('.contact > div')].find((d) => d.textContent!.includes('Studio + floor'))!.querySelector('b')!.textContent = `${re.street}, Cairo`;
       byB(pg('contact'), 'Cairo, Egypt / visits').textContent = `${re.street}, Cairo / visits by appointment`;
+      if (re.map) {
+        const where = byB(pg('contact'), `${re.street}, Cairo / visits`);
+        where.outerHTML = `<span>${where.outerHTML}<a class="copy" href="${re.map}" target="_blank" rel="noopener">Map <span aria-hidden="true">↗</span></a></span>`;
+      }
       document.querySelector('.foot-grid > div:first-child p')!.textContent = re.tagline;
       document.querySelector('.foot-bottom span')!.textContent = `Full Circle / ${re.street}, Cairo, Egypt`;
       [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Clients')!
