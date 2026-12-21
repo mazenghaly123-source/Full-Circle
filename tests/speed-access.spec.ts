@@ -119,11 +119,12 @@ test.describe('access', () => {
     test.skip(!isPhone(info), 'the bottom bar is on phones');
     await page.goto('/what-we-make');
     await expect(page.locator('#mbar')).toHaveClass(/show/);
-    // the button sits in the screen but under the bar: focus brings it up above the bar
+    // the button sits in the screen but under the bar: focus brings it up above the bar (a smooth scroll; the
+    // bar's place is where it rests, as it may still be sliding in)
     const btn = page.locator('.mcat .mfoot .btn-red').nth(1);
     await btn.evaluate((el) => window.scrollTo({ top: scrollY + el.getBoundingClientRect().bottom - innerHeight + 16, behavior: 'instant' }));
+    expect(await btn.evaluate((el) => el.getBoundingClientRect().bottom > document.getElementById('mbar')!.offsetTop)).toBe(true);
     await btn.focus();
-    const [bottom, barTop] = await btn.evaluate((el) => [el.getBoundingClientRect().bottom, document.getElementById('mbar')!.getBoundingClientRect().top]);
-    expect(bottom).toBeLessThanOrEqual(barTop);
+    await expect.poll(() => btn.evaluate((el) => document.getElementById('mbar')!.offsetTop - el.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 });
