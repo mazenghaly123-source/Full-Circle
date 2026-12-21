@@ -967,6 +967,64 @@ test.describe('accessibility', () => {
     await expect(page.getByRole('tabpanel', { name: 'Photos' })).toBeVisible();
     await expect(page.locator('.tabs2 [tabindex="0"]')).toHaveCount(1);
   });
+
+  test('book a call: the kinds say what they pick, and a day or time picked from the keyboard keeps the focus', async ({ page }) => {
+    await mockCalendar(page);
+    await page.goto('/book-a-call');
+    await expect(page.locator('#bookCal')).toBeVisible();
+    // the button's name starts with the word it shows (voice control), then what it picks
+    await page.getByRole('button', { name: 'Pick Online meeting', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bookKinds [data-kind="online"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+    // the days and times are drawn anew on each pick: the picked one still has the focus
+    const day = page.locator('#bkDays .opt').nth(1);
+    await day.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bkDays .opt').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkDays .opt').nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+  });
+
+  test('numbered buttons are read with a space, and the demo rail marks the part the order is in', async ({ page }) => {
+    await page.goto('/what-we-make');
+    await expect(page.getByRole('button', { name: '01 Denim', exact: true })).toBeVisible();
+    await page.goto('/how-it-works');
+    const rail = page.getByRole('group', { name: 'Go to a part' }).getByRole('button');
+    await expect(rail).toHaveCount(3);
+    await expect(rail.first()).toHaveAccessibleName(/^(01 )?Design$/);
+    await expect(rail.first()).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('#yoRail [aria-current]')).toHaveCount(1);
+  });
+
+  test('home: the portal demo\'s stamp is silent until the sample is approved, and its log is read out', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#pLog')).toHaveAttribute('role', 'log');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'false');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('phone: small links and buttons answer a finger within 44px', async ({ page }, info) => {
+    test.skip(!isPhone(info), 'phone only');
+    // the point 21px above or below the control's centre still lands on it
+    const reaches = (sel: string) => page.locator(sel).first().evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return [y - 21, y + 21].every((py) => { const hit = document.elementFromPoint(x, py); return !!hit && (hit === el || el.contains(hit)); });
+    });
+    await page.goto('/about');
+    expect(await reaches('.crumb a')).toBe(true);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    expect(await page.locator('.hdr .word').evaluate((el) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [y - 21, y + 21].every((py) => el.contains(document.elementFromPoint(x, py))); })).toBe(true);
+    await page.goto('/contact');
+    expect(await reaches('button.copy')).toBe(true);
+  });
 });
 
 // Mazen's decisions on the site audit, part B (docs/audits/2026-10-08-site-audit.md). The parity
@@ -1013,6 +1071,17 @@ test.describe('approved changes', () => {
     await expect(err).toHaveText('Pick the brand stage and a product');
     await expect(err).toHaveCSS('color', 'rgb(232, 226, 216)');
     expect(await err.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
+  });
+
+  test('no small red text: About\'s gaps and Home\'s open step are Bone with the red dot', async ({ page }) => {
+    await page.goto('/about');
+    const gap = page.locator('.links i').first();
+    await expect(gap).toHaveCSS('color', 'rgb(232, 226, 216)');
+    expect(await gap.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
+    await page.goto('/');
+    const n = page.locator('#steps .step.on .n');
+    await expect(n).toHaveCSS('color', 'rgb(232, 226, 216)');
+    expect(await n.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
   });
 
   test('track: the decision label carries the red dot only while a decision is waiting', async ({ page }) => {

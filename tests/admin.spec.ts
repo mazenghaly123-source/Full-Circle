@@ -12,6 +12,9 @@ test('admin: staff sign in by code; someone not on the team is told so', async (
   await page.goto('/admin');
   await expect(page).toHaveTitle('Studio OS / Full Circle');
   expect(await page.locator('meta[name=robots]').getAttribute('content')).toBe('noindex,nofollow');
+  // the sign-in is the page's main area (a landmark for screen readers)
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.getByRole('main')).toHaveAttribute('id', 'signin');
   await page.getByRole('button', { name: 'Send me a code' }).click();
   await expect(page.locator('#si-err')).toHaveText('Add your work email');
   await page.locator('#si-e').fill('someone@x.test');

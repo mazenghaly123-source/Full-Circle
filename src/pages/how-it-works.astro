@@ -161,8 +161,8 @@ const parts = [
       </div>
       <div class="yo-fc"><span class="mono">01 · 02 · 03</span><b>Full<br>circle</b><span class="mono dim">Next drop starts here</span></div>
     </div>
-    <div class="yo-rail" id="yoRail" style={cols}>{steps.map((s, p) => (
-      <button aria-label={`${pad(p + 1)} ${ARCS[p].n}: go to ${ARCS[p].n}`}><span class="nm"><b>{pad(p + 1)}</b>{ARCS[p].n}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
+    <div class="yo-rail" id="yoRail" role="group" aria-label="Go to a part" style={cols}>{steps.map((s, p) => (
+      <button><span class="nm"><b>{pad(p + 1)}</b><span class="vh"> </span>{ARCS[p].n}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
     ))}</div>
     <div class="yo-now mono" id="yoNow"></div>
   </aside>

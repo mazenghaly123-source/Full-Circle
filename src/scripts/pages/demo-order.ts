@@ -104,7 +104,7 @@ function yoRender(doc: Document) {
   const lit = (j: number) => (done || j < a ? 'on' : j === a ? 'cur' : '');
   const seg = (row: Element) => [...row.children].forEach((part, p) => [...part.querySelectorAll('i')].forEach((el, k) => { el.className = lit(DEMO_STEPS.findIndex((d) => d.part === p) + k); }));
   seg(g('yoSegs')); seg(g('yoRail'));
-  [...g('yoRail').children].forEach((b, p) => b.classList.toggle('here', !done && p === step.part));
+  [...g('yoRail').children].forEach((b, p) => { const here = !done && p === step.part; b.classList.toggle('here', here); if (here) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   g('yoNow').innerHTML = done ? '<b>Full circle</b>' : w ? '<b>Waiting at the sample</b> / approve to release bulk' : `<b>${pad(step.part + 1)} ${ARCS[step.part].n}</b> / ${step.n}`;
   g('yoStage').textContent = done ? 'Full circle' : `${ARCS[step.part].n} / ${step.n}${w ? ' (waiting)' : ''}`;
   g('yoBrief').textContent = (yo.path || 'Path not chosen') + ' / ' + yo.product + ' / ' + yo.fabName;

@@ -49,8 +49,12 @@ function opt(doc: Document, label: string, value: string, on: boolean) {
 function renderPicks(doc: Document) {
   const g = byId(doc);
   if (!book.day && book.days.length) book.day = book.days[0].date;
+  // a day or time picked from the keyboard keeps the focus: its button is drawn anew below
+  const was = doc.activeElement as HTMLElement | null;
+  const keep = was?.matches('#bkDays .opt, #bkTimes .opt') ? `#${was.parentElement!.id} .opt[data-v="${was.dataset.v}"]` : '';
   g('bkDays').replaceChildren(...book.days.map((d) => opt(doc, dayLabel(d.date), d.date, d.date === book.day)));
   g('bkTimes').replaceChildren(...(dayOf(book.day)?.slots ?? []).map((s) => opt(doc, timeLabel(s), s, s === book.start)));
+  if (keep) doc.querySelector<HTMLElement>(keep)?.focus({ preventScroll: true });
   doc.querySelectorAll<HTMLElement>('#bookKinds [data-kind]').forEach((c) => {
     const on = c.dataset.kind === book.kind;
     c.classList.toggle('on', on); c.querySelector('.cal-go')!.setAttribute('aria-pressed', String(on));
