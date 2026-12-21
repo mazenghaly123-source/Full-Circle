@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { STAGES, ring } from '../data/site';
+import { ROUTES, STAGES, ring } from '../data/site';
 import { NOTICE } from '../../supabase/functions/_shared/forms';
 
 // order ring: stage labels just outside the ring
@@ -22,6 +22,7 @@ const oLabels = STAGES.map((g, i) => {
         <label class="mono dim flabel" for="tId">Email or WhatsApp number</label>
         <input class="field" id="tId" placeholder="Email or WhatsApp number" autocomplete="username">
         <button class="btn btn-red" id="tSendCode">Send me a code</button>
+        <p class="t-none">No order yet? <a href={ROUTES.start}>Request a sample</a></p>
       </div>
       <div id="tB" hidden style="display:grid;gap:12px">
         <label class="mono dim flabel" for="tCode">6-digit code</label>

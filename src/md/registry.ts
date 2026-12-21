@@ -181,10 +181,11 @@ const ROUTE_LIST: MarkdownRoute[] = [
   {
     key: 'track', path: ROUTES.track, name: 'Track order', section: 'core', sources: ['src/pages/track.astro'],
     related: ['how', 'start'],
-    body: () => [
+    body: (site) => [
       'Sign in with the email or WhatsApp on your order, or the email on your request.',
       h2('Sign in'),
       ordered(['Email or WhatsApp number: Send me a code', '6-digit code: Sign in']),
+      `No order yet? ${link('Request a sample', abs(site, ROUTES.start))}`,
     ],
   },
   {

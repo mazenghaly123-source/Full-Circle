@@ -325,6 +325,13 @@ export async function approvePrototype(page: Page) {
       document.querySelector('.foot-bottom span')!.textContent = `Full Circle / ${re.street}, Cairo, Egypt`;
       [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Clients')!
         .insertAdjacentHTML('afterend', `<div><span class="mono dim">Made in Cairo</span><ul>${re.landings.map((l) => `<li><a href="${l.path}">${l.crumb}</a></li>`).join('')}</ul></div>`);
+      // the UX review (21 Dec 2026): a next step where a page left the visitor without one. About's closing band
+      // books the call it promises, Track's sign-in offers a sample request to someone with no order yet, and the
+      // footer links the privacy notice.
+      pg('about').querySelector('.ctaband .btn-red')!.outerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#start" class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href="#book" class="btn btn-line" style="padding:16px 22px">Book a call</a></div>';
+      document.getElementById('tSendCode')!.insertAdjacentHTML('afterend', '<p class="t-none">No order yet? <a href="#start">Request a sample</a></p>');
+      [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Company')!
+        .querySelector('ul')!.insertAdjacentHTML('beforeend', '<li><a href="/privacy">Privacy</a></li>');
     });
   }, [APPROVED_CSS, FIELD_LABELS, FORM_LINES, FAQ, REDESIGN] as const);
 }
