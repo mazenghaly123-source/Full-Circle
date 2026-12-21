@@ -369,11 +369,11 @@ export const DEMO_PRODUCTS = [
   { label: 'Shirts', product: 'Shirts', garment: 'Shirts', fab: 'twill' },
 ] as const satisfies readonly { label: string; product: ProductOption; garment: GarmentKey; fab: string }[];
 
-/** The demo's fabrics; the ones marked imported say so on the swatch. */
+/** The demo's fabrics; the ones marked imported say so on the swatch. No weights (Mazen, 21 Dec 2026). */
 export const DEMO_FABRICS = [
-  { fab: 'denim', name: 'Denim 12 oz', short: 'Denim 12 oz', imported: true },
-  { fab: 'fleece', name: 'Fleece 380 gsm', short: 'Fleece 380' },
-  { fab: 'jersey', name: 'Jersey 220 gsm', short: 'Jersey 220' },
+  { fab: 'denim', name: 'Denim', short: 'Denim', imported: true },
+  { fab: 'fleece', name: 'Fleece', short: 'Fleece' },
+  { fab: 'jersey', name: 'Jersey', short: 'Jersey' },
   { fab: 'twill', name: 'Cotton twill', short: 'Twill', imported: true },
 ] as const;
 
