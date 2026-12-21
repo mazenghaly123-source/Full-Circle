@@ -50,11 +50,11 @@ const structured = structuredData(page, Astro.site!);
 <meta name="theme-color" content="#11110F">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style is:inline>[hidden]{display:none!important}body{margin:0}</style>
-{/* preload only the hero's heading and body text; the rest load as the page styles them (the local
-    font provider records no subsets, so each preloaded weight brings its latin-ext file too) */}
-<Font cssVariable="--font-saira-condensed" preload={[{ weight: '700' }]} />
-<Font cssVariable="--font-geist" preload={[{ weight: '400' }]} />
-<Font cssVariable="--font-plex-mono" />
+{/* preload only the faces in the first screen of every page (the headline, body text, header links, mono
+    labels), and of those only the latin files; the rest load as the page styles them */}
+<Font cssVariable="--font-saira-condensed" />
+<Font cssVariable="--font-geist" preload={[{ weight: '400', subset: 'latin' }, { weight: '500', subset: 'latin' }]} />
+<Font cssVariable="--font-plex-mono" preload={[{ weight: '400', subset: 'latin' }]} />
 <Font cssVariable="--font-microgramma" preload={[{ weight: '700' }]} />
 <script is:inline>
   // Loading a page never smooth-scrolls (the page's smooth scrolling is for in-page links), and a
@@ -77,6 +77,12 @@ const structured = structuredData(page, Astro.site!);
   // transition from the router so it swaps straight away, instead of first freezing the page to
   // snapshot it (which only delays the swap and stalls the wipe on slower devices).
   try { Object.defineProperty(document, 'startViewTransition', { value: undefined }); } catch (e) {}
+</script>
+<script is:inline>
+  // A photo fades in as soon as it has loaded, without waiting for the page's script to start (the hero
+  // photo, the largest thing on screen, otherwise stayed hidden until then: a later LCP on phones).
+  // scripts/shell/images.ts does the rest (captions, failed photos, photos already seen).
+  document.addEventListener('load', function (e) { var t = e.target; if (t.tagName === 'IMG' && t.closest('[data-img]')) t.classList.add('ok'); }, true);
 </script>
 <ClientRouter fallback="swap" />
 </head>
