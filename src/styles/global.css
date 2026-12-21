@@ -1456,4 +1456,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 /* the next step under Track's sign-in, for someone with no order yet */
 .t-none{margin:0;color:var(--cotton);font-size:14px}
 .t-none a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
+/* phones: a control that takes keyboard focus, or that a link jumps to the end of, is kept clear of the bottom bar
+   (its height plus its gap; the bar steps down while a text field is in use) */
+@media (max-width:760px){html{scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* ===== end approved changes ===== */
