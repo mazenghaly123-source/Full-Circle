@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { EMAIL, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL } from '../data/site';
 import { PRIVACY } from '../data/backend';
-import { NOTICE } from '../../supabase/functions/_shared/forms';
+import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 ---
 <Base page="contact">
 <PageHero crumb="Contact" title="Talk to us." lead="WhatsApp is the fastest way to reach us." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
@@ -24,12 +24,12 @@ import { NOTICE } from '../../supabase/functions/_shared/forms';
     <div>
       <form id="cForm" novalidate style="display:grid;gap:14px">
         <label class="mono dim flabel" for="cName">Your name</label>
-        <input class="field" id="cName" placeholder="Your name" autocomplete="name">
+        <input class="field" id="cName" maxlength={LIMITS.name} placeholder="Your name" autocomplete="name">
         <label class="mono dim flabel" for="cReach">Email or WhatsApp</label>
-        <input class="field" id="cReach" placeholder="Email or WhatsApp" autocomplete="email">
+        <input class="field" id="cReach" maxlength={LIMITS.contact} placeholder="Email or WhatsApp" autocomplete="email">
         <span class="dim" id="cWaLine" hidden>{NOTICE.whatsappReply}</span>
         <label class="mono dim flabel" for="cMsg">Message</label>
-        <textarea class="field" id="cMsg" placeholder="Message"></textarea>
+        <textarea class="field" id="cMsg" maxlength={LIMITS.message} placeholder="Message"></textarea>
         <div class="ts" id="cTs"></div>
         <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn btn-red" type="submit">Send message</button><a href={ROUTES.start} class="mono dim">Production enquiry? Request a sample</a></div>
         <span class="mono errline" id="cErr" role="alert"></span>

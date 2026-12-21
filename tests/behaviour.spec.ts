@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, postedData, signInPortal, watchErrors } from './helpers';
-import { ERRORS, NOTICE } from '../supabase/functions/_shared/forms';
+import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
 import { LANDINGS } from '../src/data/site';
@@ -1286,6 +1286,26 @@ test.describe('the forms send to the backend', () => {
     await expect(page.locator('#cErr')).toHaveText(ERRORS.failed);
     await expect(page.locator('#cForm')).toBeVisible();
     await expect(page.locator('#cMsg')).toHaveValue('Hello');
+  });
+
+  test('no field takes more than the function accepts, so a long answer is never turned away with the wrong line', async ({ page }) => {
+    const fields: [string, string[]][] = [
+      ['/request-a-sample', ['fBrand:brand', 'fContact:contact', 'fNote:note']],
+      ['/contact', ['cName:name', 'cReach:contact', 'cMsg:message']],
+      ['/track', ['tId:contact']],
+      ['/book-a-call', ['bName:name', 'bPhone:contact', 'bEmail:contact', 'bBrand:brand', 'bNote:note']],
+    ];
+    for (const [route, ids] of fields) {
+      await page.goto(route);
+      for (const f of ids) {
+        const [id, limit] = f.split(':') as [string, keyof typeof LIMITS];
+        await expect(page.locator(`#${id}`), id).toHaveAttribute('maxlength', String(LIMITS[limit]));
+      }
+    }
+    // typed or pasted past the limit, the field keeps what the function takes, emoji and Arabic included
+    await page.goto('/request-a-sample');
+    await page.locator('#fBrand').fill('ليلى & Co 🧵 '.repeat(30));
+    expect((await page.locator('#fBrand').inputValue()).length).toBeLessThanOrEqual(LIMITS.brand);
   });
 
   test('both forms carry the privacy line, and the privacy notice opens', async ({ page }) => {
