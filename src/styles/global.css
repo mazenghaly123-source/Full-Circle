@@ -958,10 +958,11 @@ main:focus,h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:foc
 @media (max-width:1020px){.mmenu{overflow-y:auto;overscroll-behavior:contain}}
 /* phones: the small links and buttons get a 44px touch area around them, which moves nothing on screen
    (accessibility pass, 21 Dec 2026): the header logo, the crumb, Contact's copy buttons, the contact links, the
-   rail under How it works' demo; also on any touch screen, so phones held sideways keep them */
+   rail under How it works' demo, Track's "Try again" when the orders cannot load; also on any touch screen, so
+   phones held sideways keep them */
 @media (max-width:760px),(pointer:coarse){
-  .hdr .word,.crumb a,.copy,a.cv,.yo-rail button{position:relative}
-  .hdr .word::after,.crumb a::after,.copy::after,a.cv::after,.yo-rail button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  .hdr .word,.crumb a,.copy,a.cv,.yo-rail button,#tRetry{position:relative}
+  .hdr .word::after,.crumb a::after,.copy::after,a.cv::after,.yo-rail button::after,#tRetry::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 }
 /* the two loops the reduced-motion rules above missed */
 @media (prefers-reduced-motion:reduce){.yo-gate .d{animation:none}.yo-mark .ping{animation:none;opacity:0}}
@@ -1419,11 +1420,10 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
    safe areas are zero), so the prototype needs no mirror.
    - The phone menu's own buttons: the menu's 42px link size reached them too (a giant "WHATSAPP"), and the
      rule that hides the header's red button on phones hid Request a sample with it, the bottom bar being
-     hidden while the menu is open, so the menu had no way to the main action */
-@media (max-width:760px){
-  .mmenu .mfoot .btn{font-size:12px!important;padding:15px 12px!important;min-height:48px}
-  .hdr .mmenu .mfoot .btn-red{display:inline-flex}
-}
+     hidden while the menu is open, so the menu had no way to the main action. The same size wherever the
+     phone menu shows (up to 1020px), so a tablet's menu does not read 13px against a phone's 12px */
+@media (max-width:1020px){.mmenu .mfoot .btn{font-size:12px!important;padding:15px 12px!important;min-height:48px}}
+@media (max-width:760px){.hdr .mmenu .mfoot .btn-red{display:inline-flex}}
 /* - Notched phones turned sideways: with viewport-fit=cover the page runs under the notch, so the gutters and
      the fixed bars keep clear of it */
 :root{--gut:max(clamp(16px,4.4vw,64px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}

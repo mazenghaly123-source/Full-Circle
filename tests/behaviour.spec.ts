@@ -165,6 +165,19 @@ test('phone: the menu offers Request a sample and WhatsApp as buttons of the usu
   }
 });
 
+test('tablet: the phone menu\'s buttons are the size they are on phones', async ({ page }, info) => {
+  test.skip(isPhone(info), 'a tablet width, set here');
+  await page.setViewportSize({ width: 900, height: 1100 });
+  await page.goto('/about');
+  await page.locator('#burger').click();
+  for (const name of ['Request a sample', 'WhatsApp']) {
+    const btn = page.locator('.mmenu .mfoot a', { hasText: name });
+    await expect(btn).toBeVisible();
+    expect(await btn.evaluate((el) => getComputedStyle(el).fontSize)).toBe('12px');
+    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
 test('phone: the bottom bar steps aside while a field is typed in', async ({ page }, info) => {
   test.skip(!isPhone(info), 'phone only');
   await page.goto('/contact');
@@ -545,6 +558,29 @@ test('request a sample: checks, counts picks, and confirms with a code', async (
   }
 });
 
+test('request a sample: an email or number typed wrong is said when the field is left, and the line goes once it is fixed', async ({ page }) => {
+  await page.goto('/request-a-sample');
+  const reach = page.locator('#fContact');
+  // left empty: nothing said yet
+  await reach.focus();
+  await page.locator('#fNote').focus();
+  await expect(page.locator('#err')).toHaveText('');
+  await reach.fill('sara@kind');
+  await page.locator('#fNote').focus();
+  await expect(page.locator('#err')).toHaveText('Check the email or WhatsApp number');
+  await expect(reach).toHaveAttribute('aria-invalid', 'true');
+  await expect(reach).toHaveAttribute('aria-describedby', 'err');
+  // the focus stays where the visitor went
+  await expect(page.locator('#fNote')).toBeFocused();
+  await reach.fill('sara@kind.studio');
+  await expect(page.locator('#err')).toHaveText('');
+  await expect(reach).not.toHaveAttribute('aria-invalid', /./);
+  // a number is fine too
+  await reach.fill('0101 143 5406');
+  await page.locator('#fBrand').focus();
+  await expect(page.locator('#err')).toHaveText('');
+});
+
 test('request a sample: only real options are taken from the link', async ({ page }) => {
   let dialog = false;
   page.on('dialog', (d) => { dialog = true; d.dismiss(); });
@@ -662,7 +698,7 @@ test('track: a session that ends while turning on WhatsApp updates leaves the bo
   await expect(page.locator('#tUpdates')).not.toBeChecked();
 });
 
-test('track: orders that cannot be loaded say so and can be tried again; an account with none says that', async ({ page }) => {
+test('track: orders that cannot be loaded say so and can be tried again; an account with none says that', async ({ page }, info) => {
   await mockPortal(page);
   let down = true, none = false;
   await page.route(/\/rest\/v1\/orders\?/, (route) => (down ? route.fulfill({ status: 503, json: {} }) : none ? route.fulfill({ json: [] }) : route.fallback()));
@@ -676,6 +712,10 @@ test('track: orders that cannot be loaded say so and can be tried again; an acco
   await signIn();
   // never "Loading" for good: the list says it could not, with a way to try again
   await expect(page.locator('#tList')).toContainText('Could not load your orders.');
+  // a text link to look at, with a 44px touch area around it on phones
+  const retry = page.locator('#tRetry');
+  expect((await retry.boundingBox())!.height).toBeLessThan(30);
+  if (isPhone(info)) expect(await retry.evaluate((el) => getComputedStyle(el, '::after').height)).toBe('44px');
   down = false;
   await page.locator('#tRetry').click();
   await expect(page.locator('#tList .ord')).toHaveCount(3);
@@ -971,7 +1011,7 @@ test('a time that falls inside the 3 hours while the page sits open is called to
   expect(asked).toBeGreaterThan(1);
 });
 
-test('a page left open asks for the free times again, and says why a picked time has gone', async ({ page }) => {
+test('a page left open asks for the free times again when the visitor is back, and says why a picked time has gone', async ({ page }) => {
   await mockCalendar(page);
   const days = soonDays(10);
   let asked = 0;
@@ -987,12 +1027,21 @@ test('a page left open asks for the free times again, and says why a picked time
   await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#bName').focus();
   await page.clock.fastForward('20:00');
-  await expect.poll(() => asked).toBeGreaterThan(1);
+  // no timer asks while the page sits idle
+  await page.waitForTimeout(300);
+  expect(asked).toBe(1);
+  // a key typed after that asks again, once
+  await page.locator('#bName').press('S');
+  await expect.poll(() => asked).toBe(2);
   await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
   await expect(page.locator('#bkTimes .opt')).toHaveCount(2);
   await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
   // said without taking the focus from the field being filled
   await expect(page.locator('#bName')).toBeFocused();
+  // fresh times are not asked for again on the next key
+  await page.locator('#bName').press('a');
+  await page.waitForTimeout(300);
+  expect(asked).toBe(2);
 });
 
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {
