@@ -202,6 +202,9 @@ site. The atelier and team sections are gone (24 Oct 2026). The domain is **full
   registry**; a new page needs an entry there and in `run_worker_first`. `robots.txt`, `llms.txt`,
   `llms-full.txt` and `ai.txt` are built together in `src/md/agents.ts` (training crawlers allowed,
   Mazen, 26 Oct 2026).
+- Films (23 Dec 2026, `public/film/`: so far the reel on the private HEXIS pitch page, `public/hexis/`): the
+  Worker serves `/film/*` with byte ranges (`src/film.ts`), because the static assets ignore them and Safari
+  plays no video without them. A new film goes in `FILMS` with its size (`tests/unit/film.spec.ts`).
 - No test reaches the real backend: `mockBackend` (`tests/helpers.ts`) stands in for Turnstile and
   the form functions in the browser suites.
 - three.js is pinned to 0.160.0 (the prototype's version) so the 3D mark renders identically. Its mesh

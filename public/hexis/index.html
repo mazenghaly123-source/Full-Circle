@@ -6,6 +6,12 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <title>HEXIS — Prepared by Full Circle Studio</title>
+<meta property="og:title" content="HEXIS — Prepared by Full Circle Studio">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fullcircle-co.com/hexis/reel/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -53,6 +59,46 @@ p{margin:0 0 1em;max-width:60ch}
 .open .tl{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(16px,3vw,32px);display:flex;justify-content:space-between;gap:12px;z-index:2}
 .open::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 60%,rgba(12,12,12,1));pointer-events:none}
 @media(max-width:600px){.open .tl{display:none}}
+
+/* the reel: the film alone on black; on big screens its own light falls on the page around it, and goes out with the bulb */
+.film{--p:clamp(36px,5vw,64px);--t:clamp(14px,2.2vh,22px);background:linear-gradient(180deg,#0c0c0c 0,#000 120px,#000 calc(100% - 120px),#0c0c0c 100%);padding-top:var(--p);padding-bottom:var(--p);scroll-margin-top:calc(var(--t) - var(--p));overflow:hidden;overflow:clip}
+.film .sec{position:relative;z-index:1;margin-bottom:var(--t)}
+/* #reel lands on one full screen: the label row (32px) and the whole film under the header (56px) */
+.flm{--h:calc(100vh - 170px);position:relative;display:grid;place-items:center}
+@supports (height:100svh){.flm{--h:calc(100svh - 88px - 3*var(--t))}}
+.flm-box{position:relative;z-index:1;aspect-ratio:9/16;height:max(330px,min(var(--h),calc((100vw - 36px)*16/9)));background:#000;overflow:hidden;color:var(--ghost);-webkit-user-select:none;user-select:none}
+.flm-box video,.flm-post{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.flm-post{transition:opacity .7s ease;pointer-events:none}
+.flm-box.on .flm-post{opacity:0;transition:opacity .14s linear}
+.flm-glow{position:absolute;left:50%;top:50%;width:min(1500px,100vw);height:112%;transform:translate(-50%,-50%);filter:blur(72px);opacity:.85;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent);pointer-events:none;display:none}
+.flm-tap{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.5));color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .25s;touch-action:manipulation}
+.flm-cta{position:absolute;left:0;right:0;top:75%;transform:translateY(-50%);display:grid;justify-items:center;gap:14px;transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.flm-ic{width:clamp(72px,11vh,92px);height:auto;aspect-ratio:1;overflow:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.flm-ic circle{fill:rgba(0,0,0,.42);stroke:rgba(233,231,226,.5);stroke-width:1.5}
+.flm-ic .pr{fill:none;stroke:var(--ghost);stroke-width:2.5;stroke-dasharray:22 78;transform-origin:center;opacity:0}
+@keyframes flmturn{to{transform:rotate(360deg)}}
+.flm-ic path{fill:var(--ghost);transition:opacity .2s}
+@media(hover:hover){.flm-tap:hover .flm-ic{transform:scale(1.06)}}
+.flm-tap:focus-visible{outline:2px solid var(--ghost);outline-offset:-6px}
+.flm-lb{text-shadow:0 0 12px #000}
+.flm-bar{position:absolute;right:8px;bottom:14px;display:flex;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.flm-bar button{width:46px;height:46px;display:grid;place-items:center;border:0;padding:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flm-bar button:focus-visible{outline:2px solid var(--ghost);outline-offset:-4px}
+.flm-bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(0,0,0,.8))}
+.flm-snd .off{display:none}.flm-snd[aria-pressed=true] .on{display:none}.flm-snd[aria-pressed=true] .off{display:inline}
+.flm-line{position:absolute;left:0;right:0;bottom:0;height:22px;cursor:pointer;touch-action:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.flm-line::before,.flm-line i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(233,231,226,.2)}
+.flm-line i{background:var(--ghost);transform:scaleX(0);transform-origin:0 50%}
+.flm-box[data-s=loading] .pr{opacity:1;animation:flmturn 1s linear infinite}.flm-box[data-s=loading] .flm-ic path{opacity:.35}
+.flm-box[data-s=playing] .flm-tap,.flm-box[data-s=paused] .flm-tap,.flm-box.on .flm-tap{background:none}
+.flm-box[data-s=playing] .flm-cta{opacity:0;transform:translateY(-50%) scale(.94)}
+.flm-box[data-s=paused] .flm-lb{visibility:hidden}
+.flm-box[data-s=playing] .flm-line,.flm-box[data-s=paused] .flm-line,.flm-box[data-s=playing].ui .flm-bar,.flm-box[data-s=paused] .flm-bar{opacity:1;visibility:visible}
+.flm:fullscreen{--h:100vh;width:100vw;height:100vh;background:#000}.flm:fullscreen .flm-box{height:min(100vh,calc(100vw*16/9))}
+.flm:-webkit-full-screen{--h:100vh;width:100vw;height:100vh;background:#000}.flm:-webkit-full-screen .flm-box{height:min(100vh,calc(100vw*16/9))}
+@media(min-width:900px){.flm-glow{display:block}}
+@media(max-height:480px){.film{scroll-margin-top:calc(8px - var(--p) - 32px - var(--t))}.flm-box{height:max(240px,calc(100vh - 72px));height:max(240px,calc(100svh - 72px))}.flm-ic{width:56px}}
+@media (prefers-reduced-motion:reduce){.flm-cta,.flm-ic,.flm-post{transition:none}}
 
 /* name story */
 .word{display:block;width:100%;height:auto;fill:var(--ghost)}
@@ -763,7 +809,7 @@ p{margin:0 0 1em;max-width:60ch}
 
 <header class="top">
   <svg class="lw" viewBox="0 0 279.2 60.6" aria-label="HEXIS"><use href="#wm"/></svg>
-  <nav><a href="#name">The name</a><a href="#system">System</a><a href="#set01">SET 01</a><a href="#campaign">Campaign</a><a href="#content">Content</a><a href="#store">Store</a></nav>
+  <nav><a href="#reel">Reel</a><a href="#name">The name</a><a href="#system">System</a><a href="#set01">SET 01</a><a href="#campaign">Campaign</a><a href="#content">Content</a><a href="#store">Store</a></nav>
 </header>
 
 <section class="open" aria-label="HEXIS">
@@ -781,6 +827,83 @@ p{margin:0 0 1em;max-width:60ch}
   o.classList.add('anim');requestAnimationFrame(function(){o.classList.add('go')});
   /* when the letters are in, the logo goes back to the plain static one */
   svg.querySelector('.lkw').addEventListener('animationend',function(){o.classList.remove('anim','go')});
+})();
+</script>
+
+<!-- THE REEL -->
+<section class="band film" id="reel" aria-label="The reel">
+  <div class="wrap"><div class="sec m"><span>The reel</span><span>One light · 18 s</span></div></div>
+  <div class="flm">
+    <canvas class="flm-glow" width="27" height="16" aria-hidden="true"></canvas>
+    <div class="flm-box" data-s="idle">
+      <video src="/film/hexis-one-light.mp4" playsinline webkit-playsinline preload="auto" controls aria-label="HEXIS reel: one bulb in a dark gym, and the collection under it"></video>
+      <img class="flm-post" src="reel/one-light.jpg" alt="A woman sits with her back to us under a single bulb, HEXIS across her crewneck" width="1080" height="1920" fetchpriority="high">
+      <button type="button" class="flm-tap" aria-label="Play the reel with sound">
+        <span class="flm-cta">
+          <svg class="flm-ic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46"/><circle class="pr" cx="48" cy="48" r="46" pathLength="100"/><path d="M39.5 31.5v33L67 48z"/></svg>
+          <span class="m flm-lb">Play · sound on</span>
+        </span>
+      </button>
+      <div class="flm-line" aria-hidden="true"><i></i></div>
+      <div class="flm-bar">
+        <button type="button" class="flm-snd" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
+        <button type="button" class="flm-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+      <noscript><style>.flm-post,.flm-tap{display:none}</style></noscript>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  var rl=document.querySelector('.flm'),box=rl&&rl.querySelector('.flm-box');if(!box)return;
+  var $=function(q){return rl.querySelector(q)},v=$('video'),post=$('.flm-post'),tap=$('.flm-tap'),lb=$('.flm-lb'),line=$('.flm-line'),fill=$('.flm-line i'),snd=$('.flm-snd'),fs=$('.flm-fs'),glow=$('.flm-glow');
+  var file=v.getAttribute('src'),s='idle',want=false,tried=false,dead=false,since=0,slow,stuck;
+  v.controls=false;
+  function st(k,t){s=k;box.setAttribute('data-s',k);if(t)lb.textContent=t;tap.setAttribute('aria-label',k==='playing'?'Pause the reel':k==='loading'?'Loading the reel':'Play the reel with sound')}
+  function wait(){clearTimeout(slow);slow=setTimeout(function(){if(s!=='error')st('loading','Loading')},300)}
+  function play(){var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError'){clearTimeout(slow);clearTimeout(stuck);st('paused')}})}
+  function start(){since=Date.now();want=true;if(dead){dead=false;v.src=file}wait();play();clearTimeout(stuck);stuck=setTimeout(function(){if(want&&!v.readyState)whole()},7000)}
+  /* if the film won't play from its address, fetch it whole and play it from memory before giving up */
+  function whole(){
+    clearTimeout(stuck);
+    if(tried){tried=false;dead=true;clearTimeout(slow);box.classList.remove('on');if(want){want=false;st('error','Tap to try again')}return}
+    tried=true;fetch(file).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.load();if(want)play()}).catch(whole);
+  }
+  tap.addEventListener('click',function(){
+    if(s==='loading'||Date.now()-since<450)return;
+    if(s==='playing')v.pause();else start();
+  });
+  v.addEventListener('error',function(){if(v.error&&!dead)whole()});
+  v.addEventListener('waiting',function(){if(want)wait()});
+  /* the still stays until the film has really drawn its first frame */
+  function shown(){if(!v.paused)box.classList.add('on')}
+  v.addEventListener('playing',function(){clearTimeout(slow);clearTimeout(stuck);tried=false;st('playing');ui();if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(shown);loop()});
+  v.addEventListener('timeupdate',function(){if(v.paused||!v.currentTime)return;shown();clearTimeout(slow);if(s==='loading'){st('playing');loop()}});
+  v.addEventListener('pause',function(){if(!v.ended&&(s==='playing'||s==='loading')){want=false;clearTimeout(slow);st('paused')}});
+  v.addEventListener('ended',function(){want=false;clearTimeout(slow);box.classList.remove('on');st('ended','Play again');paint(post);v.currentTime=0});
+  /* sound, full screen, the line */
+  var t;function ui(){box.classList.add('ui');clearTimeout(t);t=setTimeout(function(){box.classList.remove('ui')},2400)}
+  box.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')ui()});box.addEventListener('focusin',ui);
+  snd.addEventListener('click',function(){v.muted=!v.muted;snd.setAttribute('aria-pressed',v.muted);snd.setAttribute('aria-label',v.muted?'Unmute':'Mute');ui()});
+  var full=rl.requestFullscreen||rl.webkitRequestFullscreen;if(!full&&!v.webkitEnterFullscreen)fs.style.display='none';
+  fs.addEventListener('click',function(){var d=document,on=d.fullscreenElement||d.webkitFullscreenElement;ui();
+    if(on)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+    else if(full){var p=full.call(rl);if(p&&p.catch)p.catch(function(){if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()})}
+    else v.webkitEnterFullscreen()});
+  var drag=false;function seek(e){var r=line.getBoundingClientRect();if(v.duration){v.currentTime=Math.min(v.duration-.05,Math.max(0,(e.clientX-r.left)/r.width*v.duration));draw()}}
+  line.addEventListener('pointerdown',function(e){drag=true;try{line.setPointerCapture(e.pointerId)}catch(x){}seek(e);ui()});
+  line.addEventListener('pointermove',function(e){if(drag)seek(e)});line.addEventListener('click',seek);
+  ['pointerup','pointercancel'].forEach(function(k){line.addEventListener(k,function(){drag=false})});
+  /* the film's own light on the page beside it, large screens only */
+  var cx=glow.getContext('2d'),wide=window.matchMedia('(min-width:900px)'),last=0;
+  function paint(src){if(!wide.matches)return;try{cx.clearRect(0,0,27,16);cx.drawImage(src,9,0,9,16)}catch(x){}}
+  function draw(){if(v.duration)fill.style.transform='scaleX('+v.currentTime/v.duration+')'}
+  function loop(){if(v.paused||v.ended)return;draw();var now=performance.now();if(now-last>60){last=now;paint(v)}requestAnimationFrame(loop)}
+  if(post.complete&&post.naturalWidth)paint(post);else post.addEventListener('load',function(){paint(post)});
+  /* it stops when it leaves the screen */
+  function stop(){if(!v.paused&&!v.ended)v.pause()}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(!es[es.length-1].isIntersecting)stop()}).observe(box);
 })();
 </script>
 
@@ -1136,7 +1259,7 @@ p{margin:0 0 1em;max-width:60ch}
   var names=['Omar','Nour','Youssef','Marwa','Karim','Salma','Ahmed','Mariam','Hassan','Laila','Ali','Farida','Mostafa','Hana','Ziad','Malak','Seif','Jana','Adham','Habiba','Sayed','Yara','Tarek','Dina'];
   var cities=['Cairo','Alexandria','Giza','Mansoura','Tanta','Zagazig','Ismailia','Port Said','Suez','Assiut','Minya','Luxor','Aswan','Damietta','Hurghada','New Cairo','October','Zayed'];
   var seed=17;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
-  var log=[], t0=4*60+58, taken=0, cap=86, sold=false;
+  var log=[], t0=5*60, taken=0, cap=86, sold=false;
   var blades=$$('.hx-wall i'), feed=$('.hx-feed'), num=$('.hx-num b'), cnt=$('.hx-cnt b'), tip=$('.hx-tip');
   function stamp(i){var m=t0+Math.floor(i*1.3);return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2)}
   function entry(i){return {n:names[Math.floor(rnd()*names.length)],c:cities[Math.floor(rnd()*cities.length)],t:stamp(i)}}
