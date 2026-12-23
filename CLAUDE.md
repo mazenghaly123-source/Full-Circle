@@ -154,7 +154,8 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
 Keep the site's words short; details are not needed for everything. Removed and not to come back
 unless Mazen asks: fabrics/weights per category, bulk lead times, the techniques list, the "not in
 scope" list, the sample-price FAQ, stage times other than sampling's. No TBC tag is left on the
-site. The atelier and team sections are gone (24 Oct 2026). The domain is **fullcircle-co.com** (20 Oct
+site. The atelier and team sections are gone (24 Oct 2026); the fabric weights left How it works' demo too
+(21 Dec 2026). The domain is **fullcircle-co.com** (20 Oct
 2026). Still to come: a real photo of the floor for About (`about-floor`); About gets its own pass later.
 
 ## Site code
@@ -174,10 +175,16 @@ site. The atelier and team sections are gone (24 Oct 2026). The domain is **full
   `prepare(doc)` writes carried-over state into the incoming page before it shows. The prototype
   was one document: a page you come back to keeps its state (picks, demo progress, open FAQ,
   carousel positions, errors) and replays its CSS entrances, but no transition jumps.
+  A feature only one page uses is split out (21 Dec 2026): a one-line `<script>` on its page imports it, it
+  registers with `provide()`, and `main.ts` lists it as `lazy` for page changes; `tests/speed-access.spec.ts`
+  knows the chunks by name.
 - Content (stages, categories, FAQ, contacts) lives once in `src/data/site.ts`; photos are
   registered by slot in `src/data/photos.ts`. The request form's questions, the form rules and the
   words shown with the forms live in `supabase/functions/_shared/forms.ts`, which the site and the
   Edge Functions both import (site.ts re-exports the questions).
+- Real data still to come (map link, address line, floor photo…) is a `[PLACEHOLDER: …]` string in
+  `src/data/placeholders.ts`, read through `real()`, so it shows nowhere until it is real (21 Dec 2026). The list
+  for Mazen: [docs/placeholders.md](./docs/placeholders.md); keep the two in step.
 - `Base.astro` writes each page's canonical address, share tags and structured data
   (`src/data/structured-data.ts`, 9 Nov 2026: on every page the business (Organization + LocalBusiness, hours,
   `public/logo.png`), the site, the page (AboutPage, ContactPage or WebPage) and its breadcrumb; Home adds the FAQ,
@@ -206,7 +213,9 @@ site. The atelier and team sections are gone (24 Oct 2026). The domain is **full
   the form functions in the browser suites.
 - three.js is pinned to 0.160.0 (the prototype's version) so the 3D mark renders identically. Its mesh
   is extruded in a Web Worker (`hero-mesh.worker.ts`, importing three's `src/` modules so the worker
-  stays small); the parity suite checks the mark against the prototype's at full size. Fonts
+  stays small); the parity suite checks the mark against the prototype's at full size. `three` resolves to
+  `src/scripts/vendor/three.module.ts` (an alias in `astro.config.mjs`, 21 Dec 2026), which exports only the
+  names the hero uses: add a new name there, or the build fails. Fonts
   come from the `@fontsource` packages (and Microgramma from `src/assets/fonts/`) through Astro's
   local font provider, so builds need no network; `approvePrototype` hands the prototype Microgramma
   inline, and mirrors the redesigned Home's markup, so Home is still held to parity.
