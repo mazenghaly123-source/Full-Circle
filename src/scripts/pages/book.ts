@@ -3,7 +3,8 @@
 // set before the first paint by the page's inline script), so nothing jumps when they come. Then the three kinds
 // are a choice, then the day, the time and the details, and "Book it" sends them. The client and staff get the
 // invite by email. If the function cannot be reached, the page goes back to its markup: each kind opens WhatsApp
-// with the request ready. A page left open asks for the free times again now and then.
+// with the request ready. A page left open asks for the free times again once they are old and the visitor
+// comes back to it (a tap, a key, the tab shown again): no timer runs while it sits idle.
 import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { book } from '../core/state';
@@ -15,10 +16,8 @@ import { BOOKING, whatsappLink } from '../../data/site';
 import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
-/** The free times are fetched again when the page comes back, or has been open, this long. */
+/** The free times are fetched again, on the visitor's next tap or key or return to the tab, once older than this. */
 const FRESH_MS = 3 * 60_000;
-/** How often a page left open looks whether its free times are older than that. */
-const CHECK_MS = 60_000;
 /** What an error line can be about. */
 const CHECKED = ['bookKinds', 'bkTimes', 'bName', 'bPhone', 'bEmail', 'bBrand'] as const;
 const FIELD: Record<string, string> = { slot: 'bkTimes', name: 'bName', phone: 'bPhone', email: 'bEmail', brand: 'bBrand' };
@@ -30,6 +29,8 @@ const dayOf = (date: string): Day | undefined => book.days.find((d) => d.date ==
 /** Asks the function for the free times, once at a time. False when the calendar cannot be used. */
 let asking: Promise<boolean> | null = null;
 const fetchDays = (): Promise<boolean> => (asking ??= askDays().finally(() => { asking = null; }));
+/** A picked time the last ask found gone, for the page to say why (a time picked while it was asking counts too). */
+let lost = '';
 
 async function askDays(): Promise<boolean> {
   try {
@@ -39,7 +40,7 @@ async function askDays(): Promise<boolean> {
     book.days = out.days; book.fetched = Date.now();
     // a picked time that has gone since is dropped
     if (book.day && !dayOf(book.day)) book.day = '';
-    if (book.start && !book.days.some((d) => d.slots.includes(book.start))) book.start = '';
+    if (book.start && !book.days.some((d) => d.slots.includes(book.start))) { lost = book.start; book.start = ''; }
     return true;
   } catch {
     return false;
@@ -141,20 +142,26 @@ export const bookFeature = provide('book', {
     const update = () => {
       if (book.sent || book.sending || book.calendar === false) return;
       if (book.calendar && Date.now() - book.fetched <= FRESH_MS) return;
-      const first = book.calendar === null, picked = book.start;
+      const first = book.calendar === null;
+      lost = '';
       fetchDays().then((ok) => {
+        const gone = lost; lost = '';
         // a later ask that fails keeps the times on screen: sending says what is wrong, if anything
         if (first) book.calendar = ok; else if (!ok) return;
         if (signal.aborted) return;
         if (!ok) { showMode(document, 'off'); return; }
         showCalendar(document);
         // the picked time has gone meanwhile: said why, the focus left where it is
-        if (picked && !book.start && !book.sending) say(document, tooSoon(picked, new Date()) ? BOOK_ERRORS.soon : BOOK_ERRORS.taken, ['bkTimes']);
+        if (gone && !book.sending) say(document, tooSoon(gone, new Date()) ? BOOK_ERRORS.soon : BOOK_ERRORS.taken, ['bkTimes']);
       });
     };
     update();
-    const tick = setInterval(() => { if (document.visibilityState === 'visible') update(); }, CHECK_MS);
-    signal.addEventListener('abort', () => clearInterval(tick), { once: true });
+    // old free times are asked for again when the visitor is back: a tap or key on the page (not Book it, which
+    // checks the time itself), the window focused, the tab shown again
+    const back = (e: Event) => { if (!(e.target as Element | null)?.closest?.('#bSend')) update(); };
+    document.addEventListener('pointerdown', back, { signal, passive: true });
+    document.addEventListener('keydown', back, { signal, passive: true });
+    window.addEventListener('focus', update, { signal });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') update(); }, { signal });
 
     $('bookKinds').addEventListener('click', (e) => {
