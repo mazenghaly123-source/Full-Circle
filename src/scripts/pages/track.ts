@@ -117,7 +117,7 @@ function renderResend(doc: Document) {
 function renderList(doc: Document) {
   const g = byId(doc), d = portal.data;
   g('tWho').textContent = d?.brand ? 'Signed in / ' + d.brand : 'Signed in';
-  g('tList').innerHTML = !d && portal.failed ? '<p class="dim" style="margin:0;padding:18px 0">Could not load your orders. <button class="btn" id="tRetry" style="padding:0;text-decoration:underline;text-underline-offset:4px">Try again</button></p>'
+  g('tList').innerHTML = !d && portal.failed ? '<p class="dim" style="margin:0;padding:18px 0">Could not load your orders. <button class="btn" id="tRetry" style="padding:0;min-height:0;text-decoration:underline;text-underline-offset:4px">Try again</button></p>'
     : !d ? '<p class="mono dim" style="margin:0;padding:18px 0">Loading your orders</p>'
     : !d.orders.length && !d.requests.length ? '<p class="dim" style="margin:0;padding:18px 0">No orders on this account yet. Once we start one, it shows here.</p>'
     : d.requests.map((r) => `<div class="ord req"><span class="code">${esc(r.code)}</span><span>${esc(r.product)}<br><span class="mono dim">Sample request</span></span><span class="mono">Sent ${day(r.created_at)}</span><span class="mono dim">${esc(REQUEST_LINE[r.status] ?? '')}</span><span></span></div>`).join('')
