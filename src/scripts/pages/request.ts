@@ -22,6 +22,8 @@ const SEND = 'Request a sample', SENDING = 'Sending…';
 const CHECKED = ['opts-path', 'opts-product', 'fBrand', 'fContact'] as const;
 /** The field an answer from the server is about. */
 const FIELD: Record<string, string[]> = { brand: ['fBrand'], contact: ['fContact'] };
+/** Said when "Email or WhatsApp" is left with something that is neither (as on Contact). */
+const REACH_HINT = 'Check the email or WhatsApp number';
 
 /** The contact reads as a WhatsApp number: say so, and offer order updates there. */
 const onWhatsApp = () => readContact(request.contact)?.channel === 'whatsapp';
@@ -126,7 +128,22 @@ export const requestFeature = provide('request', {
       const t = document.getElementById('afterThanks'); if (t) t.hidden = !saved;
     }, { signal });
     $('fBrand').addEventListener('input', (e) => { request.brand = (e.target as HTMLInputElement).value; }, { signal });
-    $('fContact').addEventListener('input', (e) => { request.contact = (e.target as HTMLInputElement).value; $('waOpt').hidden = !onWhatsApp(); }, { signal });
+    const showErr = () => { $('err').textContent = request.err; markInvalid(document, CHECKED, request.bad, 'err'); };
+    $('fContact').addEventListener('input', (e) => {
+      request.contact = (e.target as HTMLInputElement).value; $('waOpt').hidden = !onWhatsApp();
+      // fixed: its mark goes, and the line with it
+      if (request.bad.includes('fContact') && readContact(request.contact)) {
+        request.bad = request.bad.filter((id) => id !== 'fContact');
+        if (request.err === REACH_HINT || !request.bad.length) request.err = '';
+        showErr();
+      }
+    }, { signal });
+    // one field type cannot suit both an email and a number, so what is typed is checked when the field is left
+    $('fContact').addEventListener('blur', () => {
+      if (!request.contact.trim() || readContact(request.contact) || request.sending || request.sent) return;
+      if (!request.bad.includes('fContact')) request.bad = [...request.bad, 'fContact'];
+      request.err = REACH_HINT; showErr();
+    }, { signal });
     $('fWaUpdates').addEventListener('change', (e) => { request.waUpdates = (e.target as HTMLInputElement).checked; }, { signal });
     $('fNote').addEventListener('input', (e) => { request.note = (e.target as HTMLTextAreaElement).value; }, { signal });
     // the error line is tied to the fields it is about, and focus goes to the first of them (a
