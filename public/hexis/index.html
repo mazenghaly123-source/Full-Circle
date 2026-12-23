@@ -75,7 +75,8 @@ p{margin:0 0 1em;max-width:60ch}
 .flm-cta{position:absolute;left:0;right:0;top:75%;transform:translateY(-50%);display:grid;justify-items:center;gap:14px;transition:opacity .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
 .flm-ic{width:clamp(72px,11vh,92px);height:auto;aspect-ratio:1;overflow:visible;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .flm-ic circle{fill:rgba(0,0,0,.42);stroke:rgba(233,231,226,.5);stroke-width:1.5}
-.flm-ic .pr{fill:none;stroke:var(--ghost);stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center;opacity:0;transition:stroke-dashoffset .25s linear}
+.flm-ic .pr{fill:none;stroke:var(--ghost);stroke-width:2.5;stroke-dasharray:22 78;transform-origin:center;opacity:0}
+@keyframes flmturn{to{transform:rotate(360deg)}}
 .flm-ic path{fill:var(--ghost);transition:opacity .2s}
 @media(hover:hover){.flm-tap:hover .flm-ic{transform:scale(1.06)}}
 .flm-tap:focus-visible{outline:2px solid var(--ghost);outline-offset:-6px}
@@ -88,8 +89,8 @@ p{margin:0 0 1em;max-width:60ch}
 .flm-line{position:absolute;left:0;right:0;bottom:0;height:22px;cursor:pointer;touch-action:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .flm-line::before,.flm-line i{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(233,231,226,.2)}
 .flm-line i{background:var(--ghost);transform:scaleX(0);transform-origin:0 50%}
-.flm-box[data-s=loading] .pr{opacity:1}.flm-box[data-s=loading] .flm-ic path{opacity:.35}
-.flm-box[data-s=playing] .flm-tap,.flm-box[data-s=paused] .flm-tap{background:none}
+.flm-box[data-s=loading] .pr{opacity:1;animation:flmturn 1s linear infinite}.flm-box[data-s=loading] .flm-ic path{opacity:.35}
+.flm-box[data-s=playing] .flm-tap,.flm-box[data-s=paused] .flm-tap,.flm-box.on .flm-tap{background:none}
 .flm-box[data-s=playing] .flm-cta{opacity:0;transform:translateY(-50%) scale(.94)}
 .flm-box[data-s=paused] .flm-lb{visibility:hidden}
 .flm-box[data-s=playing] .flm-line,.flm-box[data-s=paused] .flm-line,.flm-box[data-s=playing].ui .flm-bar,.flm-box[data-s=paused] .flm-bar{opacity:1;visibility:visible}
@@ -835,7 +836,7 @@ p{margin:0 0 1em;max-width:60ch}
   <div class="flm">
     <canvas class="flm-glow" width="27" height="16" aria-hidden="true"></canvas>
     <div class="flm-box" data-s="idle">
-      <video playsinline webkit-playsinline preload="none" aria-label="HEXIS reel: one bulb in a dark gym, and the collection under it"></video>
+      <video src="/film/hexis-one-light.mp4" playsinline webkit-playsinline preload="auto" controls aria-label="HEXIS reel: one bulb in a dark gym, and the collection under it"></video>
       <img class="flm-post" src="reel/one-light.jpg" alt="A woman sits with her back to us under a single bulb, HEXIS across her crewneck" width="1080" height="1920" fetchpriority="high">
       <button type="button" class="flm-tap" aria-label="Play the reel with sound">
         <span class="flm-cta">
@@ -848,46 +849,38 @@ p{margin:0 0 1em;max-width:60ch}
         <button type="button" class="flm-snd" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5m0-5l-5 5"/></svg></button>
         <button type="button" class="flm-fs" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       </div>
-      <noscript><video src="reel/one-light.mp4" poster="reel/one-light.jpg" controls playsinline preload="none"></video></noscript>
+      <noscript><style>.flm-post,.flm-tap{display:none}</style></noscript>
     </div>
   </div>
 </section>
 <script>
 (function(){
   var rl=document.querySelector('.flm'),box=rl&&rl.querySelector('.flm-box');if(!box)return;
-  var $=function(q){return rl.querySelector(q)},v=$('video'),post=$('.flm-post'),tap=$('.flm-tap'),lb=$('.flm-lb'),ring=$('.pr'),line=$('.flm-line'),fill=$('.flm-line i'),snd=$('.flm-snd'),fs=$('.flm-fs'),glow=$('.flm-glow');
-  /* The host sends files whole (no byte ranges) and Safari plays no video from a host like that, so the film is
-     fetched whole and played from memory: it also never stalls, and playing it again costs nothing. */
-  var file='reel/one-light.mp4',size=8401728,ready=false,busy=false,want=false,got=0,bad=0;
-  function st(s,t){box.setAttribute('data-s',s);if(t)lb.textContent=t;tap.setAttribute('aria-label',s==='playing'?'Pause the reel':s==='loading'?'Loading the reel':'Play the reel with sound')}
-  function prog(p){got=p;ring.style.strokeDashoffset=100-p*100;if(want)lb.textContent='Loading '+Math.floor(p*100)+'%'}
-  function load(prio){
-    if(ready||busy)return;busy=true;
-    fetch(file,prio?{priority:prio}:{}).then(function(r){
-      if(!r.ok)throw new Error(r.status);
-      if(!r.body||!r.body.getReader)return r.blob();
-      var rd=r.body.getReader(),sum=0,all=+r.headers.get('content-length')||size,parts=[];
-      return (function next(){return rd.read().then(function(x){if(x.done)return new Blob(parts,{type:'video/mp4'});parts.push(x.value);sum+=x.value.length;prog(Math.min(1,sum/all));return next()})})();
-    }).then(function(b){busy=false;ready=true;v.src=URL.createObjectURL(b);v.load();if(want)start()})
-      .catch(function(){busy=false;if(want){want=false;st('error','Tap to try again')}});
+  var $=function(q){return rl.querySelector(q)},v=$('video'),post=$('.flm-post'),tap=$('.flm-tap'),lb=$('.flm-lb'),line=$('.flm-line'),fill=$('.flm-line i'),snd=$('.flm-snd'),fs=$('.flm-fs'),glow=$('.flm-glow');
+  var file=v.getAttribute('src'),s='idle',want=false,tried=false,dead=false,since=0,slow,stuck;
+  v.controls=false;
+  function st(k,t){s=k;box.setAttribute('data-s',k);if(t)lb.textContent=t;tap.setAttribute('aria-label',k==='playing'?'Pause the reel':k==='loading'?'Loading the reel':'Play the reel with sound')}
+  function wait(){clearTimeout(slow);slow=setTimeout(function(){if(s!=='error')st('loading','Loading')},300)}
+  function play(){var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError'){clearTimeout(slow);clearTimeout(stuck);st('paused')}})}
+  function start(){since=Date.now();want=true;if(dead){dead=false;v.src=file}wait();play();clearTimeout(stuck);stuck=setTimeout(function(){if(want&&!v.readyState)whole()},7000)}
+  /* if the film won't play from its address, fetch it whole and play it from memory before giving up */
+  function whole(){
+    clearTimeout(stuck);
+    if(tried){tried=false;dead=true;clearTimeout(slow);box.classList.remove('on');if(want){want=false;st('error','Tap to try again')}return}
+    tried=true;fetch(file).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));v.load();if(want)play()}).catch(whole);
   }
-  function start(){want=false;var p=v.play();if(p&&p.catch)p.catch(function(e){if(e&&e.name==='NotAllowedError')st('paused')})}
   tap.addEventListener('click',function(){
-    if(!ready){if(want)return;want=true;st('loading');prog(got);
-      /* started by the tap itself, or iPhones would refuse the sound once the film is in */
-      var p=v.play();if(p&&p.catch)p.catch(function(){});load('high');return}
-    if(v.paused||v.ended)start();else v.pause();
+    if(s==='loading'||Date.now()-since<450)return;
+    if(s==='playing')v.pause();else start();
   });
-  /* if it won't play from memory, try the file itself once before saying so */
-  v.addEventListener('error',function(){if(!ready)return;var s=box.getAttribute('data-s'),go=s==='playing'||s==='loading'||s==='paused';box.classList.remove('on');
-    if(++bad===1){v.src=file;v.load();if(go){st('loading','Loading');start()}}
-    else{bad=0;ready=false;st('error','Tap to try again')}});
+  v.addEventListener('error',function(){if(v.error&&!dead)whole()});
+  v.addEventListener('waiting',function(){if(want)wait()});
   /* the still stays until the film has really drawn its first frame */
-  function shown(){if(ready&&!v.paused)box.classList.add('on')}
-  v.addEventListener('playing',function(){if(!ready)return;bad=0;st('playing');ui();if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(shown);loop()});
-  v.addEventListener('timeupdate',function(){if(v.currentTime>0)shown()});
-  v.addEventListener('pause',function(){if(ready&&!v.ended)st('paused')});
-  v.addEventListener('ended',function(){box.classList.remove('on');st('ended','Play again');paint(post)});
+  function shown(){if(!v.paused)box.classList.add('on')}
+  v.addEventListener('playing',function(){clearTimeout(slow);clearTimeout(stuck);tried=false;st('playing');ui();if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(shown);loop()});
+  v.addEventListener('timeupdate',function(){if(v.paused||!v.currentTime)return;shown();clearTimeout(slow);if(s==='loading'){st('playing');loop()}});
+  v.addEventListener('pause',function(){if(!v.ended&&(s==='playing'||s==='loading')){want=false;clearTimeout(slow);st('paused')}});
+  v.addEventListener('ended',function(){want=false;clearTimeout(slow);box.classList.remove('on');st('ended','Play again');paint(post);v.currentTime=0});
   /* sound, full screen, the line */
   var t;function ui(){box.classList.add('ui');clearTimeout(t);t=setTimeout(function(){box.classList.remove('ui')},2400)}
   box.addEventListener('pointermove',function(e){if(e.pointerType==='mouse')ui()});box.addEventListener('focusin',ui);
@@ -899,7 +892,7 @@ p{margin:0 0 1em;max-width:60ch}
     else v.webkitEnterFullscreen()});
   var drag=false;function seek(e){var r=line.getBoundingClientRect();if(v.duration){v.currentTime=Math.min(v.duration-.05,Math.max(0,(e.clientX-r.left)/r.width*v.duration));draw()}}
   line.addEventListener('pointerdown',function(e){drag=true;try{line.setPointerCapture(e.pointerId)}catch(x){}seek(e);ui()});
-  line.addEventListener('pointermove',function(e){if(drag)seek(e)});
+  line.addEventListener('pointermove',function(e){if(drag)seek(e)});line.addEventListener('click',seek);
   ['pointerup','pointercancel'].forEach(function(k){line.addEventListener(k,function(){drag=false})});
   /* the film's own light on the page beside it, large screens only */
   var cx=glow.getContext('2d'),wide=window.matchMedia('(min-width:900px)'),last=0;
@@ -907,13 +900,10 @@ p{margin:0 0 1em;max-width:60ch}
   function draw(){if(v.duration)fill.style.transform='scaleX('+v.currentTime/v.duration+')'}
   function loop(){if(v.paused||v.ended)return;draw();var now=performance.now();if(now-last>60){last=now;paint(v)}requestAnimationFrame(loop)}
   if(post.complete&&post.naturalWidth)paint(post);else post.addEventListener('load',function(){paint(post)});
-  /* it stops when it leaves the screen, and starts loading before it reaches it */
-  document.addEventListener('visibilitychange',function(){if(document.hidden&&ready&&!v.paused)v.pause()});
-  var save=navigator.connection&&navigator.connection.saveData;
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){if(!es[es.length-1].isIntersecting&&ready&&!v.paused&&!v.ended)v.pause()}).observe(box);
-    if(!save){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting})){io.disconnect();load(location.hash==='#reel'?'high':'low')}},{rootMargin:'100% 0px'});io.observe(box)}
-  }else if(!save)window.addEventListener('load',function(){load()});
+  /* it stops when it leaves the screen */
+  function stop(){if(!v.paused&&!v.ended)v.pause()}
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stop()});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(!es[es.length-1].isIntersecting)stop()}).observe(box);
 })();
 </script>
 
