@@ -766,8 +766,10 @@ test('track: the code can be sent again after a minute, and WhatsApp is there fo
   await expect(help).toBeVisible();
   await expect(help).toHaveAttribute('target', '_blank');
   expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe("Hi Full Circle, I can't sign in to Track (laila@demo.test).");
-  await page.clock.fastForward('01:01');
+  // the clock jumps a minute on (setSystemTime, not fastForward, whose jump a busy machine can lose)
+  await page.clock.setSystemTime(Date.now() + 61_000);
   await expect(resend).toHaveText('Resend code');
+  await expect(resend).toBeEnabled();
   await page.locator('#tCode').fill('12');
   await resend.click();
   await expect.poll(() => codes().length).toBe(2);
@@ -1002,7 +1004,7 @@ test('a time that falls inside the 3 hours while the page sits open is called to
   await page.locator('#bkTimes .opt').first().click();
   for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
   // twenty minutes later the first time is inside the notice (the function still offers it, as a stale page would have it)
-  await page.clock.fastForward('20:00');
+  await page.clock.setSystemTime(Date.now() + 20 * 60_000);
   await page.locator('#bSend').click();
   await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
   await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
@@ -1026,7 +1028,7 @@ test('a page left open asks for the free times again when the visitor is back, a
   await page.locator('#bkTimes .opt').first().click();
   await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#bName').focus();
-  await page.clock.fastForward('20:00');
+  await page.clock.setSystemTime(Date.now() + 20 * 60_000);
   // no timer asks while the page sits idle
   await page.waitForTimeout(300);
   expect(asked).toBe(1);
