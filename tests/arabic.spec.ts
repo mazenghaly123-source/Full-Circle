@@ -104,7 +104,7 @@ test('a piece designed in Arabic is sent in the words the server knows, marked A
   await next(); await pick('also', 'Product photos'); await next();
   await expect(page.locator('#dysSheet')).toBeVisible();
   const rows = await page.locator('.sh-pc dl > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt')!.textContent, e.querySelector('dd')!.textContent])));
-  expect(rows).toMatchObject({ 'القَصّة': 'أوفرسايز', اللوجو: 'سلك سكرين / الظهر', القماش: 'فرينش تيري', اللون: 'سكري × 60', المجموع: '60 قطعة (فوق الحد الأدنى)' });
+  expect(rows).toMatchObject({ 'القَصّة': 'أوفرسايز', اللوجو: 'سلك سكرين / الظهر', القماش: 'فرينش تيري', اللون: 'سكري × 60', المجموع: '60 قطعة (يحقق الحد الأدنى)' });
   expect(await latinLeft(page)).toEqual([]);
 
   await page.locator('.sh-act a.btn-red').click();

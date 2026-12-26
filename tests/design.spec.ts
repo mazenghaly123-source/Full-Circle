@@ -41,7 +41,7 @@ test('a piece built step by step becomes a spec sheet, and goes with the request
   await buildHoodie(page);
   await expect(page.locator('#dysSheet')).toBeVisible();
   const rows = await rowsOf(page);
-  expect(rows).toMatchObject({ Fit: 'Oversized', 'Your logo': 'Screen print / Back', Fabric: 'French terry', Colour: 'Bone × 80 + Navy × 40', Drawcord: 'No cord', Pocket: 'Split pocket', Total: '120 pcs (above the minimum)' });
+  expect(rows).toMatchObject({ Fit: 'Oversized', 'Your logo': 'Screen print / Back', Fabric: 'French terry', Colour: 'Bone × 80 + Navy × 40', Drawcord: 'No cord', Pocket: 'Split pocket', Total: '120 pcs (meets the minimum)' });
   expect(rows).not.toHaveProperty('Cord tips');
   await expect(page.locator('.sh-foot')).toContainText('Branded box');
   await expect(page.locator('.sh-foot')).toContainText('Egypt + Gulf');
@@ -85,7 +85,7 @@ test('a second piece shares the packing and the launch, and either can be change
   await page.locator('[data-piece="jeans"]').click();
   for (const k of ['fit', 'logo', 'fabric', 'trims', 'details', 'qty']) { await next(page); await onStep(page, k); }
   // denim's minimum is per colour, and says so when a run is under it
-  await expect(page.locator('.dys-min')).toHaveText('Above the minimum: 150 per colour.');
+  await expect(page.locator('.dys-min')).toHaveText('Meets the minimum: 150 per colour.');
   await page.locator('[data-qty][data-d="-10"]').click();
   await expect(page.locator('.dys-min')).toContainText('The minimum here is 150 per colour.');
   await next(page); await onStep(page, 'done');

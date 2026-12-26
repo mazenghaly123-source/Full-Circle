@@ -85,7 +85,7 @@ function stepHtml(i: number, s: Sel, o: Order, seen: boolean): string {
       const spec = specOf(s), ok = sampleMinOk(p, spec);
       return head + `<div class="dys-qty">${s.colours.map((c) => `<div class="qrow"><i style="background:${hexOf(c)}"></i><span>${esc(t(c))}</span><div class="step" dir="ltr"><button type="button" data-qty="${esc(c)}" data-d="-10" aria-label="${esc(t('Ten fewer'))}">−</button><input inputmode="numeric" data-qin="${esc(c)}" value="${qtyOf(s, c)}" aria-label="${esc(t('Pieces in {c}', { c: t(c) }))}"><button type="button" data-qty="${esc(c)}" data-d="10" aria-label="${esc(t('Ten more'))}">+</button></div></div>`).join('')}
         <div class="qtot"><span class="mono dim">${esc(t('Total'))}</span><b>${esc(t('{n} pcs', { n: sampleTotal(spec) }))}</b></div></div>`
-        + `<p class="dys-min${ok ? '' : ' low'}" role="status">${ok ? esc(t('Above the minimum: {min}.', { min: minText(p) })) : `${esc(t('The minimum here is {min}.', { min: minText(p) }))} ${link(to(ROUTES.book), 'Fewer? Book a call')}`}</p>`
+        + `<p class="dys-min${ok ? '' : ' low'}" role="status">${ok ? esc(t('Meets the minimum: {min}.', { min: minText(p) })) : `${esc(t('The minimum here is {min}.', { min: minText(p) }))} ${link(to(ROUTES.book), 'Fewer? Book a call')}`}</p>`
         + groups.join('') + ans(`${esc(t('Sample'))}: ${esc(t(p.samp))}. ${esc(t('Bulk is made against the sample you approve.'))}`);
     }
     case 'ship':
@@ -104,7 +104,7 @@ function sheetHtml(list: Sel[], o: Order): string {
   const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }), many = list.length > 1;
   const rows = list.map((s, n) => {
     const spec = specOf(s), ok = sampleMinOk(s.p, spec);
-    const dl: [string, string][] = [...sampleRows(spec, t), [t('Total'), `${t('{n} pcs', { n: sampleTotal(spec) })} (${ok ? t('above the minimum') : t('the minimum is {min}', { min: minText(s.p) })})`], [t('Sample'), t(s.p.samp)]];
+    const dl: [string, string][] = [...sampleRows(spec, t), [t('Total'), `${t('{n} pcs', { n: sampleTotal(spec) })} (${ok ? t('meets the minimum') : t('the minimum is {min}', { min: minText(s.p) })})`], [t('Sample'), t(s.p.samp)]];
     return `<article class="sh-pc"><div class="sh-fig"><span class="mono">${pad(n + 1)}</span>${sheetFlat(s, false)}${sheetFlat(s, true)}</div>
       <div><div class="sh-h"><h3 class="camp">${esc(t(s.p.n))}</h3><span class="sh-ed"><button type="button" class="linkline" data-edit="${n}">${esc(t('Change'))}</button>${many ? `<button type="button" class="linkline" data-del="${n}">${esc(t('Remove'))}</button>` : ''}</span></div>
       <dl>${dl.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></article>`;
