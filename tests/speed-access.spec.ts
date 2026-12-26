@@ -2,16 +2,16 @@
 // of the main one, the cursor loop sleeping when nothing moves, and what screen readers and keyboards get.
 // Runs at 1440×900, 390×844 and 375×667.
 import { expect, test, type Page } from '@playwright/test';
-import { isPhone, mockBackend } from './helpers';
+import { isPhone, mockBackend, no3d } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   // no test reaches the real backend; the 3D mark is not what these are about (it falls back to the flat mark)
   await mockBackend(page);
-  await page.route(/\/_astro\/three\.module[^/]*\.js$/, (route) => route.fulfill({ body: 'throw new Error("3D off in this test")', contentType: 'text/javascript' }));
+  await no3d(page);
 });
 
 /** The page features split out of the main script, by the chunk names the build gives them. */
-const SPLIT = /\/_astro\/(request|track|track-demo|book|contact|demo-order|garment|builder|builder-3d|ar-scripts)\.[\w-]+\.js$/;
+const SPLIT = /\/_astro\/(request|track|track-demo|book|contact|demo-order|garment|builder|builder-3d|builder-cloth|ar-scripts)\.[\w-]+\.js$/;
 
 /** Every script the page fetches, as it fetches it. */
 function scriptsOf(page: Page) {

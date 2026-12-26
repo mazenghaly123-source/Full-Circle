@@ -44,7 +44,7 @@ function answer(s: Sel, k: string, v: string) {
 }
 
 const minText = (p: SamplePiece) => t(p.perColour ? '{n} per colour' : '{n} pieces', { n: p.min });
-const look = (s: Sel): Look => ({ front: side(s.p, s.picks), back: side(s.p, s.picks, true), weave: weaveOf(s.p, s.picks.fabric), colour: hexOf(s.colours[0]), wash: s.p.colours.q === 'Wash' ? s.colours[0] : s.picks.finish ?? '', pants: !!s.picks.rise || ['sweatpants', 'shorts'].includes(s.p.key) });
+const look = (s: Sel): Look => ({ key: s.p.key, picks: s.picks, front: side(s.p, s.picks), back: side(s.p, s.picks, true), weave: weaveOf(s.p, s.picks.fabric), colour: hexOf(s.colours[0]), wash: s.p.colours.q === 'Wash' ? s.colours[0] : s.picks.finish ?? '', pants: !!s.picks.rise || ['sweatpants', 'shorts'].includes(s.p.key) });
 
 const opt = (k: string, v: string, on: boolean, extra = '') => `<button type="button" class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><span class="tk"></span>${esc(t(v))}${extra}</button>`;
 const group = (q: Question, now: string | string[] | undefined) => {
@@ -151,11 +151,13 @@ export const builderFeature = provide('builder', {
       loading = true;
       try {
         const { create3d } = await import('./builder-3d'); if (signal.aborted) return;
-        three = await create3d(cv); if (signal.aborted) { three.dispose(); return; }
-        three.set(look(s()), facing()); stage.classList.add('has3d');
-      } catch { failed = true; stage.classList.add('no3d'); }
+        // the drawing stays on the stage until the 3D is ready to take its place
+        three = await create3d(cv, () => stage.classList.add('has3d')); if (signal.aborted) { three.dispose(); return; }
+        dress();
+      } catch { failed = true; }
       loading = false;
     };
+    const dress = () => { if (three) stage.classList.toggle('has3d', three.set(look(s()), facing())); };
     signal.addEventListener('abort', () => three?.dispose(), { once: true });
 
     const shown = (): View => view ?? (done ? '3d' : STEPS[step].view);
@@ -185,7 +187,7 @@ export const builderFeature = provide('builder', {
       flatSvgEl.setAttribute('aria-label', t('Your {piece}, drawn', { piece: t(c.p.n) }));
       flatG.innerHTML = flatSvg(c.p, c.picks, v === 'sketch' ? 'sketch' : 'flat', { back: facing(), brand: step >= 2 || done || seen, t });
       root!.querySelectorAll<HTMLElement>('#dysPhoto figure').forEach((f) => f.classList.toggle('on', f.dataset.cat === c.p.cat));
-      if (v === '3d') { void ensure3d(); three?.set(look(c), facing()); three?.resize(); }
+      if (v === '3d') { void ensure3d(); dress(); three?.resize(); }
     }
 
     function drawStep() {

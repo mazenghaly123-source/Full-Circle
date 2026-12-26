@@ -60,6 +60,9 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
   - **Design your sample** (`/design-your-sample`): 14 pieces built from the fabric up on the three parts, drawn as a
     sketch, a flat, 3D and a photo; at the end the circle closes into a spec sheet that goes with the sample request
     (or WhatsApp, or paper). No account. Its options are the factory's whole list, in `_shared/sample.ts`.
+    In 3D the hoodies are sewn garments (`scripts/pages/builder-cloth.ts`): a real pattern hung in a cloth
+    simulation, a model per fit in `src/assets/models`, every option drawn on the pattern. Mazen turned down the
+    inflated look they replace; the other pieces still have it (`builder-3d.ts`).
   - **Fabrics** (`/fabrics`): every fabric, wash, trim and logo method, under the builder's own names. The swatches
     are drawn until Mazen's close-up photos replace them ([docs/placeholders.md](./docs/placeholders.md)).
 - **Arabic (26 Dec 2026, Mazen):** real, premium Arabic, never an AI's or a translation's. Written for the page: light

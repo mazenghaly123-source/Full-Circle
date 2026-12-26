@@ -32,6 +32,8 @@ What is in it:
   order) merged with the improvement rounds below.
 - **Design your sample** with 14 pieces and everything the factory makes; its spec sheet is saved with the request,
   shown in `/admin`, in the emails and on Track (`_shared/sample.ts` checks it on the server).
+  Its hoodies are the sewn 3D garment Mazen asked for on 26 Dec (his private try-it page:
+  https://claude.ai/artifact/E23iqB4qttJhMmUvZDReaB), now with every option of the builder; the reels' v2 files show it.
 - **Fabrics**: every fabric, wash, trim and logo method. The swatches are drawn (`/swatch/*.svg`), each replaced by
   a photo once one is registered ([placeholders.md](./placeholders.md)).
 - **Arabic at `/ar`**, every public page, the forms, their answers, the emails and the calendar invites. How it works

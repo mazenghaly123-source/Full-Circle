@@ -10,3 +10,9 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** A sewn garment's model (src/assets/models), by its address. */
+declare module '*.fcm?url' {
+  const url: string;
+  export default url;
+}

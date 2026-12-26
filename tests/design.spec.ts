@@ -1,15 +1,16 @@
 // Design your sample (26 Dec 2026): a piece is built step by step, its spec sheet is kept in the browser, and it
 // goes with the sample request. No test here reaches the real backend (mockBackend).
 import { expect, test, type Page } from '@playwright/test';
-import { isPhone, mockBackend, postedData, watchErrors } from './helpers';
+import { isPhone, mockBackend, no3d, postedData, watchErrors } from './helpers';
 
 const next = (page: Page) => page.locator('#dysNext').click();
 const pick = (page: Page, k: string, v: string) => page.locator(`#dysBody [data-k="${k}"][data-v="${v}"]`).click();
 const onStep = (page: Page, k: string) => expect(page.locator('#dys')).toHaveAttribute('data-step', k);
 const rowsOf = (page: Page, n = 0) => page.locator('.sh-pc').nth(n).locator('dl > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt')!.textContent, e.querySelector('dd')!.textContent])));
 
-/** An oversized hoodie with a back print, in two colours, to the end. */
+/** An oversized hoodie with a back print, in two colours, to the end; its 3D has tests of its own. */
 async function buildHoodie(page: Page) {
+  await no3d(page);
   await page.goto('/design-your-sample');
   await onStep(page, 'product');
   await page.locator('[data-piece="hoodie"]').click();
@@ -133,4 +134,35 @@ test('a link to a piece opens on it; on a phone the builder has the one red butt
   await page.locator('#dysBody [data-k="closing"][data-v="Snaps"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#dysBody [data-k="closing"][data-v="Snaps"]')).toBeFocused();
+});
+
+test('the hoodies are sewn garments: one model for each fit, asked for when 3D needs it', async ({ page }) => {
+  const errors = watchErrors(page), models: string[] = [];
+  page.on('request', (r) => { const m = r.url().match(/hoodie-(\w+)\.[\w-]+\.fcm$/); if (m) models.push(m[1]); });
+  await page.goto('/design-your-sample?piece=hoodie');
+  const stage = page.locator('#dysStage');
+  await next(page); await onStep(page, 'fit');
+  await next(page); await onStep(page, 'logo');
+  expect(models).toEqual([]);
+  await next(page); await onStep(page, 'fabric');
+  await expect(stage).toHaveClass(/has3d/, { timeout: 30_000 });
+  await expect(page.locator('#dysFlat')).toHaveCSS('opacity', '0');
+  expect(models).toEqual(['regular']);
+  // a cropped or a slim one is made from the regular; an oversized one has a model of its own
+  await page.locator('#dysRail button[data-i="1"]').click();
+  await page.locator('.dys-views button[data-v="3d"]').click();
+  await pick(page, 'fit', 'Cropped');
+  await pick(page, 'fit', 'Oversized');
+  await expect.poll(() => models).toEqual(['regular', 'oversized']);
+  await expect(stage).toHaveClass(/has3d/);
+  expect(errors).toEqual([]);
+});
+
+test('a hoodie whose model does not come is drawn instead', async ({ page }) => {
+  await page.route('**/*.fcm', (r) => r.abort());
+  await page.goto('/design-your-sample?piece=ziphoodie');
+  for (const k of ['fit', 'logo', 'fabric']) { await next(page); await onStep(page, k); }
+  await expect(page.locator('#dysStage')).toHaveClass(/has3d/, { timeout: 30_000 });
+  await pick(page, 'fabric', 'French terry');
+  await expect(page.locator('#dysStage')).toHaveClass(/has3d/);
 });

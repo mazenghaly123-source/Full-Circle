@@ -1,12 +1,20 @@
-// Design your sample: the piece in 3D. The flat's outline is inflated into a soft front and back, dressed in a
-// drawn fabric, the piece's seams, rib, zip, metal, logo and label, and lit as the hero's mark is (warm key, burnt
-// orange and indigo rims). It turns with a drag, all the way round, and never on its own; it turns itself only to
-// show a logo that goes on the back.
+// Design your sample: the piece in 3D, lit as the hero's mark is (warm key, burnt orange and indigo rims). The
+// hoodies are sewn garments (builder-cloth.ts). For every other piece the flat's outline is inflated into a soft
+// front and back, dressed in a drawn fabric, the piece's seams, rib, zip, metal, logo and label. It turns with a
+// drag, all the way round, and never on its own; it turns itself only to show a logo that goes on the back.
 import { fine, rm } from '../core/util';
-import { isLight, type side, type Weave } from '../../data/builder';
+import { isLight, type Picks, type side, type Weave } from '../../data/builder';
+import { mulberry, paintLogo, roundRect } from './builder-logo';
+import type { Garment } from './builder-cloth';
+import regular from '../../assets/models/hoodie-regular.fcm?url';
+import oversized from '../../assets/models/hoodie-oversized.fcm?url';
+import boxy from '../../assets/models/hoodie-boxy.fcm?url';
 
 type Side = ReturnType<typeof side>;
-export type Look = { front: Side; back: Side; weave: Weave; colour: string; /** the denim's wash or the fabric's finish */ wash: string; pants: boolean };
+export type Look = { key: string; picks: Picks; front: Side; back: Side; weave: Weave; colour: string; /** the denim's wash or the fabric's finish */ wash: string; pants: boolean };
+
+/** The sewn garment a look wears: a model for each fit that has its own, the regular one for the rest. */
+const sewnOf = (l: Look) => ((l.key === 'hoodie' || l.key === 'ziphoodie') && 'DecompressionStream' in window ? ({ Oversized: oversized, Boxy: boxy } as Record<string, string>)[l.picks.fit] ?? regular : '');
 
 // the flat's box (viewBox units) the textures and the height map cover
 const X0 = -10, Y0 = -6, UW = 220, UH = 222, WORLD = 0.01;
@@ -14,7 +22,8 @@ const TEX = 1024, HM = 256;
 /** How it stands: turned a little to its side, seen from the front or from behind. */
 const REST = -0.36;
 
-export async function create3d(canvas: HTMLCanvasElement) {
+/** `arrived` is called when a sewn garment that `set` was waiting for is on the stage. */
+export async function create3d(canvas: HTMLCanvasElement, arrived: () => void) {
   const THREE = await import('three');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
   // the logo is painted in the page's headline face, so the face has to be in first
@@ -33,7 +42,16 @@ export async function create3d(canvas: HTMLCanvasElement) {
   const fill = new THREE.DirectionalLight(0xfff6ec, 0.7); fill.position.set(2, 0.5, 5); scene.add(fill);
   const rimO = new THREE.DirectionalLight(0xc96832, 3.0); rimO.position.set(5.6, 2.6, -2.6); scene.add(rimO);
   const rimI = new THREE.DirectionalLight(0x3b5bc4, 2.4); rimI.position.set(-5.6, -3.2, -2); scene.add(rimI);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+  const ambient = new THREE.AmbientLight(0xffffff, 0.18); scene.add(ambient);
+  // a sewn garment has real folds, so its key light throws real shadows into them
+  const small = matchMedia('(max-width: 900px)').matches;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  key.shadow.mapSize.setScalar(small ? 1024 : 2048); key.shadow.bias = small ? -0.0014 : -0.001; key.shadow.normalBias = small ? 0.005 : 0.003; key.shadow.radius = small ? 4 : 6;
+  Object.assign(key.shadow.camera, { left: -1.4, bottom: -1.4, right: 1.4, top: 1.4, near: 3, far: 12 });
+  const light = (sewn: boolean) => {
+    if (sewn) key.position.set(-4.2, 5, 4.4); else key.position.set(-4.8, 5.2, 3.8);
+    key.castShadow = sewn; key.intensity = sewn ? 2.6 : 2.4; fill.intensity = sewn ? 0.6 : 0.7; rimO.intensity = sewn ? 3.5 : 3; rimI.intensity = sewn ? 2.85 : 2.4; ambient.intensity = sewn ? 0.1 : 0.18;
+  };
 
   const pivot = new THREE.Group(); scene.add(pivot);
   const geo = new THREE.PlaneGeometry(UW * WORLD, UH * WORLD, 160, 160);
@@ -144,33 +162,7 @@ export async function create3d(canvas: HTMLCanvasElement) {
       ctx.fillStyle = grey ? '#fff' : '#e8e2d8'; roundRect(ctx, x - 6, y - 2.8, 12, 5.6, 0.8); ctx.fill();
       if (!grey) { ctx.fillStyle = 'rgba(17,17,15,.75)'; ctx.fillRect(x - 4, y - 1, 8, 0.7); ctx.fillRect(x - 3, y + 0.6, 6, 0.5); }
     }
-    if (s.logo) brand(ctx, s.logo, grey, light);
-  }
-
-  /** The brand's logo, standing in as the word, made the way it was picked: raised, flat, stitched on or fuzzy. */
-  function brand(ctx: CanvasRenderingContext2D, { x, y, w, how }: NonNullable<Side['logo']>, grey: boolean, light: boolean) {
-    const ink = light ? '#1d1d1b' : '#e8e2d8', patch = how === 'Applique' || how === 'Chenille';
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `700 10px ${face}`;
-    const size = 10 * (w * (patch ? 0.8 : 1)) / Math.max(1, ctx.measureText('LOGO').width), h = size * 1.5;
-    if (patch) {
-      ctx.fillStyle = grey ? '#d0d0d0' : ink; roundRect(ctx, x - w / 2, y - h / 2, w, h, h * 0.18); ctx.fill();
-      ctx.setLineDash([0.9, 0.7]); ctx.strokeStyle = grey ? '#fff' : light ? '#e8e2d8' : '#1d1d1b'; ctx.lineWidth = 0.5; roundRect(ctx, x - w / 2 + 0.9, y - h / 2 + 0.9, w - 1.8, h - 1.8, h * 0.14); ctx.stroke(); ctx.setLineDash([]);
-    }
-    ctx.font = `700 ${size.toFixed(2)}px ${face}`;
-    ctx.fillStyle = grey ? (how === 'Embroidery' || how === 'Puff print' || how === 'Chenille' ? '#ffffff' : '#9a9a9a') : patch ? (light ? '#e8e2d8' : '#1d1d1b') : ink;
-    // a raised logo gets a soft shoulder, so its edge catches the light
-    if (grey && (how === 'Puff print' || how === 'Embroidery')) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = how === 'Puff print' ? 7 : 3; }
-    ctx.fillText('LOGO', x, y + size * 0.04);
-    if (how === 'Embroidery' || how === 'Chenille') {
-      // the threads, laid across the letters only
-      ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-atop';
-      const rnd = mulberry(3); ctx.lineWidth = 0.22; ctx.beginPath();
-      if (how === 'Embroidery') for (let k = x - w / 2 - h; k < x + w / 2 + h; k += 0.62) { ctx.moveTo(k, y + h / 2); ctx.lineTo(k + h * 0.35, y - h / 2); }
-      else for (let i = 0; i < w * 26; i++) { const a = x - w / 2 + rnd() * w, b = y - h / 2 + rnd() * h; ctx.moveTo(a, b); ctx.lineTo(a + 0.5, b + 0.5); }
-      ctx.save(); const clip = new Path2D(); clip.rect(x - w / 2, y - size * 0.42, w, size * 0.84); ctx.clip(clip); ctx.strokeStyle = black(grey ? 0.3 : 0.12); ctx.stroke(); ctx.restore();
-    }
-    ctx.restore();
+    if (s.logo) paintLogo(ctx, face, s.logo, grey, light);
   }
 
   // height: soft, rounded edges and a low dome, a few gentle folds; flat outside the outline
@@ -264,14 +256,45 @@ export async function create3d(canvas: HTMLCanvasElement) {
   const size = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); go(); };
   const ro = new ResizeObserver(size); ro.observe(canvas); size();
 
+  // ---- the sewn garments: each model is asked for once, the first time a look needs it ----
+  const models = new Map<string, Garment | null>(), coming = new Set<string>();
+  let now: Look | null = null, worn: Garment | null = null, over = false;
+  async function fetchModel(url: string) {
+    coming.add(url);
+    try {
+      const [{ sewnGarment }, res] = await Promise.all([import('./builder-cloth'), fetch(url)]);
+      if (!res.ok) throw new Error(url);
+      models.set(url, await sewnGarment(THREE, await res.arrayBuffer(), face));
+    } catch { models.set(url, null); /* the drawn one stands in */ }
+    coming.delete(url);
+    if (over) { models.get(url)?.dispose(); return; }
+    if (now && sewnOf(now) === url) { put(now); go(); arrived(); }
+  }
+  /** Puts a look on the stage; false while its garment is still on the way. */
+  function put(l: Look): boolean {
+    now = l;
+    const url = sewnOf(l), model = url ? models.get(url) : null;
+    if (url && model === undefined && !coming.has(url)) void fetchModel(url);
+    // another fit of the hoodie stays on until its own model is here
+    const g = model ?? (url && model === undefined ? worn : null);
+    if (url && model === undefined && !g) return false;
+    if (worn !== g) { if (worn) pivot.remove(worn.group); if (g) pivot.add(g.group); worn = g; light(!!g); }
+    stand.visible = !g;
+    if (g) { g.dress(l); return true; }
+    if (shaped !== l.front.outline) { shaped = l.front.outline; shape(shaped); }
+    paint(l);
+    return true;
+  }
+
   return {
     set(l: Look, back: boolean) {
-      if (shaped !== l.front.outline) { shaped = l.front.outline; shape(shaped); }
       if (back !== behind) { behind = back; face3(back); }
-      paint(l); go();
+      const drawn = put(l); if (drawn) go();
+      return drawn;
     },
     resize: size,
     dispose() {
+      over = true; for (const g of models.values()) g?.dispose();
       cancelAnimationFrame(raf); ro.disconnect();
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('keydown', keys);
@@ -285,12 +308,4 @@ function boxCentre(d: string) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const m of d.matchAll(/(-?\d+\.?\d*)[ ,]+(-?\d+\.?\d*)/g)) { const x = +m[1], y = +m[2]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-}
-
-function mulberry(a: number) {
-  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }

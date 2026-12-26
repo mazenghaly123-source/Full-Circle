@@ -3,7 +3,7 @@
 // checked in tests/unit/arabic.spec.ts; no test here reaches the real backend.
 import { expect, test, type Page } from '@playwright/test';
 import { listMarkdownRoutes } from '../src/md/registry';
-import { isPhone, mockBackend, mockCalendar, mockPortal, postedData, signInPortal, watchErrors } from './helpers';
+import { isPhone, mockBackend, mockCalendar, mockPortal, no3d, postedData, signInPortal, watchErrors } from './helpers';
 
 const PATHS = [...listMarkdownRoutes().map((r) => r.path)];
 const arabic = (path: string) => (path === '/' ? '/ar' : `/ar${path}`);
@@ -92,6 +92,7 @@ test('a page that does not exist says so in Arabic', async ({ request }) => {
 test('a piece designed in Arabic is sent in the words the server knows, marked Arabic', async ({ page }) => {
   const errors = watchErrors(page), sent = await mockBackend(page);
   const next = () => page.locator('#dysNext').click(), pick = (k: string, v: string) => page.locator(`#dysBody [data-k="${k}"][data-v="${v}"]`).click();
+  await no3d(page);
   await page.goto('/ar/design-your-sample');
   await page.locator('[data-piece="hoodie"]').click(); await next();
   await pick('fit', 'Oversized'); await next();
