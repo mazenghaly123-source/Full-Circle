@@ -10,7 +10,7 @@ not be checked, it says so.
 so it goes live, and since his first social post (29 Oct) he wants it fast: "build it and put it on the
 site, don't stop to ask me" (29 Oct, for the garment). Still say what you will build in two lines before
 a large job. Open a PR from `claude/practical-gauss-hadquv` (restart it from `main` first), wait for CI
-(`site` about 18 minutes, `backend`, Workers Builds), fix what fails, then merge with a merge commit.
+(`site` in two halves, about 20 minutes, `backend`, Workers Builds), fix what fails, then merge with a merge commit.
 CodeRabbit no longer reviews (the repo has under 10 stars, and Mazen decided not to pay for it, 30 Oct).
 **The site's data is real now** (see *Supabase*): never send test requests to it.
 

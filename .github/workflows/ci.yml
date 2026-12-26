@@ -13,6 +13,11 @@ concurrency:
 
 jobs:
   site:
+    # the two languages doubled the tests, so they run in two halves side by side
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
     # pinned: ubuntu-latest moved to 26.04 (Nov 2026), which Playwright 1.56 cannot install Chromium on
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -34,14 +39,14 @@ jobs:
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: Parity, behaviour and CSS tests
-        run: npm test
+        run: npm test -- --shard=${{ matrix.half }}/2
         env:
           CI: 'true'
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.half }}
           path: |
             playwright-report/
             test-results/
