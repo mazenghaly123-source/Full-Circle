@@ -8,6 +8,7 @@
 // on the screen after sending (how they heard of us, where they sell), with the code and that key.
 import { ERRORS, FOLLOW_UP, NOTICE, belowMinimum, checkFollowUp, checkRequest } from '../_shared/forms.ts';
 import { clientReceiptEmail, staffRequestEmail } from '../_shared/emails.ts';
+import { cleanSample } from '../_shared/sample.ts';
 import { crash, db, human, later, logNotification, preflight, refuse, reply, sameContact, sendEmail, siteUrl, staffEmails } from '../_shared/server.ts';
 import { sendWhatsApp, template } from '../_shared/whatsapp.ts';
 
@@ -23,7 +24,7 @@ Deno.serve(async (req) => {
   if (raw && typeof raw === 'object' && 'followUp' in raw) return followUp((raw as { followUp: unknown }).followUp);
   const checked = checkRequest(raw as never);
   if (!checked.ok) return refuse(checked.error, 400, checked.field);
-  const r = checked.value;
+  const r = { ...checked.value, sample: cleanSample(checked.value.sample) };
   if (r.notice !== NOTICE.version) return refuse(ERRORS.failed);
 
   try {
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
     if (await client.count('requests', { ...sameContact(r.reach, r.contact), created_at: `gte.${since}` }) >= PER_HOUR) return refuse(ERRORS.tooMany, 429);
     [saved] = await client.insert<Saved>('requests', {
       path: r.path, product: r.product, qty: r.qty, have: r.have, also: r.also, brand: r.brand || null, contact: r.contact,
-      contact_channel: r.reach.channel, email, whatsapp, note: r.note || null, source: r.source, notice_version: r.notice,
+      contact_channel: r.reach.channel, email, whatsapp, note: r.note || null, source: r.source, notice_version: r.notice, sample: r.sample, lang: r.lang,
     }, 'id,code,created_at,follow_up');
   } catch (err) { return crash('insert request', err, ERRORS.failed); }
 
@@ -90,7 +91,7 @@ async function followUp(raw: unknown) {
   } catch (err) { return crash('follow up', err, ERRORS.failed); }
   return reply({ ok: true });
 }
-type Checked = Extract<ReturnType<typeof checkRequest>, { ok: true }>['value'];
+type Checked = Omit<Extract<ReturnType<typeof checkRequest>, { ok: true }>['value'], 'sample'> & { sample: ReturnType<typeof cleanSample> };
 
 /** Tells staff and the brand, and logs each message. */
 async function notify(client: ReturnType<typeof db>, saved: Saved, r: Checked, track: boolean) {
@@ -98,13 +99,13 @@ async function notify(client: ReturnType<typeof db>, saved: Saved, r: Checked, t
   const alert = staffRequestEmail({
     code: saved.code, at: new Date(saved.created_at), brand: r.brand,
     picks: { path: r.path, product: r.product, qty: r.qty, have: r.have }, also: r.also ?? [], belowMinimum: belowMinimum(r.qty, r.product),
-    typed: r.contact, reach: r.reach, whatsappUpdates: r.whatsappUpdates, note: r.note, source: r.source,
+    typed: r.contact, reach: r.reach, whatsappUpdates: r.whatsappUpdates, note: r.note, source: r.source, sample: r.sample, lang: r.lang,
   });
   const toStaff = await sendEmail({ to: staff, ...alert, replyTo: r.reach.channel === 'email' ? r.reach.email : undefined });
   await logNotification(client, { event: 'request_received', audience: 'staff', channel: 'email', recipients: staff, sent: toStaff, request_id: saved.id });
 
   if (r.reach.channel === 'email') {
-    const receipt = clientReceiptEmail({ code: saved.code, brand: r.brand, track: track ? `${siteUrl()}/track` : undefined });
+    const receipt = clientReceiptEmail({ code: saved.code, brand: r.brand, sample: r.sample, lang: r.lang, track: track ? `${siteUrl()}${r.lang === 'ar' ? '/ar' : ''}/track` : undefined });
     const toBrand = await sendEmail({ to: [r.reach.email], ...receipt });
     await logNotification(client, { event: 'request_received', audience: 'client', channel: 'email', recipients: [r.reach.email], sent: toBrand, request_id: saved.id });
   } else {

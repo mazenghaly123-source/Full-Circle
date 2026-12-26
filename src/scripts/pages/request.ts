@@ -5,17 +5,22 @@
 //
 // Sending posts the request to the submit-request Edge Function, which saves it, issues its code
 // (FC-####) and tells the team. The form checks the same rules first (supabase/functions/_shared/forms.ts).
+// A piece designed on Design your sample comes along (core/design.ts): it stands in the place of the product and
+// the quantity, and its spec sheet goes with the request.
 // Once sent, a button opens WhatsApp with the code, as the conversation carries on there, and two
 // optional questions (how they heard of us, where they sell) are sent on their own as they are tapped.
 import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { picked, request } from '../core/state';
+import { dropDesign, keptDesign } from '../core/design';
+import { lang, t, val } from '../core/i18n';
 import { arrival } from '../core/nav';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
 import { REQUEST_QUESTIONS, WANT_PICKS, waSent, type RequestKey } from '../../data/site';
 import { ERRORS, LIMITS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
+import { sampleLineOf, samplePicks, sampleTotal } from '../../../supabase/functions/_shared/sample';
 import { updGo } from '../shell/mbar';
 
 const SEND = 'Request a sample', SENDING = 'Sending…';
@@ -43,14 +48,30 @@ function showSent(doc: Document) {
   g('sentTrack').hidden = !request.track;
   // the questions after sending, once the server has given the key that goes with them
   g('after').hidden = !request.followUp;
-  doc.querySelectorAll<HTMLElement>('#after .aq').forEach((q) => q.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === request.after[q.dataset.f!]))));
+  doc.querySelectorAll<HTMLElement>('#after .aq').forEach((q) => q.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(val(o) === request.after[q.dataset.f!]))));
   g('afterThanks').hidden = !Object.keys(request.after).length;
   g('summary').querySelector<HTMLElement>('.form-box')!.hidden = true;
   g('qs').inert = true;
 }
 
+/** A question's answer as the summary says it; a design says its pieces and how many of each. */
+const answerOf = (k: RequestKey) => {
+  const d = request.design, v = request.sel[k];
+  if (d && k === 'product') return d.pieces.map((s) => t(s.piece)).join(' + ');
+  if (d && k === 'qty') return d.pieces.map((s) => t('{n} pcs', { n: sampleTotal(s) })).join(' + ');
+  return v && t(v);
+};
+
+/** The design in the place of questions 02 and 03, or the questions. */
+function renderDesign(doc: Document) {
+  const d = request.design, g = byId(doc);
+  g('qDesign').hidden = !d;
+  for (const k of ['product', 'qty']) doc.querySelector<HTMLElement>(`.q[data-k="${k}"]`)!.hidden = !!d;
+  g('dsList').replaceChildren(...(d?.pieces ?? []).map((s) => { const li = doc.createElement('li'); li.textContent = sampleLineOf(s, t); return li; }));
+}
+
 function renderSummary(doc: Document) {
-  const rows = [...REQUEST_QUESTIONS.map((q) => [q.summary, request.sel[q.k]] as const), [REQUEST_ALSO.summary, request.also.join(' + ') || null] as const].map(([summary, v]) => {
+  const rows = [...REQUEST_QUESTIONS.map((q) => [t(q.summary), answerOf(q.k)] as const), [t(REQUEST_ALSO.summary), request.also.map((a) => t(a)).join(' + ') || null] as const].map(([summary, v]) => {
     const row = doc.createElement('div'), label = doc.createElement('span'), value = doc.createElement('span');
     row.className = 'srow'; label.className = 'dim'; label.textContent = summary;
     value.className = v ? '' : 'empty'; value.textContent = v || '—';
@@ -61,27 +82,27 @@ function renderSummary(doc: Document) {
   const n = picked();
   [...doc.getElementById('meter')!.children].forEach((m, i) => m.classList.toggle('on', i < n));
   // Denim starts at 150 per colour: "60–150" is off while it is picked, with the note under the options
-  doc.querySelectorAll<HTMLButtonElement>('.q[data-k="qty"] .opt').forEach((o) => { o.disabled = belowMinimum(o.textContent!, request.sel.product); });
+  doc.querySelectorAll<HTMLButtonElement>('.q[data-k="qty"] .opt').forEach((o) => { o.disabled = belowMinimum(val(o), request.sel.product); });
   doc.getElementById('qtyWarn')!.classList.toggle('show', request.sel.product === 'Denim');
 }
 
 /** The send button while the request is on its way. */
 function showSending(doc: Document) {
   const b = doc.getElementById('send')!;
-  b.textContent = request.sending ? SENDING : SEND; b.setAttribute('aria-disabled', String(request.sending));
+  b.textContent = t(request.sending ? SENDING : SEND); b.setAttribute('aria-disabled', String(request.sending));
 }
 
 function restore(doc: Document) {
   if (!doc.getElementById('qs')) return;
-  doc.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === request.sel[q.dataset.k as RequestKey]))));
-  doc.querySelectorAll('#opts-also .opt').forEach((o) => o.setAttribute('aria-pressed', String(request.also.includes(o.textContent!))));
+  doc.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.querySelectorAll('.opt').forEach((o) => o.setAttribute('aria-pressed', String(val(o) === request.sel[q.dataset.k as RequestKey]))));
+  doc.querySelectorAll('#opts-also .opt').forEach((o) => o.setAttribute('aria-pressed', String((request.also as string[]).includes(val(o)))));
   (doc.getElementById('fBrand') as HTMLInputElement).value = request.brand;
   (doc.getElementById('fContact') as HTMLInputElement).value = request.contact;
   (doc.getElementById('fNote') as HTMLTextAreaElement).value = request.note;
   (doc.getElementById('fWaUpdates') as HTMLInputElement).checked = request.waUpdates;
   doc.getElementById('waOpt')!.hidden = !onWhatsApp();
-  doc.getElementById('err')!.textContent = request.err; markInvalid(doc, CHECKED, request.bad, 'err');
-  showSending(doc);
+  doc.getElementById('err')!.textContent = t(request.err); markInvalid(doc, CHECKED, request.bad, 'err');
+  showSending(doc); renderDesign(doc);
   if (request.sent) showSent(doc);
   renderSummary(doc);
 }
@@ -93,15 +114,21 @@ function choose(k: RequestKey, v: string) {
     request.sel.qty = null;
     document.querySelectorAll('.q[data-k="qty"] .opt').forEach((o) => o.setAttribute('aria-pressed', 'false'));
   }
-  document.querySelectorAll(`.q[data-k="${k}"] .opt`).forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === v)));
+  document.querySelectorAll(`.q[data-k="${k}"] .opt`).forEach((o) => o.setAttribute('aria-pressed', String(val(o) === v)));
   renderSummary(document); updGo();
 }
 
 /** Question 05: any number of the extras, kept in the form's order. */
 function toggleAlso(v: string) {
   request.also = cleanAlso(request.also.includes(v) ? request.also.filter((x) => x !== v) : [...request.also, v]);
-  document.querySelectorAll('#opts-also .opt').forEach((o) => o.setAttribute('aria-pressed', String(request.also.includes(o.textContent!))));
+  document.querySelectorAll('#opts-also .opt').forEach((o) => o.setAttribute('aria-pressed', String((request.also as string[]).includes(val(o)))));
   renderSummary(document);
+}
+
+/** Takes the finished design along, or lets it go (it stays on Design your sample). */
+function setDesign(d: typeof request.design) {
+  const p = d && samplePicks(d);
+  request.design = d; request.sel.product = p?.product ?? null; request.sel.qty = p?.qty ?? null;
 }
 
 /** The request as the server takes it. */
@@ -109,6 +136,7 @@ const payload = (turnstile: string): string => JSON.stringify({
   path: request.sel.path!, product: request.sel.product!, qty: request.sel.qty, have: request.sel.have, also: request.also,
   brand: request.brand, contact: request.contact, note: request.note,
   whatsappUpdates: onWhatsApp() ? request.waUpdates : undefined,
+  sample: request.design ?? undefined, lang,
   notice: NOTICE.version, source, turnstile,
 } satisfies RequestData);
 
@@ -118,7 +146,11 @@ export const requestFeature = provide('request', {
     if (!document.getElementById('qs')) return;
     // picks carried over from another page (not on back/forward, which would undo a later pick)
     if (arrival !== 'traverse' && !request.sent) {
-      const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(location.search), d = keptDesign();
+      // a finished design comes along, unless a link asked for another product or it was left out here before
+      if (params.has('design')) request.noDesign = false;
+      if (params.get('product')) { if (request.design) setDesign(null); }
+      else if (d?.done && !request.noDesign) { setDesign(d.order); request.also = cleanAlso([...request.also, ...d.also]); }
       for (const k of ['path', 'product'] as const) { const v = params.get(k); if (v && isOption(k, v)) request.sel[k] = v; }
       if (belowMinimum(request.sel.qty, request.sel.product)) request.sel.qty = null;
       const also = params.get('also'); if (also) request.also = cleanAlso(also.split(','));
@@ -128,20 +160,21 @@ export const requestFeature = provide('request', {
       if (want?.also) request.also = cleanAlso([...request.also, want.also]);
     }
     restore(document);
-    document.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); choose(q.dataset.k as RequestKey, o.textContent!); } }, { signal }));
-    $('opts-also').addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); toggleAlso(o.textContent!); } }, { signal });
+    document.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); choose(q.dataset.k as RequestKey, val(o)); } }, { signal }));
+    $('opts-also').addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); toggleAlso(val(o)); } }, { signal });
+    $('dsDrop').addEventListener('click', () => { vib(); request.noDesign = true; setDesign(null); restore(document); updGo(); $('opts-product').querySelector('button')!.focus({ preventScroll: true }); }, { signal });
     // the questions after sending: each tap is saved on its own; an answer that cannot be saved is
     // simply not thanked for, as they are optional
     $('after').addEventListener('click', async (e) => {
       const o = (e.target as Element).closest('.opt'), q = o?.closest<HTMLElement>('.aq');
       if (!o || !q || !request.followUp) return;
-      vib(); request.after[q.dataset.f!] = o.textContent!;
+      vib(); request.after[q.dataset.f!] = val(o);
       q.querySelectorAll('.opt').forEach((x) => x.setAttribute('aria-pressed', String(x === o)));
       const saved = await sendFollowUp({ code: request.code, key: request.followUp, ...request.after });
       const t = document.getElementById('afterThanks'); if (t) t.hidden = !saved;
     }, { signal });
     $('fBrand').addEventListener('input', (e) => { request.brand = (e.target as HTMLInputElement).value; }, { signal });
-    const showErr = () => { $('err').textContent = request.err; markInvalid(document, CHECKED, request.bad, 'err'); };
+    const showErr = () => { $('err').textContent = t(request.err); markInvalid(document, CHECKED, request.bad, 'err'); };
     $('fContact').addEventListener('input', (e) => {
       request.contact = (e.target as HTMLInputElement).value; $('waOpt').hidden = !onWhatsApp();
       // fixed: its mark goes, and the line with it
@@ -162,7 +195,7 @@ export const requestFeature = provide('request', {
     // the error line is tied to the fields it is about, and focus goes to the first of them (a
     // missing pick: its first option, with the question scrolled to the middle of the screen)
     const fail = (msg: string, bad: string[]) => {
-      request.err = msg; request.bad = bad; $('err').textContent = msg; markInvalid(document, CHECKED, bad, 'err');
+      request.err = msg; request.bad = bad; $('err').textContent = t(msg); markInvalid(document, CHECKED, bad, 'err');
       if (!bad.length) return;
       const first = $(bad[0]);
       if (!first.matches('.opts')) { first.focus(); return; }
@@ -187,8 +220,9 @@ export const requestFeature = provide('request', {
         return;
       }
       request.sent = true; request.code = out.code; request.track = out.track === true; request.followUp = out.followUp ?? '';
-      track('generate_lead', { form: 'sample_request', product: request.sel.product ?? '' });
-      toast(out.code + ' / request received'); updGo();
+      track('generate_lead', { form: 'sample_request', product: request.sel.product ?? '', design: request.design ? 1 : 0 });
+      if (request.design) dropDesign();
+      toast(t('{code} / request received', { code: out.code })); updGo();
       if (!here) return;
       // the phone bar reads "Request sent" and slides away on the next scroll, as in the prototype
       showSent(document);

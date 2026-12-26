@@ -1,12 +1,14 @@
 ---
-// Design your sample (mock, 8 Dec 2026): a brand builds its piece from the fabric up, on the three parts of the
-// circle, and sends it as its sample request. The steps, the pieces and their flats are in data/builder.ts; the
-// page's script is scripts/pages/builder.ts (the 3D stand-in in builder-3d.ts).
+// Design your sample: a brand builds its piece from the fabric up, on the three parts of the circle, and sends its
+// spec sheet as its sample request. The options are in supabase/functions/_shared/sample.ts, the drawings and the
+// steps in data/builder.ts; the page's script is scripts/pages/builder.ts (the 3D in builder-3d.ts).
 import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
+import { useLang } from '../i18n';
 import { ARCS, ring } from '../data/site';
-import { PIECES, STEPS, flatSvg } from '../data/builder';
+import { PIECES, STEPS, firstOf, flatSvg } from '../data/builder';
 
+const { t, to, ar } = useLang(Astro.url);
 // the ring: one arc per part, a gap between them, the part's name outside its middle
 const GAP = 7;
 const arcD = (i: number) => {
@@ -14,18 +16,21 @@ const arcD = (i: number) => {
   const [x0, y0] = ring(200, 200, 166, a0 / 360), [x1, y1] = ring(200, 200, 166, a1 / 360);
   return `M${x0.toFixed(2)} ${y0.toFixed(2)}A166 166 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
 };
-const labels = ARCS.map((a, i) => { const [x, y] = ring(200, 200, 184, (i + 0.5) / 3); return { x: x + (x > 300 ? 6 : x < 100 ? -6 : 0), y: y + (y > 300 ? 10 : 0), t: a.n.toUpperCase(), anchor: x > 300 ? 'start' : x < 100 ? 'end' : 'middle' }; });
+const labels = ARCS.map((a, i) => { const [x, y] = ring(200, 200, 184, (i + 0.5) / 3); return { x: x + (x > 300 ? 6 : x < 100 ? -6 : 0), y: y + (y > 300 ? 10 : 0), t: ar ? t(a.n) : a.n.toUpperCase(), anchor: x > 300 ? 'start' : x < 100 ? 'end' : 'middle' }; });
 const first = PIECES[0];
+/** One photo per category, shown once the piece is ready to launch. */
+const cats = [...new Set(PIECES.map((p) => p.cat))];
+const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', 'Photo']] as const;
 ---
 <Base page="design">
 <section class="dys grain">
   <div class="light" style="--glow:radial-gradient(42% 60% at 82% 20%,rgba(201,104,50,.28),transparent 70%),radial-gradient(40% 60% at 10% 90%,rgba(36,62,143,.3),transparent 70%)"></div>
   <div class="wrap dys-top">
-    <div class="crumb mono"><a href="/">Home</a><span>/</span><span>Design your sample</span></div>
-    <h1 class="camp wide">Design your sample.</h1>
-    <p class="lead">Build the piece from the fabric up. You get its spec sheet, and it goes to us as your sample request. No account needed.</p>
+    <div class="crumb mono"><a href={to('/')}>{t('Home')}</a><span>/</span><span>{t('Design your sample')}</span></div>
+    <h1 class="camp wide">{t('Design your sample.')}</h1>
+    <p class="lead">{t('Build the piece from the fabric up. You get its spec sheet, and it goes to us as your sample request. No account needed.')}</p>
   </div>
-  <div class="wrap dys-grid" id="dys" data-step="0">
+  <div class="wrap dys-grid" id="dys" data-step="product">
     <div class="dys-stage" id="dysStage" data-view="sketch">
       <svg class="dys-ring" viewBox="0 0 400 400" aria-hidden="true">
         {ARCS.map((_, i) => <path class="trk" d={arcD(i)}/>)}
@@ -34,26 +39,23 @@ const first = PIECES[0];
         <circle class="dot" id="dysDot" r="7" cx="200" cy="34"/>
       </svg>
       <div class="dys-fig">
-        <svg class="dys-flat" id="dysFlat" viewBox="-20 -10 240 245" role="img" aria-label={`Your ${first.n.toLowerCase()}, drawn`}>
-          <defs><pattern id="dysRib" width="2.4" height="4" patternUnits="userSpaceOnUse"><rect width="2.4" height="4" fill="#24241f"/><line x1="1.2" y1="0" x2="1.2" y2="4" stroke="rgba(232,226,216,.25)" stroke-width=".6"/></pattern></defs>
-          <g id="dysFlatG" set:html={flatSvg(first, { fit: 0, on: {} }, 'sketch')}></g>
+        <svg class="dys-flat" id="dysFlat" viewBox="-20 -10 240 245" role="img" aria-label={t('Your {piece}, drawn', { piece: t(first.n) })}>
+          <g id="dysFlatG" set:html={flatSvg(first, firstOf(first), 'sketch', { t })}></g>
         </svg>
-        <canvas class="dys-3d" id="dys3d" aria-label="Your piece in 3D: drag to turn it"></canvas>
-        <div class="dys-photo" id="dysPhoto">{PIECES.map((p, i) => <figure data-p={p.key} class={i === 0 ? 'on' : undefined}><Photo img={`cat-${p.cat}`} sizes="(max-width: 760px) 70vw, 420px" describe /></figure>)}<span class="mono">Example photo / Launch</span></div>
-        <span class="dys-done" id="dysDone">Full circle.</span>
+        <canvas class="dys-3d" id="dys3d" aria-label={t('Your piece in 3D: drag to turn it')}></canvas>
+        <div class="dys-photo" id="dysPhoto">{cats.map((c, i) => <figure data-cat={c} class={i === 0 ? 'on' : undefined}><Photo img={`cat-${c}`} sizes="(max-width: 760px) 70vw, 420px" describe /></figure>)}<span class="mono">{t('Example photo')}</span></div>
+        <span class="dys-done" id="dysDone">{t('Full circle.')}</span>
       </div>
-      <div class="dys-views" role="group" aria-label="How to show the piece">
-        <button data-v="sketch" aria-pressed="true">Sketch</button><button data-v="flat" aria-pressed="false">Flat</button><button data-v="3d" aria-pressed="false">3D</button><button data-v="photo" aria-pressed="false">Photo</button>
-      </div>
-      <p class="dys-note mono">Drag to turn it</p>
+      <div class="dys-views" role="group" aria-label={t('How to show the piece')}>{VIEWS.map(([v, n], i) => <button type="button" data-v={v} aria-pressed={i === 0 ? 'true' : 'false'}>{t(n)}</button>)}</div>
+      <p class="dys-note mono">{t('Drag to turn it')}</p>
     </div>
 
     <div class="dys-panel">
       <ol class="dys-rail" id="dysRail">{ARCS.map((a, p) => (
-        <li><span class="mono">{a.n}</span><div>{STEPS.map((s, i) => s.part === p && <button data-i={i} aria-label={s.q}><i></i></button>)}</div></li>
+        <li><span class="mono">{t(a.n)}</span><div>{STEPS.map((s, i) => s.part === p && <button type="button" data-i={i} aria-label={t(s.q)}><i></i></button>)}</div></li>
       ))}</ol>
-      <div class="dys-body" id="dysBody" aria-live="polite"></div>
-      <div class="dys-nav" id="dysNav"><button class="btn btn-line" id="dysBack">Back</button><button class="btn btn-red" id="dysNext">Next</button></div>
+      <div class="dys-body" id="dysBody"></div>
+      <div class="dys-nav" id="dysNav"><button type="button" class="btn btn-line" id="dysBack">{t('Back')}</button><button type="button" class="btn btn-red" id="dysNext">{t('Next')}</button></div>
     </div>
   </div>
 

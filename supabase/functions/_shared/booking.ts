@@ -2,7 +2,7 @@
 // times (the working hours less the calls already booked: the site keeps its own calendar), the checks on a
 // booking and the calendar invite emailed with it. Plain TypeScript, so the site (src/) and the book-call Edge
 // Function load the same copy, as with forms.ts.
-import { LIMITS, cleanSource, toInternational, type Source } from './forms.ts';
+import { LIMITS, cleanLang, cleanSource, toInternational, type Lang, type Source } from './forms.ts';
 
 /** The three kinds, in the page's order. */
 export const BOOKING_KINDS = ['visit', 'phone', 'online'] as const;
@@ -117,7 +117,7 @@ export const BOOKING_NOTICE = {
 /** What the booking form sends. */
 export type BookingData = {
   kind: string; start: string; name: string; phone: string; email: string; brand: string; note: string;
-  notice: string; source: Source; turnstile: string;
+  lang?: Lang; notice: string; source: Source; turnstile: string;
 };
 
 /** The error lines of the booking form. */
@@ -153,7 +153,7 @@ export function checkBooking(d: Partial<BookingData>): Checked<BookingData & { k
     ok: true,
     value: {
       kind: d.kind as BookingKind, start: new Date(s(d.start)).toISOString(), name, phone, whatsapp: toInternational(phone), email, brand,
-      note: s(d.note).slice(0, LIMITS.note), notice: s(d.notice), source: cleanSource(d.source), turnstile: s(d.turnstile),
+      note: s(d.note).slice(0, LIMITS.note), lang: cleanLang(d.lang), notice: s(d.notice), source: cleanSource(d.source), turnstile: s(d.turnstile),
     },
   };
 }

@@ -119,6 +119,10 @@ export function cleanSource(raw: unknown): Source {
   return out;
 }
 
+/** The language a form was sent in (the site is in both since 26 Dec 2026): what goes back to the client is in it. */
+export type Lang = 'en' | 'ar';
+export const cleanLang = (v: unknown): Lang => (v === 'ar' ? 'ar' : 'en');
+
 /** What the request form sends. Files are not taken: they come later, on WhatsApp. */
 export type RequestData = {
   path: string; product: string; qty: string | null; have: string | null;
@@ -128,11 +132,14 @@ export type RequestData = {
   brand: string; contact: string; note: string;
   /** the opt-in box under a WhatsApp number (absent when it was not shown) */
   whatsappUpdates?: boolean;
+  /** the pieces designed on the site, if any: checked on their own, by cleanSample (sample.ts) */
+  sample?: unknown;
+  lang?: Lang;
   notice: string; source: Source; turnstile: string;
 };
 
 /** What the contact form sends. */
-export type MessageData = { name: string; contact: string; text: string; notice: string; source: Source; turnstile: string };
+export type MessageData = { name: string; contact: string; text: string; lang?: Lang; notice: string; source: Source; turnstile: string };
 
 /** A form the server turned away: the message for the error line, and the field it is about. */
 export type Problem = { error: string; field?: string };
@@ -166,6 +173,7 @@ export function checkRequest(d: Partial<RequestData>): Checked<RequestData & { r
     value: {
       path: d.path, product: d.product, qty: d.qty ?? null, have: d.have ?? null, also: cleanAlso(d.also), brand, contact: d.contact!.trim(), note, reach,
       whatsappUpdates: reach.channel === 'whatsapp' && typeof d.whatsappUpdates === 'boolean' ? d.whatsappUpdates : undefined,
+      sample: d.sample, lang: cleanLang(d.lang),
       notice: String(d.notice ?? ''), source: cleanSource(d.source), turnstile: String(d.turnstile ?? ''),
     },
   };
@@ -195,5 +203,5 @@ export function checkMessage(d: Partial<MessageData>): Checked<MessageData & { r
   const text = typeof d.text === 'string' ? d.text.trim() : '';
   const reach = typeof d.contact === 'string' ? readContact(d.contact) : null;
   if (!name || name.length > LIMITS.name || !reach || !text || text.length > LIMITS.message) return { ok: false, error: ERRORS.message };
-  return { ok: true, value: { name, contact: d.contact!.trim(), text, reach, notice: String(d.notice ?? ''), source: cleanSource(d.source), turnstile: String(d.turnstile ?? '') } };
+  return { ok: true, value: { name, contact: d.contact!.trim(), text, reach, lang: cleanLang(d.lang), notice: String(d.notice ?? ''), source: cleanSource(d.source), turnstile: String(d.turnstile ?? '') } };
 }

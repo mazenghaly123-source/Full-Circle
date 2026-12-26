@@ -1,52 +1,47 @@
 ---
-// Mock (8 Dec 2026): the fabric library. The fabrics the site already names, each with what it is good for, its
-// minimum and sampling time (from What we make), a way to see it at the floor, and a way to design with it. The
-// swatches are drawn stand-ins until Mazen's close-up phone photos (window light) replace them.
+// Fabrics: everything a brand can pick for its piece, drawn close enough to see how it is made (data/library.ts):
+// the fabrics, the washes and dyes, the trims, and the ways a logo goes on. Its names are Design your sample's
+// options, and each fabric opens there. The swatches are drawn until Mazen's close-up photos replace them.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { ROUTES } from '../data/site';
+import { useLang } from '../i18n';
+import { ROUTES, pad } from '../data/site';
+import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, buttonSvg, cordSvg, dyeSvg, isImported, labelSvg, logoSvg, swatchSvg, washSvg, zipSvg } from '../data/library';
 
-const FABRICS = [
-  { tx: 'denim', n: 'Denim 12 oz', imported: true, good: 'Jeans, denim jackets', min: '150 per colour', samp: 'Up to 25 days', piece: 'jeans', asset: 'FAB-DENIM-01' },
-  { tx: 'twill', n: 'Cotton twill', imported: true, good: 'Jackets, work jackets', min: '100', samp: '7–25 days', piece: 'jacket', asset: 'FAB-TWILL-01' },
-  { tx: 'fleece', n: 'Fleece 380 gsm', good: 'Hoodies, sweatpants', min: '60', samp: 'From 7 days', piece: 'hoodie', asset: 'FAB-FLEECE-01' },
-  { tx: 'jersey', n: 'Jersey 220 gsm', good: 'T-shirts, tops', min: '60 per colour', samp: 'From 7 days', piece: 'tee', asset: 'FAB-JERSEY-01' },
-  { tx: 'leather', n: 'Leather', good: 'For whoever needs it', min: '100', samp: '7–25 days', asset: 'FAB-LEATHER-01' },
-];
+const { t, to } = useLang(Astro.url);
+const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'Trims'], ['logos', 'Logo + print']] as const;
 ---
 <Base page="fabrics">
-<PageHero crumb="Fabrics" title="Fabrics the local market doesn't have." wide lead="Imported fabrics and denim, close enough to see the weave. Pick one to design with, or come and touch it." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%),radial-gradient(40% 50% at 15% 85%,#C96832,transparent 72%)" />
-<section class="wrap fab" aria-label="Fabrics">
-  <p class="mono pf-mock">Mock: drawn swatches until the close-up photos arrive. The list and the weights are for you to confirm.</p>
+<PageHero crumb={t('Fabrics')} title={t("Fabrics the local market doesn't have.")} wide lead={t('Every fabric, wash and trim we work with, close enough to see how it is made. Pick one to design with, or come and touch it.')} light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%),radial-gradient(40% 50% at 15% 85%,#C96832,transparent 72%)">
+  <nav class="catnav svc-nav" aria-label={t('On this page')}>{PARTS.map(([id, n], i) => <a class="opt" href={`#${id}`}><b>{pad(i + 1)}</b>{t(n)}</a>)}</nav>
+</PageHero>
+<section class="wrap lib" id="fabrics" aria-labelledby="fabrics-h">
+  <div class="sh"><h2 class="camp wide" id="fabrics-h">{t('Fabrics')}</h2><p>{t('Swatches come to you before the sample.')}</p></div>
   <div class="fab-grid">{FABRICS.map((f) => (
     <article class="fab-c">
-      <div class={`fab-sw tx-${f.tx}`} role="img" aria-label={`${f.n}, drawn swatch`}>
-        {f.imported && <span class="imp mono">Imported</span>}
-        <span class="fab-wait mono">Close-up photo to come: {f.asset}</span>
-      </div>
-      <div class="fab-b">
-        <h2 class="camp">{f.n}</h2>
-        <dl>
-          <div><dt class="mono dim">Good for</dt><dd>{f.good}</dd></div>
-          <div><dt class="mono dim">Minimum</dt><dd>{f.min}</dd></div>
-          <div><dt class="mono dim">Sample</dt><dd>{f.samp}</dd></div>
-        </dl>
-        <div class="fab-go">
-          {f.piece && <a class="linkline" href={`${ROUTES.design}?piece=${f.piece}`}>Design with it</a>}
-          <a class="linkline" href={ROUTES.book}>See it at the floor</a>
-        </div>
-      </div>
+      <div class="fab-sw"><Fragment set:html={swatchSvg(f.weave, f.hex)} />{isImported(f.n) && <span class="imp mono">{t('Imported')}</span>}</div>
+      <div class="fab-b"><h3 class="camp">{t(f.n)}</h3><p>{t(f.good)}</p><div class="mfacts"><span><Icon name="pieces" />{t(f.min)}</span><span><Icon name="clock" />{t(f.samp)}</span></div><a class="linkline" href={`${to(ROUTES.design)}?piece=${f.piece}`}>{t('Design with it')}<span class="vh"> {t(f.n)}</span></a></div>
     </article>
-  ))}
-    <article class="fab-c fab-more">
-      <Icon name="source" />
-      <h2 class="camp">More imported fabrics.</h2>
-      <p>Distinctive fabrics at a competitive price. We show the full range at the floor.</p>
-      <a class="btn btn-line" href={ROUTES.book}>Book a call</a>
-    </article>
+  ))}</div>
+</section>
+<section class="wrap lib" id="washes" aria-labelledby="washes-h">
+  <div class="sh"><h2 class="camp wide" id="washes-h">{t('Washes + dyes')}</h2><p>{t('Denim from raw to bleached, and dyes for cotton.')}</p></div>
+  <ul class="lib-row">{WASHES.map((w) => <li><Fragment set:html={washSvg(w)} /><b>{t(w)}</b></li>)}{DYES.map((d) => <li><Fragment set:html={dyeSvg(d)} /><b>{t(d)}</b></li>)}</ul>
+</section>
+<section class="wrap lib" id="trims" aria-labelledby="trims-h">
+  <div class="sh"><h2 class="camp wide" id="trims-h">{t('Trims')}</h2><p>{t('Buttons, rivets, zips, cords and labels. Imported trims too.')}</p></div>
+  <div class="lib-trims">
+    <div><h3 class="mono">{t('Buttons + rivets')}</h3><ul class="lib-row bt">{METALS.map((m) => <li><Fragment set:html={buttonSvg(m)} /><b>{t(m)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Zips')}</h3><ul class="lib-row zp">{ZIPS.map((z) => <li><Fragment set:html={zipSvg(z)} /><b>{t(z)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Drawcords')}</h3><ul class="lib-row zp">{CORDS.map((c) => <li><Fragment set:html={cordSvg(c)} /><b>{t(c)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Labels + tags')}</h3><ul class="lib-row lb">{LABELS.map((l) => <li><Fragment set:html={labelSvg(l)} /><b>{t(l)}</b></li>)}</ul></div>
   </div>
 </section>
-<CtaBand title="Touch it first." text="Book a call and see the fabrics at the floor, or send your request."><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a></CtaBand>
+<section class="wrap lib" id="logos" aria-labelledby="logos-h">
+  <div class="sh"><h2 class="camp wide" id="logos-h">{t('Logo + print')}</h2><p>{t('Every way your logo can go on the piece.')}</p></div>
+  <ul class="lib-row lg">{LOGOS.map((l) => <li><Fragment set:html={logoSvg(l)} /><b>{t(l)}</b></li>)}</ul>
+</section>
+<CtaBand title={t('Touch it first.')} text={t('Book a visit and see it all at the floor, or start with your piece.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.design)} class="btn btn-red" style="padding:16px 22px">{t('Design your sample')}</a><a href={to(ROUTES.book)} class="btn btn-line" style="padding:16px 22px">{t('Book a call')}</a></div></CtaBand>
 </Base>

@@ -4,7 +4,7 @@ import Photo from '../components/Photo.astro';
 import BgImg from '../components/BgImg.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { PIECES, flatSvg } from '../data/builder';
+import { PIECES, firstOf, flatSvg } from '../data/builder';
 import sprite from '../components/sprite.svg?raw';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
 import { ARCS, MAKE, PLAIN_LINE, ROUTES, pad, ring, sampleLine } from '../data/site';
@@ -19,6 +19,8 @@ const heroStart = +(100 - 100 / ARCS.length).toFixed(3);
 const [heroDotX, heroDotY] = ring(200, 200, 150, 1 / ARCS.length);
 // how it works: the mark's three arcs, each drawn through a mask that turns with it
 const arcPaths = markArcPaths(sprite);
+/** The five the band shows, of all the pieces the page makes. */
+const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) => PIECES.find((p) => p.key === k)!);
 ---
 <Base page="home">
 <section class="hero grain"><BgImg img="hero" sizes="100vw" eager describe />
@@ -91,7 +93,7 @@ const arcPaths = markArcPaths(sprite);
 
 <section class="wrap dysband" id="h-design">
   <div class="dysband-t"><h2 class="camp wide">Design your sample.</h2><p>Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request.</p><a href={ROUTES.design} class="btn btn-line">Design your sample</a></div>
-  <div class="dysband-pcs">{PIECES.map((p) => <a href={`${ROUTES.design}?piece=${p.key}`}><svg viewBox="-20 -10 240 245" aria-hidden="true" set:html={flatSvg(p, { fit: 0, on: {} }, 'sketch')}></svg><span class="camp">{p.n}</span><span class="mono dim">From {p.min}{p.perColour ? ' / colour' : ' pcs'}</span></a>)}</div>
+  <div class="dysband-pcs">{HOME_PIECES.map((p) => <a href={`${ROUTES.design}?piece=${p.key}`}><svg viewBox="-10 -4 220 220" aria-hidden="true" set:html={flatSvg(p, firstOf(p), 'flat', { plain: true })}></svg><span class="camp">{p.n}</span><span class="mono dim">From {p.min}{p.perColour ? ' / colour' : ' pcs'}</span></a>)}</div>
 </section>
 
 <section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">

@@ -1,9 +1,14 @@
 // State that outlives a page swap (the prototype kept it in one document). It resets on a full reload.
 import { DEMO_FABRICS, DEMO_LAUNCH, DEMO_PRODUCTS, type RequestKey } from '../../data/site';
+import type { SampleOrder } from '../../../supabase/functions/_shared/sample';
 import { demoCode } from './util';
 
 export const request = {
   sel: { path: null, product: null, qty: null, have: null } as Record<RequestKey, string | null>,
+  /** the pieces designed on Design your sample, going with the request (they answer questions 02 and 03) */
+  design: null as SampleOrder | null,
+  /** the design was left out of the request here: it is not brought back by itself */
+  noDesign: false,
   /** question 05: the rest of the circle, any number */
   also: [] as string[],
   /** the key the server gave with the code, for the answers after sending */

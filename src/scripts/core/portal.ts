@@ -3,6 +3,7 @@
 // to Supabase's REST APIs (the database, Storage), as the Edge Functions make theirs.
 import { BACKEND } from '../../data/backend';
 import { NOTICE, type Problem } from '../../../supabase/functions/_shared/forms';
+import type { SampleOrder } from '../../../supabase/functions/_shared/sample';
 import { AUTH_ERRORS, SignedOut, authClient, reply, type Who } from './auth';
 
 export type Decision = { id: number; stage: number; title: string; body: string | null; status: 'open' | 'approved' | 'changes_asked' | 'withdrawn'; opened_at: string; closed_at: string | null };
@@ -23,7 +24,7 @@ export type Order = {
   photo_requests: { stage: number; answered_at: string | null }[];
 };
 /** A request sent with the person's email that is not an order they can see yet (public.my_requests). */
-export type Request = { code: string; product: string; status: 'new' | 'replied' | 'converted'; created_at: string };
+export type Request = { code: string; product: string; status: 'new' | 'replied' | 'converted'; created_at: string; /** the pieces designed on the site and sent with it (public.my_designs) */ sample?: SampleOrder };
 /** Everything the portal shows for the person signed in. */
 export type Portal = { brand: string; whatsapp: string | null; updates: boolean; requests: Request[]; orders: Order[]; urls: Record<string, string> };
 
@@ -44,19 +45,21 @@ export async function load(): Promise<Portal> {
     if (!res.ok) throw new Error(`${path.split('?')[0]}: ${res.status}`);
     return res.json();
   };
-  const [clients, people, orders, consent, requests] = await Promise.all([
+  const [clients, people, orders, consent, requests, designs] = await Promise.all([
     get<{ brand: string }[]>('clients?select=brand&order=brand'),
     get<{ whatsapp: string | null }[]>('client_members?select=whatsapp&order=id'),
     get<Order[]>(`orders?select=${ORDER_FIELDS}&order=created_at.desc`),
     rpcRead<{ channel: string; opted_in: boolean }[]>('my_updates_consent'),
     rpcRead<Request[]>('my_requests'),
+    // extra to the list: if it cannot be read, the requests still show
+    rpcRead<{ code: string; sample: SampleOrder }[]>('my_designs').then((d) => (Array.isArray(d) ? d : []), (e) => { if (e instanceof SignedOut) throw e; return []; }),
   ]);
   const paths = orders.flatMap((o) => o.stage_photos.map((p) => p.object_path));
   return {
     brand: clients.map((c) => c.brand).join(' / '),
     whatsapp: people.find((p) => p.whatsapp)?.whatsapp ?? null,
     updates: consent.some((c) => c.channel === 'whatsapp' && c.opted_in),
-    requests,
+    requests: requests.map((r) => ({ ...r, sample: designs.find((d) => d.code === r.code)?.sample })),
     orders,
     urls: paths.length ? await sign(paths) : {},
   };

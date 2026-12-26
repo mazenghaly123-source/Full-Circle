@@ -5,6 +5,7 @@
 import { BACKEND } from '../../data/backend';
 import { SignedOut, authClient, reply } from '../core/auth';
 import type { LogEntry } from '../core/portal';
+import type { SampleOrder } from '../../../supabase/functions/_shared/sample';
 
 /** The staff's own session (a person can also be a client, with a portal session of their own). */
 export const session = authClient('fc-admin-session');
@@ -20,6 +21,8 @@ export type Request = {
   id: number; code: string; path: string; product: string; qty: string | null; have: string | null; brand: string | null;
   /** question 05, and the answers after sending (8 Nov 2026); absent on rows read before then */
   also?: string[]; heard?: string | null; sells?: string | null;
+  /** the pieces designed on the site, and the language the form was sent in (26 Dec 2026) */
+  sample?: SampleOrder | null; lang?: 'en' | 'ar';
   contact: string; contact_channel: 'email' | 'whatsapp'; email: string | null; whatsapp: string | null; note: string | null;
   status: 'new' | 'replied' | 'converted' | 'closed'; source: Record<string, string>; created_at: string;
   orders: { id: number; code: string }[];

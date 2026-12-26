@@ -4,6 +4,7 @@
 // an order.
 import { NO_BRAND, REQUEST_QUESTIONS } from '../../../../supabase/functions/_shared/forms';
 import { whenShort } from '../../../../supabase/functions/_shared/booking';
+import { sampleRows, sampleTotal } from '../../../../supabase/functions/_shared/sample';
 import * as api from '../api';
 import type { View } from '../app';
 import { age, esc, failed, toast, when } from '../ui';
@@ -56,7 +57,7 @@ export async function inboxView(v: View) {
     const head = i.kind === 'r' ? `<span style="font-weight:500">${esc(i.r.brand ?? NO_BRAND)}</span><span class="mono t3">${esc(i.r.code)}</span>`
       : i.kind === 'm' ? `<span style="font-weight:500">${esc(i.m.name)}</span><span class="mono t3">${i.m.via === 'whatsapp' ? 'WhatsApp' : 'Message'}</span>`
       : `<span style="font-weight:500">${esc(i.b.brand ?? i.b.name)}</span><span class="mono t3">Booked call</span>`;
-    const line = i.kind === 'r' ? [i.r.path, i.r.product, i.r.qty].filter(Boolean).join(' · ') : i.kind === 'm' ? i.m.text : `${KIND_NAME[i.b.kind]} · ${callTime(i.b)}`;
+    const line = i.kind === 'r' ? [i.r.path, i.r.sample?.pieces.map((s) => s.piece).join(' + ') || i.r.product, i.r.qty].filter(Boolean).join(' · ') : i.kind === 'm' ? i.m.text : `${KIND_NAME[i.b.kind]} · ${callTime(i.b)}`;
     return `<a class="li${on ? ' on' : ''}" href="#/inbox/${key(i)}" aria-current="${on}" style="grid-template-columns:minmax(0,1fr) auto">
 <span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="row" style="gap:8px">${head}</span>
 <span class="t2" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(line)}</span>
@@ -72,10 +73,14 @@ export async function inboxView(v: View) {
     const mail = c.email ? `mailto:${c.email}?subject=${encodeURIComponent(i.kind === 'r' ? `Your sample request ${i.r.code} / Full Circle` : 'Your message to Full Circle')}` : '';
     const rows: [string, string][] = i.kind === 'r'
       ? [...REQUEST_QUESTIONS.map((qq): [string, string] => [qq.k === 'path' ? 'The brand is' : qq.summary, (i.r as unknown as Record<string, string | null>)[qq.k] ?? '—']),
+        // the pieces designed on the site, whole, as the brand's spec sheet has them
+        ...(i.r.sample?.pieces ?? []).map((s, k): [string, string] => [`Piece ${k + 1}`, [s.piece, ...sampleRows(s).map(([q, a]) => `${q}: ${a}`), `Total: ${sampleTotal(s)} pcs`].join('\n')]),
+        ...(i.r.sample?.pack ? [['Packing', i.r.sample.pack] as [string, string]] : []), ...(i.r.sample?.ship.length ? [['Will sell in', i.r.sample.ship.join(', ')] as [string, string]] : []),
         ...(i.r.also?.length ? [['Also wants', i.r.also.join(', ')] as [string, string]] : []),
         ['Contact', c.whatsapp ? `${c.whatsapp} on WhatsApp` : c.email ?? c.typed], ...(i.r.note ? [['Notes', i.r.note] as [string, string]] : []),
         ...(i.r.heard ? [['Heard of us on', i.r.heard] as [string, string]] : []), ...(i.r.sells ? [['Sells in', i.r.sells] as [string, string]] : []),
         ...(Object.keys(i.r.source ?? {}).length ? [['Came from', Object.entries(i.r.source).map(([k, x]) => `${k.replace('utm_', '')}: ${x}`).join(', ')] as [string, string]] : []),
+        ...(i.r.lang === 'ar' ? [['Language', 'Arabic site: reply in Arabic'] as [string, string]] : []),
         ['Received', when(i.r.created_at)]]
       : [['Contact', c.whatsapp ? `${c.whatsapp} on WhatsApp` : c.email ?? c.typed], ['Message', i.m.text], ['Received', when(i.m.created_at)]];
     const order = i.kind === 'r' ? i.r.orders[0] : undefined;

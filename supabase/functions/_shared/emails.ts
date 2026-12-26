@@ -1,7 +1,8 @@
 // The emails the functions send: an alert to staff for each request and message, a receipt to a
 // brand that gave an email, the messages about orders (notify) and the invitations to sign in
 // (invite). Plain functions of their inputs, so the tests can read them too.
-import { NO_BRAND, REQUEST_QUESTIONS, type Contact, type Source } from './forms.ts';
+import { NO_BRAND, REQUEST_QUESTIONS, type Contact, type Lang, type Source } from './forms.ts';
+import { sampleLineOf, sampleMinOk, samplePiece, sampleRows, sampleTotal, type SampleOrder } from './sample.ts';
 
 const SITE = { whatsapp: '+20 101 143 5406', whatsappUrl: 'https://wa.me/201011435406', email: 'fullcircleworks.co@gmail.com' };
 
@@ -64,7 +65,19 @@ const sourceLine = (s: Source) => Object.entries(s).filter(([k]) => k !== 'landi
 export type RequestMail = {
   code: string; at: Date; brand: string; picks: Record<string, string | null>; also?: string[]; belowMinimum: boolean;
   typed: string; reach: Contact; whatsappUpdates?: boolean; note: string; source: Source;
+  /** the pieces designed on the site, if any, and the language the form was sent in */
+  sample?: SampleOrder | null; lang?: Lang;
 };
+
+/** A design as rows: one per piece, with every answer, then how it is packed and where it sells. */
+const designRows = (o: SampleOrder): Row[] => [
+  ...o.pieces.map((s, i): Row => {
+    const p = samplePiece(s.piece), under = p && s.colours.length && !sampleMinOk(p, s) ? ` (under the minimum, ${p.min}${p.perColour ? ' per colour' : ''})` : '';
+    return [`Piece ${i + 1} / ${s.piece}`, [...sampleRows(s).map(([q, a]) => `${q}: ${a}`), `Total: ${sampleTotal(s)} pcs${under}`].join('\n')];
+  }),
+  ...(o.pack ? [['Packing', o.pack] as Row] : []),
+  ...(o.ship.length ? [['Sells in', o.ship.join(', ')] as Row] : []),
+];
 
 /** The alert staff get for a new request. */
 export function staffRequestEmail(r: RequestMail) {
@@ -72,9 +85,11 @@ export function staffRequestEmail(r: RequestMail) {
   const rows: Row[] = [
     ['Brand', r.brand || NO_BRAND],
     ...REQUEST_QUESTIONS.map((q): Row => [q.k === 'path' ? 'The brand is' : q.summary, (r.picks[q.k] ?? '—') + (q.k === 'qty' && r.belowMinimum ? ' (below the minimum)' : '')]),
+    ...(r.sample ? designRows(r.sample) : []),
     ...(r.also?.length ? [['Also wants', r.also.join(', ')] as Row] : []),
     ['Contact', reach.label, reach.href],
   ];
+  if (r.lang === 'ar') rows.push(['Language', 'Arabic: reply in Arabic']);
   if (r.whatsappUpdates !== undefined) rows.push(['Order updates on WhatsApp', r.whatsappUpdates ? 'Yes, opted in' : 'No']);
   if (r.note) rows.push(['Notes', r.note]);
   const from = sourceLine(r.source);
@@ -84,13 +99,14 @@ export function staffRequestEmail(r: RequestMail) {
   const products = [r.picks.product, r.picks.path].filter(Boolean).join(', ');
   return {
     subject: `${r.code} / New sample request: ${r.brand || NO_BRAND.toLowerCase()} (${products})`,
-    ...render(`New sample request ${r.code}`, `${r.brand || 'A brand with no name yet'} asked for a sample. Reply on the contact below to book the first call.`, rows),
+    ...render(`New sample request ${r.code}`, `${r.brand || 'A brand with no name yet'} asked for a sample${r.sample ? ', and designed it on the site' : ''}. Reply on the contact below to book the first call.`, rows),
   };
 }
 
 /** The receipt a brand gets when it gave an email. */
-export function clientReceiptEmail(r: { code: string; brand: string; track?: string }) {
+export function clientReceiptEmail(r: { code: string; brand: string; track?: string; sample?: SampleOrder | null; lang?: Lang }) {
   const rows: Row[] = [
+    ...(r.sample ? [['Your design', r.sample.pieces.map((s) => sampleLineOf(s)).join('\n')] as Row] : []),
     ['First call', 'We will message you to book it. We go through the product, the quantity and where you are now.'],
     ['Price range', 'A sample price and a range for bulk, before you commit to anything.'],
     ['Your order code', 'Once you approve, your order opens on the tracking page, at the stage where you enter.'],

@@ -11,6 +11,8 @@ import { paintArcs } from '../core/mark-arcs';
 import { bindPhoto, isLoaded } from '../shell/images';
 import { humanToken } from '../core/turnstile';
 import { readContact } from '../../../supabase/functions/_shared/forms';
+import { sampleLineOf } from '../../../supabase/functions/_shared/sample';
+import { t } from '../core/i18n';
 import * as api from '../core/portal';
 
 /** Which view is shown, the order open, the sign-in steps and what the server last sent. */
@@ -121,7 +123,7 @@ function renderList(doc: Document) {
   g('tList').innerHTML = !d && portal.failed ? '<p class="dim" style="margin:0;padding:18px 0">Could not load your orders. <button class="btn" id="tRetry" style="padding:0;min-height:0;text-decoration:underline;text-underline-offset:4px">Try again</button></p>'
     : !d ? '<p class="mono dim" style="margin:0;padding:18px 0">Loading your orders</p>'
     : !d.orders.length && !d.requests.length ? '<p class="dim" style="margin:0;padding:18px 0">No orders on this account yet. Once we start one, it shows here.</p>'
-    : d.requests.map((r) => `<div class="ord req"><span class="code">${esc(r.code)}</span><span>${esc(r.product)}<br><span class="mono dim">Sample request</span></span><span class="mono">Sent ${day(r.created_at)}</span><span class="mono dim">${esc(REQUEST_LINE[r.status] ?? '')}</span><span></span></div>`).join('')
+    : d.requests.map((r) => `<div class="ord req"><span class="code">${esc(r.code)}</span><span>${esc(r.sample ? r.sample.pieces.map((s) => t(s.piece)).join(' + ') : t(r.product))}<br><span class="mono dim">Sample request</span></span><span class="mono">Sent ${day(r.created_at)}</span><span class="mono dim">${esc(REQUEST_LINE[r.status] ?? '')}</span><span></span>${r.sample ? `<ul class="req-d">${r.sample.pieces.map((s) => `<li>${esc(sampleLineOf(s, t))}</li>`).join('')}</ul>` : ''}</div>`).join('')
     + d.orders.map((o) => `<button class="ord" data-o="${o.id}"><span class="code">${esc(o.code)}</span><span>${esc(o.name)}<br><span class="mono dim">${esc(o.summary ?? o.product)}</span></span><span class="mono">${stageLabel(o.stage)}</span><span class="mono ${need(o).kind === 'open' ? 'need' : 'dim'}">${esc(needLine(o))}</span><span class="arrow" aria-hidden="true">→</span></button>`).join('');
   g('tUpd').hidden = !d?.whatsapp;
   g<HTMLInputElement>('tUpdates').checked = !!d?.updates;

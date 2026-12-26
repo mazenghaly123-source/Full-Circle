@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
     [saved] = await client.insert<typeof saved>('messages', {
       name: m.name, contact: m.contact, contact_channel: m.reach.channel,
       email: m.reach.channel === 'email' ? m.reach.email : null, whatsapp: m.reach.channel === 'whatsapp' ? m.reach.whatsapp : null,
-      text: m.text, source: m.source, notice_version: m.notice,
+      text: m.text, source: m.source, notice_version: m.notice, lang: m.lang,
     }, 'id,created_at');
   } catch (err) { return crash('insert message', err, ERRORS.failed); }
 

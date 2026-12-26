@@ -1,25 +1,25 @@
 // Design your sample: the piece in 3D. The flat's outline is inflated into a soft front and back, dressed in a
-// drawn fabric, the piece's seams, rib, metal and label, and lit as the hero's mark is (warm key, burnt orange and
-// indigo rims). It turns with a drag, never on its own. A real model per piece can take its place here later.
+// drawn fabric, the piece's seams, rib, zip, metal, logo and label, and lit as the hero's mark is (warm key, burnt
+// orange and indigo rims). It turns with a drag, all the way round, and never on its own; it turns itself only to
+// show a logo that goes on the back.
 import { fine, rm } from '../core/util';
+import { isLight, type side, type Weave } from '../../data/builder';
 
-export type Look = {
-  outline: string;
-  lines: { d: string; k: string }[];
-  dots: { x: number; y: number; r: number; k: string }[];
-  label?: [number, number];
-  tex: 'denim' | 'fleece' | 'terry' | 'jersey' | 'twill' | 'nylon';
-  colour: string;
-  metal: string;
-};
+type Side = ReturnType<typeof side>;
+export type Look = { front: Side; back: Side; weave: Weave; colour: string; /** the denim's wash or the fabric's finish */ wash: string; pants: boolean };
 
 // the flat's box (viewBox units) the textures and the height map cover
 const X0 = -10, Y0 = -6, UW = 220, UH = 222, WORLD = 0.01;
 const TEX = 1024, HM = 256;
+/** How it stands: turned a little to its side, seen from the front or from behind. */
+const REST = -0.36;
 
 export async function create3d(canvas: HTMLCanvasElement) {
   const THREE = await import('three');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  // the logo is painted in the page's headline face, so the face has to be in first
+  const face = getComputedStyle(document.querySelector('.dys-top h1') ?? document.body).fontFamily;
+  await document.fonts?.load(`700 40px ${face}`, 'LOGO').catch(() => { /* painted in the fallback */ });
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -43,82 +43,141 @@ export async function create3d(canvas: HTMLCanvasElement) {
   const front = new THREE.Mesh(geo, frontMat), back = new THREE.Mesh(geo, backMat);
   back.scale.z = -1;
   const stand = new THREE.Group(); stand.add(front, back); pivot.add(stand);
-  let look: Look | null = null;
+  let shaped = '';
 
   // ---- drawing ----
   const cv = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  const colourC = cv(TEX, TEX), backC = cv(TEX, TEX), bumpC = cv(TEX, TEX), maskC = cv(TEX, TEX), hmC = cv(HM, HM);
-  const tex = (c: HTMLCanvasElement, srgb = false) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const colourT = tex(colourC, true), backT = tex(backC, true), bumpT = tex(bumpC), maskT = tex(maskC);
-  frontMat.map = colourT; frontMat.bumpMap = bumpT; frontMat.alphaMap = maskT;
-  backMat.map = backT; backMat.bumpMap = bumpT; backMat.alphaMap = maskT;
-  frontMat.bumpScale = backMat.bumpScale = 2.2;
+  const maskC = cv(TEX, TEX), hmC = cv(HM, HM);
+  const tex = (c: HTMLCanvasElement, srgb = false) => { const x = new THREE.CanvasTexture(c); if (srgb) x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4; return x; };
+  const maskT = tex(maskC);
+  /** One face's colour and height, painted on its own canvases. */
+  const faces = [{ mat: frontMat, back: false }, { mat: backMat, back: true }].map(({ mat, back }) => {
+    const colour = cv(TEX, TEX), bump = cv(TEX, TEX), colourT = tex(colour, true), bumpT = tex(bump);
+    mat.map = colourT; mat.bumpMap = bumpT; mat.alphaMap = maskT; mat.bumpScale = 2.2;
+    return { mat, back, colour, bump, colourT, bumpT };
+  });
 
-  const toUnits = (ctx: CanvasRenderingContext2D, size: number) => { const s = size / UW; ctx.setTransform(s, 0, 0, s * (UW / UH), -X0 * s, -Y0 * s * (UW / UH)); };
+  const scaleTo = (size: number) => size / UW;
+  const toUnits = (ctx: CanvasRenderingContext2D, size: number, back = false) => {
+    const s = scaleTo(size), k = s * (UW / UH);
+    // the back is seen from behind, so it is painted mirrored
+    if (back) ctx.setTransform(-s, 0, 0, k, (200 - X0) * s, -Y0 * k); else ctx.setTransform(s, 0, 0, k, -X0 * s, -Y0 * k);
+  };
+  const white = (a: number) => `rgba(255,255,255,${a})`, black = (a: number) => `rgba(0,0,0,${a})`;
 
-  function fabric(ctx: CanvasRenderingContext2D, kind: Look['tex'], c: string, grey: boolean) {
+  function fabric(ctx: CanvasRenderingContext2D, l: Look, grey: boolean) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = grey ? '#808080' : c; ctx.fillRect(0, 0, TEX, TEX);
-    const rnd = mulberry(7);
-    const light = grey ? 'rgba(255,255,255,' : 'rgba(255,255,255,', dark = 'rgba(0,0,0,';
-    if (kind === 'denim' || kind === 'twill') {
-      const step = kind === 'denim' ? 3.2 : 2.4, a = kind === 'denim' ? 0.09 : 0.07;
-      ctx.lineWidth = 1.1; ctx.strokeStyle = light + (grey ? 0.35 : a) + ')';
-      for (let k = -TEX; k < TEX * 2; k += step) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + TEX * (kind === 'denim' ? 0.75 : -0.55), TEX); ctx.stroke(); }
-      if (kind === 'denim') for (let i = 0; i < 900; i++) { ctx.fillStyle = light + (0.04 + rnd() * 0.05) + ')'; ctx.fillRect(rnd() * TEX, rnd() * TEX, 6 + rnd() * 26, 1.2); }
-    } else if (kind === 'jersey') {
-      for (let x = 0; x < TEX; x += 2.6) { ctx.fillStyle = (Math.round(x / 2.6) % 2 ? light : dark) + (grey ? 0.25 : 0.05) + ')'; ctx.fillRect(x, 0, 1.3, TEX); }
-    } else if (kind !== 'nylon') {
-      for (let i = 0; i < 26000; i++) { ctx.fillStyle = (rnd() > 0.5 ? light : dark) + (grey ? 0.3 : 0.05) + ')'; const s = kind === 'terry' ? 1.6 : 2.2; ctx.fillRect(rnd() * TEX, rnd() * TEX, s, s); }
-    } else {
-      const g = ctx.createLinearGradient(0, 0, TEX, TEX); g.addColorStop(0, light + '0.06)'); g.addColorStop(1, dark + '0.08)'); ctx.fillStyle = g; ctx.fillRect(0, 0, TEX, TEX);
-    }
+    ctx.fillStyle = grey ? '#808080' : l.colour; ctx.fillRect(0, 0, TEX, TEX);
+    const rnd = mulberry(7), kind = l.weave, a = (soft: number, high: number) => (grey ? high : soft);
+    const specks = (n: number, s: number, soft: number, high: number) => { for (let i = 0; i < n; i++) { ctx.fillStyle = rnd() > 0.5 ? white(a(soft, high)) : black(a(soft, high)); ctx.fillRect(rnd() * TEX, rnd() * TEX, s, s); } };
+    const diagonal = (step: number, slope: number, soft: number) => {
+      ctx.lineWidth = 1.1; ctx.strokeStyle = white(a(soft, 0.35));
+      for (let k = -TEX; k < TEX * 2; k += step) { ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k + TEX * slope, TEX); ctx.stroke(); }
+    };
+    if (kind === 'denim') {
+      diagonal(3.2, 0.75, 0.09);
+      for (let i = 0; i < 900; i++) { ctx.fillStyle = white(0.04 + rnd() * 0.05); ctx.fillRect(rnd() * TEX, rnd() * TEX, 6 + rnd() * 26, 1.2); }
+    } else if (kind === 'twill') diagonal(2.4, -0.55, 0.07);
+    else if (kind === 'jersey') for (let x = 0; x < TEX; x += 2.6) { ctx.fillStyle = (Math.round(x / 2.6) % 2 ? white : black)(a(0.05, 0.25)); ctx.fillRect(x, 0, 1.3, TEX); }
+    else if (kind === 'pique') for (let y = 0, r = 0; y < TEX; y += 5, r++) for (let x = r % 2 ? 3 : 0; x < TEX; x += 6) { ctx.fillStyle = black(a(0.13, 0.5)); ctx.fillRect(x, y, 2.6, 2.6); }
+    else if (kind === 'plain' || kind === 'linen') {
+      const step = kind === 'linen' ? 4.4 : 2.6, soft = kind === 'linen' ? 0.07 : 0.035;
+      for (let k = 0; k < TEX; k += step) { const v = kind === 'linen' ? rnd() * soft * 2 : soft; ctx.fillStyle = white(a(v, 0.1 + v * 3)); ctx.fillRect(k, 0, step / 2, TEX); ctx.fillStyle = black(a(v, 0.1 + v * 3)); ctx.fillRect(0, k, TEX, step / 2); }
+      if (kind === 'linen') for (let i = 0; i < 420; i++) { ctx.fillStyle = white(a(0.08, 0.3)); const long = 20 + rnd() * 70; if (rnd() > 0.5) ctx.fillRect(rnd() * TEX, rnd() * TEX, long, 1.6); else ctx.fillRect(rnd() * TEX, rnd() * TEX, 1.6, long); }
+    } else if (kind === 'leather') {
+      for (let i = 0; i < 9000; i++) { ctx.strokeStyle = black(a(0.05, 0.28)); ctx.lineWidth = 0.9; const x = rnd() * TEX, y = rnd() * TEX, r = 2 + rnd() * 3.4; ctx.beginPath(); ctx.arc(x, y, r, rnd() * 6.3, rnd() * 6.3 + 2.4); ctx.stroke(); }
+    } else if (kind === 'nylon') { const g = ctx.createLinearGradient(0, 0, TEX, TEX); g.addColorStop(0, white(0.06)); g.addColorStop(1, black(0.08)); ctx.fillStyle = g; ctx.fillRect(0, 0, TEX, TEX); }
+    else specks(26000, kind === 'terry' ? 1.6 : 2.2, 0.05, 0.3);
+    if (grey) return;
+    // the wash or the finish: faded where it wears, or mottled
+    if (/Stone|Vintage|Light|Bleach|Washed/.test(l.wash)) {
+      toUnits(ctx, TEX);
+      const spots: [number, number, number, number][] = l.pants ? [[74, 92, 24, 60], [126, 92, 24, 60], [74, 150, 16, 22], [126, 150, 16, 22]] : [[100, 110, 58, 60], [40, 110, 14, 40], [160, 110, 14, 40]];
+      for (const [x, y, rx, ry] of spots) { ctx.save(); ctx.translate(x, y); ctx.scale(rx, ry); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, white(0.2)); g.addColorStop(1, white(0)); ctx.fillStyle = g; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); }
+    } else if (/Acid/.test(l.wash)) for (let i = 0; i < 260; i++) { const x = rnd() * TEX, y = rnd() * TEX, r = 12 + rnd() * 46, g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, white(0.05 + rnd() * 0.16)); g.addColorStop(1, white(0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+    else if (/Pigment/.test(l.wash)) specks(5000, 5, 0.035, 0);
   }
 
-  function details(ctx: CanvasRenderingContext2D, l: Look, grey: boolean, backSide: boolean) {
-    toUnits(ctx, TEX);
-    const stitch = grey ? 'rgba(255,255,255,.6)' : l.tex === 'denim' ? 'rgba(212,160,96,.85)' : 'rgba(255,255,255,.28)';
-    for (const line of l.lines) {
-      if (backSide && line.k !== 'rib') continue;
+  function details(ctx: CanvasRenderingContext2D, l: Look, s: Side, grey: boolean, backSide: boolean) {
+    toUnits(ctx, TEX, backSide);
+    const light = isLight(l.colour), thread = grey ? white(0.6) : l.weave === 'denim' ? (light ? 'rgba(150,104,56,.8)' : 'rgba(212,160,96,.85)') : light ? black(0.3) : white(0.28);
+    for (const line of s.lines) {
       const p = new Path2D(line.d);
-      if (line.k === 'rib') {
+      ctx.lineCap = 'round';
+      if (line.k === 'rib' || line.k === 'rib2') {
         ctx.save(); ctx.clip(p); ctx.setTransform(1, 0, 0, 1, 0, 0);
-        for (let x = 0; x < TEX; x += 4) { ctx.fillStyle = (Math.round(x / 4) % 2 ? 'rgba(0,0,0,' : 'rgba(255,255,255,') + (grey ? 0.4 : 0.09) + ')'; ctx.fillRect(x, 0, 2, TEX); }
-        ctx.restore(); toUnits(ctx, TEX);
-        ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.5; ctx.stroke(p);
+        if (line.k === 'rib2' && !grey) { ctx.fillStyle = light ? '#1d1d1b' : '#e3dccf'; ctx.fillRect(0, 0, TEX, TEX); }
+        for (let x = 0; x < TEX; x += 4) { ctx.fillStyle = (Math.round(x / 4) % 2 ? black : white)(grey ? 0.4 : 0.09); ctx.fillRect(x, 0, 2, TEX); }
+        ctx.restore(); toUnits(ctx, TEX, backSide);
+        ctx.strokeStyle = black(0.35); ctx.lineWidth = 0.5; ctx.stroke(p);
+      } else if (line.k === 'open') {
+        ctx.fillStyle = black(grey ? 0.8 : 0.62); ctx.fill(p);
       } else if (line.k === 'fill') {
-        ctx.fillStyle = grey ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.3)'; ctx.fill(p);
-        ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.6; ctx.stroke(p);
+        ctx.fillStyle = grey ? white(0.16) : light ? black(0.07) : white(0.05); ctx.fill(p);
+        ctx.strokeStyle = black(0.55); ctx.lineWidth = 0.8; ctx.stroke(p);
       } else if (line.k === 'cord') {
-        ctx.lineCap = 'round'; ctx.strokeStyle = grey ? '#ffffff' : '#e3dccf'; ctx.lineWidth = 1.8; ctx.stroke(p);
+        ctx.strokeStyle = grey ? '#ffffff' : light ? '#6b675e' : '#e3dccf'; ctx.lineWidth = line.w ?? 1.8; ctx.stroke(p);
+      } else if (line.k === 'zip') {
+        const w = line.w ?? 2;
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = grey ? white(0.5) : black(0.55); ctx.lineWidth = w + 1.8; ctx.stroke(p);
+        ctx.setLineDash([1.1, 0.7]); ctx.strokeStyle = grey ? '#ffffff' : s.metal; ctx.lineWidth = w; ctx.stroke(p); ctx.setLineDash([]);
+      } else if (line.k === 'fray') {
+        ctx.strokeStyle = grey ? black(0.6) : 'rgba(236,231,221,.8)'; ctx.lineWidth = 0.9; ctx.stroke(p);
       } else if (line.k === 'stitch') {
-        ctx.setLineDash([1.6, 1.1]); ctx.strokeStyle = stitch; ctx.lineWidth = 0.45; ctx.stroke(p); ctx.setLineDash([]);
+        ctx.setLineDash([1.6, 1.1]); ctx.strokeStyle = thread; ctx.lineWidth = 0.45; ctx.stroke(p); ctx.setLineDash([]);
       } else {
-        ctx.strokeStyle = grey ? 'rgba(0,0,0,.9)' : 'rgba(0,0,0,.42)'; ctx.lineWidth = grey ? 0.9 : 0.7; ctx.stroke(p);
-        if (!grey) { ctx.save(); ctx.translate(0.5, 0.5); ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 0.5; ctx.stroke(p); ctx.restore(); }
+        ctx.strokeStyle = black(grey ? 0.9 : 0.42); ctx.lineWidth = grey ? 0.9 : 0.7; ctx.stroke(p);
+        if (!grey) { ctx.save(); ctx.translate(0.5, 0.5); ctx.strokeStyle = white(0.07); ctx.lineWidth = 0.5; ctx.stroke(p); ctx.restore(); }
       }
     }
-    if (backSide) return;
-    for (const d of l.dots) {
+    for (const d of s.dots) {
       ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      if (d.k === 'eyelet') { ctx.strokeStyle = grey ? '#fff' : l.metal; ctx.lineWidth = 0.6; ctx.stroke(); continue; }
+      if (d.k === 'eyelet') { ctx.strokeStyle = grey ? '#fff' : s.metal; ctx.lineWidth = 0.6; ctx.stroke(); continue; }
       if (grey) { ctx.fillStyle = '#fff'; ctx.fill(); continue; }
       const g = ctx.createRadialGradient(d.x - d.r * 0.35, d.y - d.r * 0.35, 0, d.x, d.y, d.r);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, d.k === 'cord' ? '#e3dccf' : l.metal); g.addColorStop(1, '#1a1a18');
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, d.k === 'cord' ? '#e3dccf' : d.k === 'button' ? s.button : s.metal); g.addColorStop(1, '#1a1a18');
       ctx.fillStyle = g; ctx.fill();
     }
-    if (l.label) {
-      const [x, y] = l.label;
-      ctx.fillStyle = grey ? '#fff' : '#e8e2d8'; roundRect(ctx, x - 8, y - 3.6, 16, 7.2, 1); ctx.fill();
-      if (!grey) { ctx.fillStyle = 'rgba(17,17,15,.75)'; ctx.fillRect(x - 5.5, y - 1.3, 11, 0.8); ctx.fillRect(x - 4, y + 0.6, 8, 0.6); }
+    if (s.label) {
+      const [x, y] = s.label;
+      ctx.fillStyle = grey ? '#fff' : '#e8e2d8'; roundRect(ctx, x - 6, y - 2.8, 12, 5.6, 0.8); ctx.fill();
+      if (!grey) { ctx.fillStyle = 'rgba(17,17,15,.75)'; ctx.fillRect(x - 4, y - 1, 8, 0.7); ctx.fillRect(x - 3, y + 0.6, 6, 0.5); }
     }
+    if (s.logo) brand(ctx, s.logo, grey, light);
+  }
+
+  /** The brand's logo, standing in as the word, made the way it was picked: raised, flat, stitched on or fuzzy. */
+  function brand(ctx: CanvasRenderingContext2D, { x, y, w, how }: NonNullable<Side['logo']>, grey: boolean, light: boolean) {
+    const ink = light ? '#1d1d1b' : '#e8e2d8', patch = how === 'Applique' || how === 'Chenille';
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `700 10px ${face}`;
+    const size = 10 * (w * (patch ? 0.8 : 1)) / Math.max(1, ctx.measureText('LOGO').width), h = size * 1.5;
+    if (patch) {
+      ctx.fillStyle = grey ? '#d0d0d0' : ink; roundRect(ctx, x - w / 2, y - h / 2, w, h, h * 0.18); ctx.fill();
+      ctx.setLineDash([0.9, 0.7]); ctx.strokeStyle = grey ? '#fff' : light ? '#e8e2d8' : '#1d1d1b'; ctx.lineWidth = 0.5; roundRect(ctx, x - w / 2 + 0.9, y - h / 2 + 0.9, w - 1.8, h - 1.8, h * 0.14); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.font = `700 ${size.toFixed(2)}px ${face}`;
+    ctx.fillStyle = grey ? (how === 'Embroidery' || how === 'Puff print' || how === 'Chenille' ? '#ffffff' : '#9a9a9a') : patch ? (light ? '#e8e2d8' : '#1d1d1b') : ink;
+    // a raised logo gets a soft shoulder, so its edge catches the light
+    if (grey && (how === 'Puff print' || how === 'Embroidery')) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = how === 'Puff print' ? 7 : 3; }
+    ctx.fillText('LOGO', x, y + size * 0.04);
+    if (how === 'Embroidery' || how === 'Chenille') {
+      // the threads, laid across the letters only
+      ctx.shadowBlur = 0; ctx.globalCompositeOperation = 'source-atop';
+      const rnd = mulberry(3); ctx.lineWidth = 0.22; ctx.beginPath();
+      if (how === 'Embroidery') for (let k = x - w / 2 - h; k < x + w / 2 + h; k += 0.62) { ctx.moveTo(k, y + h / 2); ctx.lineTo(k + h * 0.35, y - h / 2); }
+      else for (let i = 0; i < w * 26; i++) { const a = x - w / 2 + rnd() * w, b = y - h / 2 + rnd() * h; ctx.moveTo(a, b); ctx.lineTo(a + 0.5, b + 0.5); }
+      ctx.save(); const clip = new Path2D(); clip.rect(x - w / 2, y - size * 0.42, w, size * 0.84); ctx.clip(clip); ctx.strokeStyle = black(grey ? 0.3 : 0.12); ctx.stroke(); ctx.restore();
+    }
+    ctx.restore();
   }
 
   // height: soft, rounded edges and a low dome, a few gentle folds; flat outside the outline
-  function heights(l: Look): Float32Array {
-    const ctx = hmC.getContext('2d')!;
+  function heights(d: string): Float32Array {
+    const ctx = hmC.getContext('2d', { willReadFrequently: true })!;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, HM, HM);
-    toUnits(ctx, HM); ctx.fillStyle = '#fff'; ctx.fill(new Path2D(l.outline));
+    toUnits(ctx, HM); ctx.fillStyle = '#fff'; ctx.fill(new Path2D(d));
     const px = ctx.getImageData(0, 0, HM, HM).data, n = HM * HM, D = new Float32Array(n), BIG = 1e6;
     for (let i = 0; i < n; i++) D[i] = px[i * 4] > 127 ? BIG : 0;
     // chamfer distance (3-4), two passes
@@ -146,8 +205,8 @@ export async function create3d(canvas: HTMLCanvasElement) {
     return H;
   }
 
-  function shape(l: Look) {
-    const H = heights(l), pos = geo.attributes.position;
+  function shape(d: string) {
+    const H = heights(d), pos = geo.attributes.position;
     for (let k = 0; k < pos.count; k++) {
       const x = base[k * 3], y = base[k * 3 + 1];
       const u = ((x / WORLD + UW / 2) / UW) * (HM - 1), v = ((UH / 2 - y / WORLD) / UH) * (HM - 1);
@@ -157,26 +216,28 @@ export async function create3d(canvas: HTMLCanvasElement) {
     }
     pos.needsUpdate = true; geo.computeVertexNormals();
     // centre the piece on its own box
-    const { x, y } = boxCentre(l.outline);
+    const { x, y } = boxCentre(d);
     stand.position.set(-(x - (X0 + UW / 2)) * WORLD, (y - (Y0 + UH / 2)) * WORLD, 0);
+    const m = maskC.getContext('2d')!;
+    m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = '#000'; m.fillRect(0, 0, TEX, TEX); toUnits(m, TEX); m.fillStyle = '#fff'; m.fill(new Path2D(d));
+    maskT.needsUpdate = true;
   }
 
   function paint(l: Look) {
-    const m = maskC.getContext('2d')!;
-    m.setTransform(1, 0, 0, 1, 0, 0); m.fillStyle = '#000'; m.fillRect(0, 0, TEX, TEX); toUnits(m, TEX); m.fillStyle = '#fff'; m.fill(new Path2D(l.outline));
-    for (const [c, grey, backSide] of [[colourC, false, false], [backC, false, true], [bumpC, true, false]] as const) {
-      const ctx = c.getContext('2d')!;
-      fabric(ctx, l.tex, l.colour, grey); details(ctx, l, grey, backSide);
+    // a dark piece on the dark stage is lit more, so its folds still read
+    const c = parseInt(l.colour.slice(1), 16), lum = 0.299 * (c >> 16) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255);
+    renderer.toneMappingExposure = 1 + 0.85 * Math.max(0, 1 - lum / 70);
+    for (const f of faces) {
+      const s = f.back ? l.back : l.front;
+      for (const [c, grey] of [[f.colour, false], [f.bump, true]] as const) { const ctx = c.getContext('2d')!; fabric(ctx, l, grey); details(ctx, l, s, grey, f.back); }
+      f.colourT.needsUpdate = f.bumpT.needsUpdate = true;
+      f.mat.roughness = l.weave === 'nylon' ? 0.42 : l.weave === 'leather' ? 0.48 : l.weave === 'denim' ? 0.86 : 0.94;
+      f.mat.envMapIntensity = l.weave === 'nylon' || l.weave === 'leather' ? 0.6 : 0.35;
     }
-    for (const t of [colourT, backT, bumpT, maskT]) t.needsUpdate = true;
-    const r = l.tex === 'nylon' ? 0.42 : l.tex === 'denim' ? 0.86 : 0.94;
-    frontMat.roughness = backMat.roughness = r;
   }
 
-  // ---- motion: a drag turns it; it stays where it is left ----
-  let yaw = -0.42, pitch = 0.08, ty = -0.32, tp = 0.06, raf = 0, drag: { x: number; y: number; a: number; b: number } | null = null;
-  /** How far a drag turns it: the back is a plain copy of the front, so it never goes all the way round. */
-  const LIMIT = 1.15;
+  // ---- motion: a drag turns it, all the way round; it stays where it is left ----
+  let yaw = REST - 0.1, pitch = 0.08, ty = REST, tp = 0.06, raf = 0, drag: { x: number; y: number; a: number; b: number } | null = null, behind = false;
   const frame = () => {
     raf = 0;
     const k = rm ? 1 : 0.14;
@@ -186,32 +247,35 @@ export async function create3d(canvas: HTMLCanvasElement) {
     if (Math.abs(ty - yaw) > 1e-4 || Math.abs(tp - pitch) > 1e-4) raf = requestAnimationFrame(frame);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  /** Turns to the front or the back by the shorter way. */
+  const face3 = (back: boolean) => { const goal = back ? Math.PI + REST : REST, turn = Math.PI * 2; ty = goal + Math.round((yaw - goal) / turn) * turn; tp = 0.06; };
   const down = (e: PointerEvent) => { drag = { x: e.clientX, y: e.clientY, a: ty, b: tp }; canvas.setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => {
     if (!drag) return;
-    ty = Math.max(-LIMIT, Math.min(LIMIT, drag.a + (e.clientX - drag.x) * (fine ? 0.008 : 0.012)));
+    ty = drag.a + (e.clientX - drag.x) * (fine ? 0.008 : 0.014);
     tp = Math.max(-0.35, Math.min(0.35, drag.b + (e.clientY - drag.y) * 0.004));
     go();
   };
   const up = () => { drag = null; };
+  const keys = (e: KeyboardEvent) => { const d = e.key === 'ArrowLeft' ? -0.3 : e.key === 'ArrowRight' ? 0.3 : 0; if (d) { ty += d; e.preventDefault(); go(); } };
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move);
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.style.touchAction = 'pan-y';
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('keydown', keys);
+  canvas.style.touchAction = 'pan-y'; canvas.tabIndex = 0;
   const size = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); go(); };
   const ro = new ResizeObserver(size); ro.observe(canvas); size();
 
   return {
-    set(l: Look) {
-      const shapeChanged = !look || look.outline !== l.outline;
-      look = l;
-      if (shapeChanged) shape(l);
+    set(l: Look, back: boolean) {
+      if (shaped !== l.front.outline) { shaped = l.front.outline; shape(shaped); }
+      if (back !== behind) { behind = back; face3(back); }
       paint(l); go();
     },
     resize: size,
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect();
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
-      for (const t of [colourT, backT, bumpT, maskT]) t.dispose();
+      canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('keydown', keys);
+      for (const x of [maskT, ...faces.flatMap((f) => [f.colourT, f.bumpT])]) x.dispose();
       geo.dispose(); frontMat.dispose(); backMat.dispose(); pm.dispose(); renderer.dispose();
     },
   };

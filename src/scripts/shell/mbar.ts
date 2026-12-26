@@ -52,7 +52,7 @@ goBtn.addEventListener('click', () => {
     return;
   }
   if (page() !== 'start') { navigate(ROUTES.start); return; }
-  const missing = [...document.querySelectorAll<HTMLElement>('.q')].find((q) => !request.sel[q.dataset.k as keyof typeof request.sel]);
+  const missing = [...document.querySelectorAll<HTMLElement>('.q[data-k]')].find((q) => !request.sel[q.dataset.k as keyof typeof request.sel]);
   if (missing) missing.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
   else { $('summary').scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => $('fBrand')?.focus({ preventScroll: true }), 450); }
 });

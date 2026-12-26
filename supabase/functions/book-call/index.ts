@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     if (await client.count('bookings', { email: `eq.${b.email}`, created_at: `gte.${new Date(Date.now() - 3600_000).toISOString()}` }) >= PER_HOUR) return refuse(ERRORS.tooMany, 429);
     [saved] = await client.insert<typeof saved>('bookings', {
       kind: b.kind, starts_at: b.start, ends_at: end, name: b.name, phone: b.phone, whatsapp: b.whatsapp, email: b.email, brand: b.brand || null,
-      note: b.note || null, source: b.source, notice_version: b.notice,
+      note: b.note || null, source: b.source, notice_version: b.notice, lang: b.lang,
     }, 'id,created_at');
   } catch (err) {
     // two people sent the same time at once: the database kept one
