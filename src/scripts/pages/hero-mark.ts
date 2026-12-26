@@ -11,7 +11,7 @@
 // to Home shows the mark as you left it (no second settle, no fade), as in the prototype.
 import type { Feature } from '../core/lifecycle';
 import { later } from '../core/lifecycle';
-import { fine, rm } from '../core/util';
+import { fine, rm, whenIdle } from '../core/util';
 import { arrival } from '../core/nav';
 import { WIPE_CLEAR_MS } from '../shell/wipe';
 import type { MeshData } from './hero-mesh.worker';
@@ -148,9 +148,6 @@ const breathe = () => new Promise<void>((resolve) => {
   requestAnimationFrame(() => setTimeout(go, 0));
   setTimeout(go, 50);
 });
-
-/** Runs fn when the browser is idle after the page's first paint, and within `ms` at the latest. */
-const whenIdle = (fn: () => void, ms: number) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: ms }) : setTimeout(fn, Math.min(ms, 200)));
 
 /**
  * Starts the worker that extrudes the mesh (hero-mesh.worker.ts), so its script loads alongside

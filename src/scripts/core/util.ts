@@ -22,6 +22,9 @@ export const toast = (t: string) => {
   toastT = window.setTimeout(() => e.classList.remove('show'), 2200);
 };
 
+/** Runs fn when the browser is idle, and within `ms` at the latest. */
+export const whenIdle = (fn: () => void, ms: number) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: ms }) : setTimeout(fn, Math.min(ms, 200)));
+
 export const vib = () => {
   try { navigator.vibrate?.(10); } catch { /* not supported */ }
 };

@@ -4,6 +4,7 @@
 // (core/design.ts keeps it in this browser until then), to WhatsApp, or on paper. The options are in
 // _shared/sample.ts, and what each does to the piece in data/builder.ts.
 import { provide } from '../core/lifecycle';
+import { opened } from '../shell/wipe';
 import { focusHeading, rm, vib } from '../core/util';
 import { t, to } from '../core/i18n';
 import { keepDesign, keptDesign } from '../core/design';
@@ -156,6 +157,7 @@ export const builderFeature = provide('builder', {
 
     // ---- the piece ----
     let table: Turntable | null = null, opening = false, worn = '';
+    const ready = opened(signal);
     /** The side the step is about: where the logo is while it is picked, the front for the rest. */
     const facing = () => (!done && STEPS[step].k === 'logo' ? placeAt(s().picks.place) : placeAt());
     const sides = () => root.querySelectorAll<HTMLButtonElement>('.dys-views button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'back') === !!table?.behind())));
@@ -168,7 +170,7 @@ export const builderFeature = provide('builder', {
     };
     const open = async () => {
       if (opening || !cv.clientWidth) return;
-      opening = true;
+      opening = true; await ready;
       try {
         const { turntable } = await import('./turntable'); if (signal.aborted) return;
         table = turntable(cv, { turned: sides }); table.resize(); table.turn(facing(), true); void dress();
@@ -183,6 +185,7 @@ export const builderFeature = provide('builder', {
       const run = ++taking, imgs = [...card.querySelectorAll<HTMLImageElement>('img[data-still]')], c = document.createElement('canvas');
       c.width = 600; c.height = 720;
       let own: Turntable | null = null;
+      await ready;
       try {
         const { turntable } = await import('./turntable'); own = turntable(c);
         for (const img of imgs) { if (run !== taking || signal.aborted) break; const src = await own.still(wear(list[+img.dataset.still!]), img.dataset.back ? 195 : 15); if (run === taking) img.src = src; }

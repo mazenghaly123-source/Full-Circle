@@ -1,6 +1,7 @@
 // Page transition: a ring wipe grows from the click point, the page swaps underneath, the ring
 // draws, then the wipe closes to the centre. Same timings as the prototype.
-import { $, decode, rm } from '../core/util';
+import { $, decode, rm, whenIdle } from '../core/util';
+import { later } from '../core/lifecycle';
 import { pointer } from './pointer';
 import { setMenu } from './header';
 import { arrival } from '../core/nav';
@@ -9,6 +10,9 @@ import { arrival } from '../core/nav';
 const RING_MS = 300, CLOSE_MS = 560;
 /** How long the wipe takes to clear the new page after the swap. */
 export const WIPE_CLEAR_MS = RING_MS + CLOSE_MS;
+/** Resolves once a page has opened: the wipe has cleared it, or on a first load the browser is idle. Heavy work
+ *  (WebGL) waits for it, so it never holds the wipe up. Called when the page mounts. */
+export const opened = (signal: AbortSignal) => new Promise<void>((done) => { later(signal, () => whenIdle(done, 800), arrival === 'load' || rm ? 0 : WIPE_CLEAR_MS); });
 
 const w = $('wipe');
 let covering = false, covered: Promise<void> = Promise.resolve(), t1 = 0, t2 = 0;

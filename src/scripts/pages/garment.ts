@@ -3,6 +3,7 @@
 // round (turntable.ts). It turns toward the pointer; on phones a sideways drag turns it, and it stays where the finger
 // leaves it.
 import { provide } from '../core/lifecycle';
+import { opened } from '../shell/wipe';
 import { demoCloth, patternOf, stillOf } from '../../data/builder';
 import type { Turntable } from './turntable';
 
@@ -29,10 +30,11 @@ export const garmentFeature = provide('garment', {
       if (worn !== g) el.classList.remove('on');
       try { if (await table.show(demoCloth(g, fab, +s >= 5, +s <= 2))) { worn = g; el.classList.add('on'); } } catch { /* the still stays */ }
     };
-    // the photos are asked for as the ring comes near, not with the page
+    // the photos are asked for as the ring comes near, once the page has opened
+    const open = opened(signal);
     const near = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return;
-      near.disconnect();
+      near.disconnect(); await open;
       try {
         const { turntable } = await import('./turntable'); if (signal.aborted) return;
         table = turntable(cv, { mouse: false }); size.observe(cv); void dress();

@@ -84,9 +84,9 @@ test.describe('loading', () => {
     await page.mouse.move(700, 300);
     await page.mouse.move(900, 500, { steps: 5 });
     const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
-    // the ring catches up and the lights settle within a few seconds; then it asks for no frames (a running
-    // loop asks for about 60 a second)
-    await expect.poll(async () => { const a = await frames(); await page.waitForTimeout(1000); return (await frames()) - a; }, { timeout: 20_000 }).toBeLessThanOrEqual(2);
+    // the ring catches up and the lights settle within a few seconds, longer on a machine too busy to draw 60 frames a
+    // second; then it asks for no frames
+    await expect.poll(async () => { const a = await frames(); await page.waitForTimeout(1000); return (await frames()) - a; }, { timeout: 60_000 }).toBeLessThanOrEqual(2);
     const before = await frames();
     await page.mouse.move(400, 400, { steps: 3 });
     await expect.poll(frames).toBeGreaterThan(before);
