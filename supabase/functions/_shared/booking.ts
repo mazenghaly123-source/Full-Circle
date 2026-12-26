@@ -79,6 +79,13 @@ export function freeDays(now: Date, busy: Busy[], r: Rules = BOOKING_RULES): Day
 export const isFree = (start: string, now: Date, busy: Busy[], r: Rules = BOOKING_RULES) =>
   freeDays(now, busy, r).some((d) => d.slots.includes(start));
 
+/** Whether a start time has fallen inside the notice (3 hours), as one does on a page left open. */
+export const tooSoon = (start: string, now: Date, r: Rules = BOOKING_RULES) => Date.parse(start) < now.getTime() + r.noticeHours * 3600_000;
+
+/** Why a start time cannot be booked now (the error line), or null when it can. */
+export const slotRefusal = (start: string, now: Date, busy: Busy[], r: Rules = BOOKING_RULES): string | null =>
+  tooSoon(start, now, r) ? BOOK_ERRORS.soon : isFree(start, now, busy, r) ? null : BOOK_ERRORS.taken;
+
 /** The end of a meeting that starts at `start`. */
 export const endOf = (start: string, r: Rules = BOOKING_RULES) => new Date(new Date(start).getTime() + r.minutes * 60000).toISOString();
 
@@ -118,6 +125,7 @@ export const BOOK_ERRORS = {
   kind: 'Pick how we meet',
   slot: 'Pick a day and a time',
   taken: 'That time was just taken. Pick another',
+  soon: 'That time is too soon now. Pick another',
   name: 'Add your name',
   phone: 'Add a WhatsApp or phone number',
   email: 'Add your email: the invite goes there',
@@ -153,11 +161,30 @@ export function checkBooking(d: Partial<BookingData>): Checked<BookingData & { k
 export const KIND_TITLES = { visit: 'Visit at the floor', phone: 'Phone call', online: 'Online meeting' } as const;
 /** Where a visit is. */
 export const FLOOR = 'Full Circle, Gisr El Suez, Cairo';
+/**
+ * Mazen's fixed video link for online meetings (a Google Meet room), sent in the invite and the confirmation.
+ * Null until he gives one, and the link goes on WhatsApp instead. [PLACEHOLDER: fixed Google Meet link, e.g.
+ * 'https://meet.google.com/abc-defg-hij'] (docs/placeholders.md)
+ */
+export const MEET_URL: string | null = null;
 
 const icsTime = (iso: string) => iso.replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 const icsText = (t: string) => t.replace(/\\/g, '\\\\').replace(/[,;]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
-/** Lines over 75 characters go on, after a space, on the next line (RFC 5545). */
-const fold = (line: string) => line.match(/.{1,73}/g)!.join('\r\n ');
+/**
+ * Lines over 75 octets go on, after a space, on the next line (RFC 5545). Counted in UTF-8 and cut only
+ * between characters, so a name, brand or note typed in Arabic or with an emoji reads back whole.
+ */
+function fold(line: string) {
+  const out: string[] = [];
+  let cur = '', size = 0;
+  for (const ch of line) {
+    const n = ch.length === 2 ? 4 : ch.charCodeAt(0) < 0x80 ? 1 : ch.charCodeAt(0) < 0x800 ? 2 : 3;
+    // the first line holds 75 octets; the ones after it 74, after their leading space
+    if (size + n > (out.length ? 74 : 75)) { out.push(cur); cur = ''; size = 0; }
+    cur += ch; size += n;
+  }
+  return [...out, cur].join('\r\n ');
+}
 
 /**
  * The calendar file sent with the booking's emails (Gmail, Outlook and Apple Mail show "Add to calendar"). PUBLISH:

@@ -38,8 +38,14 @@ export const revealFeature: Feature = {
       if (!en.isIntersecting) return;
       cio.unobserve(en.target); counted.add(keyOf.get(en.target)!);
       const el = en.target as HTMLElement, to = +el.dataset.count!; if (rm) return;
+      // while it counts, a screen reader gets the final number only (a hidden copy beside it)
+      const said = document.createElement('span');
+      said.className = 'vh'; said.textContent = el.textContent; el.after(said); el.setAttribute('aria-hidden', 'true');
       const t0 = performance.now();
-      const tick = (now: number) => { const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = pad(Math.round(to * e)); if (q < 1) requestAnimationFrame(tick); };
+      const tick = (now: number) => {
+        const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = pad(Math.round(to * e));
+        if (q < 1) requestAnimationFrame(tick); else { el.removeAttribute('aria-hidden'); said.remove(); }
+      };
       requestAnimationFrame(tick);
     }), { threshold: 0.6 });
     document.querySelectorAll('[data-count]').forEach((el, i) => {

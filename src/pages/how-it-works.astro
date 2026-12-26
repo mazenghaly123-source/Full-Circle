@@ -161,8 +161,8 @@ const parts = [
       </div>
       <div class="yo-fc"><span class="mono">01 · 02 · 03</span><b>Full<br>circle</b><span class="mono dim">Next drop starts here</span></div>
     </div>
-    <div class="yo-rail" id="yoRail" style={cols}>{steps.map((s, p) => (
-      <button aria-label={`${pad(p + 1)} ${ARCS[p].n}: go to ${ARCS[p].n}`}><span class="nm"><b>{pad(p + 1)}</b>{ARCS[p].n}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
+    <div class="yo-rail" id="yoRail" role="group" aria-label="Go to a part" style={cols}>{steps.map((s, p) => (
+      <button><span class="nm"><b>{pad(p + 1)}</b><span class="vh"> </span>{ARCS[p].n}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
     ))}</div>
     <div class="yo-now mono" id="yoNow"></div>
   </aside>
@@ -185,4 +185,10 @@ const parts = [
   </div>
 </section>
 <CtaBand title="See it on your order." text="Every client gets a tracking page with the stage, the next decision and photos on request."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.track} class="btn btn-line" style="padding:16px 22px">See the portal</a></div></CtaBand>
+{/* this page's own features, split out of the main script (scripts/core/lifecycle.ts): loaded with the
+    page, so they are in when it mounts */}
+<script>
+  import '../scripts/pages/demo-order';
+  import '../scripts/pages/garment';
+</script>
 </Base>

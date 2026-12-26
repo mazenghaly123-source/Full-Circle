@@ -1,5 +1,5 @@
 // Contact: copy buttons and the message form, which posts to the submit-contact Edge Function.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { $, focusHeading, markInvalid, toast } from '../core/util';
 import { source } from '../core/source';
 import { isProblem, submit } from '../core/send';
@@ -9,6 +9,8 @@ import { track } from '../shell/analytics';
 const msg = { sent: false, sending: false, name: '', reach: '', text: '', err: '', bad: [] as string[] };
 const FIELDS = ['cName', 'cReach', 'cMsg'] as const;
 const SEND = 'Send message', SENDING = 'Sending…';
+/** Said when the field is left with something that is neither an email nor a number. */
+const REACH_HINT = 'Check the email or WhatsApp number';
 
 const onWhatsApp = () => readContact(msg.reach)?.channel === 'whatsapp';
 
@@ -28,7 +30,7 @@ function restore(doc: Document) {
   showSending(doc);
 }
 
-export const contactFeature: Feature = {
+export const contactFeature = provide('contact', {
   prepare: restore,
   mount(signal) {
     const form = document.getElementById('cForm') as HTMLFormElement | null; if (!form) return;
@@ -39,7 +41,22 @@ export const contactFeature: Feature = {
       catch { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection()!; s.removeAllRanges(); s.addRange(r); toast('Selected / copy it'); }
     }, { signal }));
     $('cName').addEventListener('input', (e) => { msg.name = (e.target as HTMLInputElement).value; }, { signal });
-    $('cReach').addEventListener('input', (e) => { msg.reach = (e.target as HTMLInputElement).value; $('cWaLine').hidden = !onWhatsApp(); }, { signal });
+    const showErr = () => { $('cErr').textContent = msg.err; markInvalid(document, FIELDS, msg.bad, 'cErr'); };
+    $('cReach').addEventListener('input', (e) => {
+      msg.reach = (e.target as HTMLInputElement).value; $('cWaLine').hidden = !onWhatsApp();
+      // fixed: its mark goes, and the hint with it
+      if (msg.bad.includes('cReach') && readContact(msg.reach)) {
+        msg.bad = msg.bad.filter((id) => id !== 'cReach');
+        if (msg.err === REACH_HINT || !msg.bad.length) msg.err = '';
+        showErr();
+      }
+    }, { signal });
+    // one field type cannot suit both an email and a number, so what is typed is checked when the field is left
+    $('cReach').addEventListener('blur', () => {
+      if (!msg.reach.trim() || readContact(msg.reach) || msg.sending) return;
+      if (!msg.bad.includes('cReach')) msg.bad = [...msg.bad, 'cReach'];
+      msg.err = REACH_HINT; showErr();
+    }, { signal });
     $('cMsg').addEventListener('input', (e) => { msg.text = (e.target as HTMLTextAreaElement).value; }, { signal });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -62,4 +79,4 @@ export const contactFeature: Feature = {
       focusHeading($('cDoneH'));
     }, { signal });
   },
-};
+});

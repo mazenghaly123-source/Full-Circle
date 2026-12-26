@@ -11,7 +11,7 @@ function render(doc: Document) {
   const approved = demo.approved, t = approved ? 5 : 4;
   g('pStage').textContent = pad(t + 1) + ' / ' + STAGES[t].n; g('pNext').textContent = approved ? 'QC result' : 'Approve sample 03';
   g('pChip').classList.toggle('ok', approved); g('pChipT').textContent = approved ? 'Approved' : 'Awaiting approval';
-  g('pStamp').classList.toggle('show', approved); g('pApprove').textContent = approved ? 'Reset demo' : 'Approve sample';
+  g('pStamp').classList.toggle('show', approved); g('pStamp').setAttribute('aria-hidden', String(!approved)); g('pApprove').textContent = approved ? 'Reset demo' : 'Approve sample';
   [...rail.children].forEach((d, k) => { const i = d.querySelector('i')!; i.className = k <= t ? 'done' : ''; i.innerHTML = k === t ? '<b></b>' : ''; (d as HTMLElement).style.opacity = k > t ? '0.45' : '1'; });
 }
 

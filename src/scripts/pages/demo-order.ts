@@ -2,8 +2,7 @@
 // Build and Launch, step by step on the mark's own arcs as you scroll. Production waits at the sample
 // until it is approved, and once the order has gone all the way round the arcs close into the mark.
 import { navigate } from 'astro:transitions/client';
-import type { Feature } from '../core/lifecycle';
-import { later } from '../core/lifecycle';
+import { later, provide } from '../core/lifecycle';
 import { $, byId, pad, rm, toast, vib } from '../core/util';
 import { yo } from '../core/state';
 import { ARCS, DEMO_GATE, DEMO_PRODUCTS, DEMO_STEPS, ROUTES } from '../../data/site';
@@ -104,7 +103,7 @@ function yoRender(doc: Document) {
   const lit = (j: number) => (done || j < a ? 'on' : j === a ? 'cur' : '');
   const seg = (row: Element) => [...row.children].forEach((part, p) => [...part.querySelectorAll('i')].forEach((el, k) => { el.className = lit(DEMO_STEPS.findIndex((d) => d.part === p) + k); }));
   seg(g('yoSegs')); seg(g('yoRail'));
-  [...g('yoRail').children].forEach((b, p) => b.classList.toggle('here', !done && p === step.part));
+  [...g('yoRail').children].forEach((b, p) => { const here = !done && p === step.part; b.classList.toggle('here', here); if (here) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   g('yoNow').innerHTML = done ? '<b>Full circle</b>' : w ? '<b>Waiting at the sample</b> / approve to release bulk' : `<b>${pad(step.part + 1)} ${ARCS[step.part].n}</b> / ${step.n}`;
   g('yoStage').textContent = done ? 'Full circle' : `${ARCS[step.part].n} / ${step.n}${w ? ' (waiting)' : ''}`;
   g('yoBrief').textContent = (yo.path || 'Path not chosen') + ' / ' + yo.product + ' / ' + yo.fabName;
@@ -136,7 +135,7 @@ function restore(doc: Document) {
   paint(doc, shown);
 }
 
-export const demoOrderFeature: Feature = {
+export const demoOrderFeature = provide('demo-order', {
   prepare: restore,
   mount(signal) {
     if (!document.getElementById('yo')) return;
@@ -189,4 +188,4 @@ export const demoOrderFeature: Feature = {
     if (yo.here === 6 && yo.ok && yo.units < 300) yoUnits();
     later(signal, yoMeasure, 50);
   },
-};
+});

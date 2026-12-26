@@ -1,7 +1,7 @@
 // How it works: the garment in the middle of the demo ring. It is the product picked (a shirt, a
 // hoodie, a tee, jeans or a jacket), and it turns toward the pointer; on phones a sideways drag turns
 // it and it stays where the finger leaves it (29 Oct 2026). The shapes are in data/garments.ts.
-import type { Feature } from '../core/lifecycle';
+import { provide } from '../core/lifecycle';
 import { rm } from '../core/util';
 import { REACH, REST, figurePaths, figureSvg, type GarmentKey } from '../../data/garments';
 
@@ -18,7 +18,7 @@ type Spring = { x: number; v: number; t: number };
 const spring = (x: number): Spring => ({ x, v: 0, t: x });
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export const garmentFeature: Feature = {
+export const garmentFeature = provide('garment', {
   mount(signal) {
     const inst = document.querySelector<HTMLElement>('.yo-inst'), fig = document.getElementById('yoFig');
     if (!inst || !fig) return;
@@ -76,4 +76,4 @@ export const garmentFeature: Feature = {
       yaw.t = REST.yaw; pitch.t = REST.pitch; wake();
     }, { signal });
   },
-};
+});

@@ -10,6 +10,8 @@ import type { IconName } from './icons';
 export const whatsappLink = (text: string) => `https://wa.me/201011435406?text=${encodeURIComponent(text)}`;
 export const WHATSAPP_URL = whatsappLink('Hi Full Circle, I found you through your website.');
 export const WHATSAPP = '+20 101 143 5406';
+/** Track's sign-in, for someone whose code does not come: a WhatsApp message with the email or number they typed. */
+export const TRACK_HELP = (id: string) => whatsappLink(`Hi Full Circle, I can't sign in to Track${id.trim() ? ` (${id.trim()})` : ''}.`);
 export const PHONE = '+20 2 2698 7277';
 export const PHONE_URL = 'tel:+20226987277';
 export const EMAIL = 'fullcircleworks.co@gmail.com';
@@ -114,7 +116,7 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
   },
   notfound: { title: 'Not found / Full Circle', description: 'This page does not exist.' },
   egypt: {
-    title: 'Clothing manufacturer in Egypt / Cairo factory / Full Circle',
+    title: 'Clothing manufacturer in Egypt, Cairo factory / Full Circle',
     description: 'A clothing manufacturer in Cairo for brands starting or scaling: denim, hoodies, tees, jackets and more. From 60 pieces per colour, samples in 7 to 25 days.',
     summary: 'Full Circle as a clothing manufacturer in Egypt: what it makes in its Cairo factory and from how many pieces, sampling times, denim and imported fabrics, how an order runs, and who it makes for.',
   },
@@ -191,7 +193,7 @@ export const FAQ: [string, string][] = [
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
   ['Do you work with brands outside Egypt?', 'Yes. We work with brands in the Gulf and the Middle East, Turkey and China, and you follow every stage on the tracking page.'],
-  ['Can I visit the floor?', 'Yes. Book a visit when we schedule your first call.'],
+  ['Can I visit the floor?', 'Yes. Book a visit to the floor in Gisr El Suez, Sunday to Thursday.'],
 ];
 
 /**
@@ -369,11 +371,11 @@ export const DEMO_PRODUCTS = [
   { label: 'Shirts', product: 'Shirts', garment: 'Shirts', fab: 'twill' },
 ] as const satisfies readonly { label: string; product: ProductOption; garment: GarmentKey; fab: string }[];
 
-/** The demo's fabrics; the ones marked imported say so on the swatch. */
+/** The demo's fabrics; the ones marked imported say so on the swatch. No weights (Mazen, 21 Dec 2026). */
 export const DEMO_FABRICS = [
-  { fab: 'denim', name: 'Denim 12 oz', short: 'Denim 12 oz', imported: true },
-  { fab: 'fleece', name: 'Fleece 380 gsm', short: 'Fleece 380' },
-  { fab: 'jersey', name: 'Jersey 220 gsm', short: 'Jersey 220' },
+  { fab: 'denim', name: 'Denim', short: 'Denim', imported: true },
+  { fab: 'fleece', name: 'Fleece', short: 'Fleece' },
+  { fab: 'jersey', name: 'Jersey', short: 'Jersey' },
   { fab: 'twill', name: 'Cotton twill', short: 'Twill', imported: true },
 ] as const;
 

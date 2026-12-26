@@ -7,9 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
-  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
+  PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SITE, TRACK_HELP, WHATSAPP, WHATSAPP_URL, bookingHref, landing, sampleLine, type Landing, type PageKey,
 } from '../data/site';
 import { abs, b, day, h2, h3, link, list, ordered, page, table } from './format';
+import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
 
 export type MarkdownRoute = {
   key: PageKey;
@@ -180,10 +181,12 @@ const ROUTE_LIST: MarkdownRoute[] = [
   {
     key: 'track', path: ROUTES.track, name: 'Track order', section: 'core', sources: ['src/pages/track.astro'],
     related: ['how', 'start'],
-    body: () => [
+    body: (site) => [
       'Sign in with the email or WhatsApp on your order, or the email on your request.',
       h2('Sign in'),
       ordered(['Email or WhatsApp number: Send me a code', '6-digit code: Sign in']),
+      `Resend code. Trouble? ${link('WhatsApp us', TRACK_HELP(''))}`,
+      `No order yet? ${link('Request a sample', abs(site, ROUTES.start))}`,
     ],
   },
   {
@@ -191,7 +194,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
     related: ['start', 'about'],
     body: (site) => [
       'WhatsApp is the fastest way to reach us.',
-      list([['Book a call', link('At the floor, by phone or online', abs(site, ROUTES.book))], ...contacts(), ['Where', `${SITE.address.street}, Cairo / visits by appointment`], ['Hours', 'Sunday – Thursday / 9:00 – 17:00'], ['Markets', 'Gulf + Middle East / Turkey / China'], ['Other', 'Press, partnerships and careers: email us.']].map(([k, v]) => `${k}: ${v}`)),
+      list([['Book a call', link('At the floor, by phone or online', abs(site, ROUTES.book))], ...contacts(), ['Where', `${SITE.address.street}, Cairo / visits by appointment${real(GOOGLE_BUSINESS_URL) ? ` (${link('Map', real(GOOGLE_BUSINESS_URL)!)})` : ''}`], ['Hours', 'Sunday – Thursday / 9:00 – 17:00'], ['Markets', 'Gulf + Middle East / Turkey / China'], ['Other', 'Press, partnerships and careers: email us.']].map(([k, v]) => `${k}: ${v}`)),
       h2('Send a message'),
       list(['Your name', 'Email or WhatsApp', 'Message']),
       `${NOTICE.contact} ${link('Privacy notice', abs(site, '/privacy'))}`,

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { REQUEST_QUESTIONS, ROUTES, WHATSAPP_URL } from '../data/site';
-import { FOLLOW_UP, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { FOLLOW_UP, LIMITS, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
 ---
 <Base page="start">
@@ -27,12 +27,12 @@ import { PRIVACY } from '../data/backend';
       <div id="srows">{[...REQUEST_QUESTIONS, REQUEST_ALSO].map((q) => <div class="srow"><span class="dim">{q.summary}</span><span class="empty">—</span></div>)}</div>
       <div class="form-box" style="display:grid;gap:12px">
         <label class="mono dim flabel" for="fBrand">Brand name</label>
-        <input class="field" id="fBrand" placeholder="Brand name" autocomplete="organization">
+        <input class="field" id="fBrand" maxlength={LIMITS.brand} placeholder="Brand name" autocomplete="organization">
         <label class="mono dim flabel" for="fContact">Email or WhatsApp</label>
-        <input class="field" id="fContact" placeholder="Email or WhatsApp" autocomplete="email">
+        <input class="field" id="fContact" maxlength={LIMITS.contact} placeholder="Email or WhatsApp" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
         <div class="wa-opt" id="waOpt" hidden><span class="dim">{NOTICE.whatsappReply}</span><label class="check"><input type="checkbox" id="fWaUpdates"><span>{NOTICE.whatsappUpdates}</span></label></div>
         <label class="mono dim flabel" for="fNote">Notes (optional)</label>
-        <textarea class="field" id="fNote" placeholder="Anything we should know (optional)" style="min-height:64px"></textarea>
+        <textarea class="field" id="fNote" maxlength={LIMITS.note} placeholder="Anything we should know (optional)" style="min-height:64px"></textarea>
         <div class="ts" id="rTs"></div>
         <button class="btn btn-red" id="send">Request a sample</button>
         <span class="mono errline" id="err" role="alert"></span>
@@ -48,4 +48,8 @@ import { PRIVACY } from '../data/backend';
   <div class="next-h"><h2 class="camp">What happens next</h2><p>After you send the request.</p></div>
   <div class="three next3"><div><Icon name="phone" /><b>First call</b><span>The product, the quantity, where you are now.</span></div><div><Icon name="tag" /><b>Price range</b><span>A sample price and a bulk range, before you commit.</span></div><div><Icon name="log" /><b>Your order code</b><span>Your order opens on the tracking page.</span></div></div>
 </section>
+{/* this page's own feature, split out of the main script (see how-it-works.astro) */}
+<script>
+  import '../scripts/pages/request';
+</script>
 </Base>

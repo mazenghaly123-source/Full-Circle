@@ -1,4 +1,4 @@
-# Handoff (30 Oct 2026, How it works and delete_order updated 7 Nov)
+# Handoff (30 Oct 2026, How it works and delete_order updated 7 Nov, improvement rounds 21 Dec)
 
 For a new Claude session that has none of the earlier chat history (Mazen may continue from another
 Claude account). Read this first, then [CLAUDE.md](../CLAUDE.md), [production-plan.md](./production-plan.md)
@@ -19,6 +19,59 @@ suites through a local config that is never committed (`pw.local.config.ts`, lis
 `import base from './playwright.config'; export default { ...base, use: { ...base.use, launchOptions: { ...base.use?.launchOptions, executablePath: '/opt/pw-browsers/chromium' } } };`
 then `npx playwright test -c pw.local.config.ts …`. For `scripts/test-db-local.sh`, first run
 `apt-get install -y postgresql-16-pgtap`.
+
+## Improvement rounds (21 Dec 2026)
+
+Mazen asked for agents to review the site and keep improving it, with placeholders where real data is missing.
+Three rounds of parallel agents, each in its own worktree, merged on `claude/confident-cori-7amj9h` (not yet in
+`main`). No new pages or visible sections; parity, behaviour, CSS and markdown suites green at all three sizes.
+
+What changed:
+- **Content and placeholders:** the real data still to come is in `src/data/placeholders.ts`, read through
+  `real()`, so a placeholder shows nothing anywhere (pages, structured data, sitemap, emails) until it is real;
+  the list for Mazen is [placeholders.md](./placeholders.md). The fabric weights left How it works' demo (Mazen).
+  llms.txt gives each category's minimum; the floor-visit FAQ points at Book a call.
+- **UX review:** [ux-review.md](./ux-review.md) (sitemap, four visitor journeys, proposals). Built from it: a next
+  step on dead-end pages, Request a sample back in the open phone menu.
+- **Accessibility:** axe clean; focus kept and named controls for keyboards and screen readers; small red text
+  to Bone with the red dot; 44px touch areas on phones that move nothing on screen.
+- **Phone:** menu buttons, landscape layout, notch gutters (`viewport-fit=cover`), keyboard hints on fields, the
+  bottom bar stepping aside while a field is typed in, the header not coming back on a bounce past the end.
+- **Bugs:** the `.ics` invite folded by octets, one-hop redirects for `/x.html/`, fields capped at what the
+  functions accept, Track's errors (orders that cannot load, Resend code, a WhatsApp link, Cairo time in the log),
+  the admin keeping its session offline, a booking inside the 3 hours' notice refused as too soon, Request a
+  sample and Contact checking "Email or WhatsApp" when the field is left.
+- **Performance:** first-screen fonts preloaded only; photos shown as they load; the WebGL probe only on Home;
+  three.js slimmed to the parts the hero uses (a vendor alias); each form, Track and How it works script split
+  out with its own page; the cursor loop sleeps when nothing moves; Book a call asks for free times only when
+  they are old and the visitor is back (no timer).
+- **Flows:** Book a call laid out as the calendar from the first paint, so nothing jumps when the times come.
+
+Needs Mazen:
+- **Deploy `book-call`** through the Supabase MCP (`deploy_edge_function`): `book-call/index.ts` and
+  `_shared/booking.ts` changed (the too-soon refusal, the invite folding). Send every `_shared` file with it
+  (`booking.ts`, `emails.ts`, `forms.ts`, `server.ts`, `whatsapp.ts`), as they import one another. Until then the
+  live function calls a time inside the notice "taken"; the page already says "too soon" itself.
+- The values in [placeholders.md](./placeholders.md).
+- The open proposals in [ux-review.md](./ux-review.md) §5 (proof strip, Book a call in the header, a portal preview
+  on Track, plain words for trade terms, …): decisions, nothing built.
+
+New gotchas:
+- **`astro preview` daemonizes in a cloud session,** so Playwright's `webServer` fails with "exited early". Start
+  it first (`npx astro preview --port 4321 --host 127.0.0.1`), check it answers, then run Playwright with
+  `PORT=4321` so it reuses it. Restart it after every build (`npx astro preview stop` or kill its pid).
+- **three.js goes through `src/scripts/vendor/three.module.ts`** (an alias for `three` in `astro.config.mjs`), which
+  exports only the names the hero uses. A new three.js name must be added there or the build fails. In dev mode
+  the first load can fall back to the flat mark; check the 3D mark on a build.
+- **Split page scripts:** each split page (Request a sample, Contact, Book a call, Track, How it works) has a
+  one-line `<script>` importing its feature, which registers itself with `provide()` (`core/lifecycle.ts`), plus a
+  `Lazy` entry in `main.ts` for page changes. `tests/speed-access.spec.ts` matches the chunk names
+  (`request`, `track`, `book`, `contact`, `demo-order`, `garment`): renaming a module renames its chunk.
+- **Lighthouse or any browser run** of `/book-a-call`, `/request-a-sample`, `/contact` or `/track` must block
+  `*supabase.co*` and Turnstile (or use `mockBackend`), or it reaches the real project.
+- **Fonts:** `localWithSubsets()` in `astro.config.mjs` wraps Astro's local font provider so each file records its
+  subset; without it Astro preloads nothing or every subset. The test "the first screen preloads its latin faces
+  only" (`tests/behaviour.spec.ts`) guards it.
 
 ## Branches
 
@@ -312,10 +365,7 @@ Decisions:
 
 
 Small, on Mazen:
-- **Book a call's calendar** (8 Nov): the page is live with WhatsApp booking. For real time slots, a free
-  Cal.com account on fullcircleworks.co@gmail.com, connected to its Google Calendar, Sunday – Thursday
-  9:00 – 17:00 Cairo, with three 30-minute event types: a visit at the floor (Gisr El Suez), a phone call
-  (ask for the number), an online meeting (Google Meet). Their three links go in `BOOKING[].url` (`site.ts`).
+- ~~Book a call's calendar through Cal.com~~ (dropped 9 Nov: the page books on its own calendar, see CLAUDE.md).
 - Delete the two test photos in Storage → `stage-photos` (`3/…` and `4/…`; their orders are gone).
 - Send one request from his phone (it is real data now, and it shows in `/admin`), to prove the
   Turnstile secret is set (see *Supabase*).
@@ -380,6 +430,8 @@ Dashboard and account tasks:
   - Keep the words short, with no TBC.
   - Don't raise the legal review again.
 - The repo on GitHub is `mazenghaly123-source/Full-Circle`.
+- The gotchas of the improvement rounds (preview server, the three.js vendor file, split scripts, form pages in
+  Lighthouse, the font provider) are under *Improvement rounds (21 Dec 2026)* above.
 
 ## Next steps
 

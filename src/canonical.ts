@@ -12,10 +12,13 @@ export const CANONICAL_HOST = 'fullcircle-co.com';
  */
 export const ALIAS_HOSTS = new Set(['www.fullcircle-co.com', 'full-circle.mazenghaly123.workers.dev']);
 
-/** A path as the site links to it: /about/ → /about, /index.html → /, /about.html → /about. */
+/**
+ * A path as the site links to it: /about/ → /about, /index.html → /, /about.html → /about. Trailing
+ * slashes go first, so /about.html/ gets there in one redirect, not two.
+ */
 export function cleanPath(path: string) {
-  const p = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
-  return p.length > 1 ? p.replace(/\/+$/, '') || '/' : '/';
+  const p = path.replace(/\/+$/, '').replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\/+$/, '');
+  return p || '/';
 }
 
 /** Where a request belongs, when that is somewhere else; null when it is already there. */

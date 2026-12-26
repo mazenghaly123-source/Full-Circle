@@ -10,6 +10,7 @@ addEventListener('pointermove', (e) => {
   pointer.mx = e.clientX; pointer.my = e.clientY;
   const t = e.target as Element | null;
   hot = !!(t && t.closest && t.closest('a,button,input,textarea,summary,label,.cat,.mark3,.ph'));
+  wake();
 }, { passive: true });
 document.addEventListener('click', (e) => { pointer.lx = e.clientX || innerWidth / 2; pointer.ly = e.clientY || innerHeight / 2; }, true);
 
@@ -17,30 +18,57 @@ const cursorOn = fine && !rm, cR = $('cRing'), cD = $('cDot');
 document.addEventListener('mouseleave', () => { cR.style.opacity = cD.style.opacity = '0'; });
 document.addEventListener('mouseenter', () => { cR.style.opacity = cD.style.opacity = '1'; });
 
-let lights: { el: HTMLElement; x: number; y: number }[] = [];
+type Light = { el: HTMLElement; sec: HTMLElement | null; x: number; y: number; r: DOMRect | null };
+let lights: Light[] = [];
 
 // Runs only with a mouse and motion allowed: on a touch screen, or with reduced motion, nothing here
-// moves (the lights lean only toward a mouse), so no frame is spent on it.
+// moves (the lights lean only toward a mouse), so no frame is spent on it. And only while something is
+// still moving: it sleeps once the ring has caught up with the pointer and the lights have settled, and the
+// pointer, a scroll or a resize wakes it. The sections' boxes are read again only after a scroll or a
+// resize, all at once before anything is written (no layout read per light per frame).
+let raf = 0, dirty = true, vh = innerHeight, size = 0, dot = '';
+const EPS = 0.05;
+function wake() { if (cursorOn && !raf) raf = requestAnimationFrame(frame); }
 function frame() {
-  requestAnimationFrame(frame);
-  const vh = innerHeight;
+  raf = 0;
+  let moving = false;
+  if (dirty) {
+    dirty = false; vh = innerHeight;
+    for (const L of lights) L.r = L.sec && L.sec.offsetParent ? L.sec.getBoundingClientRect() : null;
+  }
   rx += (pointer.mx - rx) * 0.2; ry += (pointer.my - ry) * 0.2;
+  if (Math.abs(pointer.mx - rx) < EPS && Math.abs(pointer.my - ry) < EPS) { rx = pointer.mx; ry = pointer.my; } else moving = true;
   const sz = hot ? 64 : 34;
-  cR.style.width = cR.style.height = sz + 'px';
+  if (sz !== size) { size = sz; cR.style.width = cR.style.height = sz + 'px'; }
   cR.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
-  cD.style.transform = `translate(${pointer.mx}px,${pointer.my}px) translate(-50%,-50%)`;
-  lights.forEach((L) => {
-    const sec = L.el.parentElement; if (!sec || !sec.offsetParent) return;
-    const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+  const d = `translate(${pointer.mx}px,${pointer.my}px) translate(-50%,-50%)`;
+  if (d !== dot) { dot = d; cD.style.transform = d; }
+  for (const L of lights) {
+    const r = L.r; if (!r || r.bottom < 0 || r.top > vh) continue;
     const tx = ((pointer.mx - (r.left + r.width / 2)) / r.width) * 90, ty = ((pointer.my - (r.top + r.height / 2)) / r.height) * 70;
+    if (Math.abs(tx - L.x) < EPS && Math.abs(ty - L.y) < EPS) continue;
+    moving = true;
     L.x += (tx - L.x) * 0.04; L.y += (ty - L.y) * 0.04; L.el.style.translate = `${L.x.toFixed(1)}px ${L.y.toFixed(1)}px`;
-  });
+  }
+  if (moving) wake();
 }
-if (cursorOn) requestAnimationFrame(frame);
+const relayout = () => { dirty = true; wake(); };
+const sections = typeof ResizeObserver === 'function' ? new ResizeObserver(relayout) : null;
+if (cursorOn) {
+  addEventListener('scroll', relayout, { passive: true });
+  addEventListener('resize', relayout);
+  wake();
+}
 
 export const pointerFeature: Feature = {
   mount() {
     if (cursorOn) { cR.hidden = cD.hidden = false; document.body.classList.add('cursor-on'); }
-    lights = [...document.querySelectorAll<HTMLElement>('.light')].map((el) => ({ el, x: 0, y: 0 }));
+    lights = [...document.querySelectorAll<HTMLElement>('.light')].map((el) => ({ el, sec: el.parentElement, x: 0, y: 0, r: null }));
+    if (!cursorOn) return;
+    sections?.disconnect();
+    // the page's height too: something above a section that grows moves it without resizing it
+    sections?.observe(document.body);
+    for (const L of lights) if (L.sec) sections?.observe(L.sec);
+    relayout();
   },
 };

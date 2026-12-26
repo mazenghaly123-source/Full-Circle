@@ -4,7 +4,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, postedData, signInPortal, watchErrors } from './helpers';
-import { ERRORS, NOTICE } from '../supabase/functions/_shared/forms';
+import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
 import { LANDINGS } from '../src/data/site';
@@ -68,6 +68,22 @@ test.describe('every page', () => {
       expect(errors).toEqual([]);
     });
   }
+});
+
+// The preloads lean on astro.config.mjs recording each file's subset (localWithSubsets): without it Astro
+// silently preloads nothing, or every subset again.
+test('the first screen preloads its latin faces only', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the same markup at every size; run once');
+  await page.goto('/');
+  const preloads = await page.evaluate(() => {
+    const faces = [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule);
+    return [...document.querySelectorAll<HTMLLinkElement>('link[rel=preload][as=font]')].map((l) => {
+      const face = faces.find((f) => f.style.getPropertyValue('src').includes(new URL(l.href).pathname));
+      const range = face?.style.getPropertyValue('unicode-range') ?? '?';
+      return `${face?.style.getPropertyValue('font-family').replace(/"/g, '').replace(/-[0-9a-f]{16}$/, '')} ${face?.style.getPropertyValue('font-weight')} ${!range ? 'all' : /U\+0-FF\b|U\+0000-00FF/i.test(range) ? 'latin' : range}`;
+    }).sort();
+  });
+  expect(preloads).toEqual(['Geist 400 latin', 'Geist 500 latin', 'IBM Plex Mono 400 latin', 'Microgramma D Extended 700 all']);
 });
 
 test('client-side navigation runs the ring wipe, keeps the shell and updates the page', async ({ page }, info) => {
@@ -135,6 +151,88 @@ test('phone: full-screen menu opens, closes with Escape, and the bottom bar show
   await page.keyboard.press('Escape');
   await expect(page.locator('#hdr')).not.toHaveClass(/open/);
   await expect(page.locator('#mbar')).toHaveClass(/show/);
+});
+
+test('phone: the menu offers Request a sample and WhatsApp as buttons of the usual size', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/about');
+  await page.locator('#burger').click();
+  for (const name of ['Request a sample', 'WhatsApp']) {
+    const btn = page.locator('.mmenu .mfoot a', { hasText: name });
+    await expect(btn).toBeVisible();
+    expect(parseFloat(await btn.evaluate((el) => getComputedStyle(el).fontSize))).toBeLessThanOrEqual(13);
+    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('tablet: the phone menu\'s buttons are the size they are on phones', async ({ page }, info) => {
+  test.skip(isPhone(info), 'a tablet width, set here');
+  await page.setViewportSize({ width: 900, height: 1100 });
+  await page.goto('/about');
+  await page.locator('#burger').click();
+  for (const name of ['Request a sample', 'WhatsApp']) {
+    const btn = page.locator('.mmenu .mfoot a', { hasText: name });
+    await expect(btn).toBeVisible();
+    expect(await btn.evaluate((el) => getComputedStyle(el).fontSize)).toBe('12px');
+    expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('phone: the bottom bar steps aside while a field is typed in', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/contact');
+  await expect(page.locator('#mbar')).toHaveClass(/show/);
+  const below = () => page.locator('#mbar').evaluate((el) => el.getBoundingClientRect().top >= innerHeight);
+  await page.locator('#cName').focus();
+  await expect(page.locator('#mbar')).toHaveClass(/typing/);
+  await expect.poll(below).toBe(true);
+  await page.locator('#cName').blur();
+  await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
+  await expect.poll(below).toBe(false);
+});
+
+test('phone: the bottom bar comes back on the next page when a field had the focus as the page changed', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phone only');
+  await page.goto('/contact');
+  await page.locator('#cName').focus();
+  await expect(page.locator('#mbar')).toHaveClass(/typing/);
+  // as on iOS, where a tapped link takes no focus: the field goes with the old page, and a browser need not
+  // send a focusout for a field taken out of the page (none is let through here)
+  await page.evaluate(() => {
+    addEventListener('focusout', (e) => e.stopImmediatePropagation(), true);
+    (document.querySelector('.foot a[href="/about"]') as HTMLElement).click();
+  });
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.locator('#mbar')).toHaveClass(/show/);
+  await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
+});
+
+// 360px is the narrowest common Android width; nothing may stick out past the screen's edge (the body clips
+// sideways, so it would be cut off rather than scroll). Runs once, from the 390 project.
+test('phone: nothing runs off the side at 360 wide, on any page', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'phone-390', 'once, on the phone project');
+  test.setTimeout(240_000);
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  const routes = ['/', '/how-it-works', '/what-we-make', '/about', '/request-a-sample', '/track', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path), '/no-such-page'];
+  for (const route of routes) {
+    const page = await ctx.newPage();
+    await mockBackend(page);
+    await page.route(/\/_astro\/three\.module[^/]*\.js$/, (r) => r.fulfill({ body: 'throw new Error("3D off in this test")', contentType: 'text/javascript' }));
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const out = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      // inside a box that clips or scrolls sideways (a carousel, a photo) is fine; only the body's clip is not
+      const held = (el: Element) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)) return true; return false; };
+      return [...document.querySelectorAll('body *')].filter((el) => {
+        const s = getComputedStyle(el), b = el.getBoundingClientRect();
+        return s.display !== 'none' && s.position !== 'fixed' && b.width > 0 && (b.right > vw + 1 || b.left < -1) && !held(el);
+      }).map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''}`);
+    });
+    expect(out, route).toEqual([]);
+    await page.close();
+  }
+  await ctx.close();
 });
 
 test('desktop: the bottom bar stays out of the way', async ({ page }, info) => {
@@ -460,6 +558,29 @@ test('request a sample: checks, counts picks, and confirms with a code', async (
   }
 });
 
+test('request a sample: an email or number typed wrong is said when the field is left, and the line goes once it is fixed', async ({ page }) => {
+  await page.goto('/request-a-sample');
+  const reach = page.locator('#fContact');
+  // left empty: nothing said yet
+  await reach.focus();
+  await page.locator('#fNote').focus();
+  await expect(page.locator('#err')).toHaveText('');
+  await reach.fill('sara@kind');
+  await page.locator('#fNote').focus();
+  await expect(page.locator('#err')).toHaveText('Check the email or WhatsApp number');
+  await expect(reach).toHaveAttribute('aria-invalid', 'true');
+  await expect(reach).toHaveAttribute('aria-describedby', 'err');
+  // the focus stays where the visitor went
+  await expect(page.locator('#fNote')).toBeFocused();
+  await reach.fill('sara@kind.studio');
+  await expect(page.locator('#err')).toHaveText('');
+  await expect(reach).not.toHaveAttribute('aria-invalid', /./);
+  // a number is fine too
+  await reach.fill('0101 143 5406');
+  await page.locator('#fBrand').focus();
+  await expect(page.locator('#err')).toHaveText('');
+});
+
 test('request a sample: only real options are taken from the link', async ({ page }) => {
   let dialog = false;
   page.on('dialog', (d) => { dialog = true; d.dismiss(); });
@@ -563,6 +684,47 @@ test('track: a session is kept, order updates on WhatsApp can be turned on, and 
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
 
+test('track: a session that ends while turning on WhatsApp updates leaves the box usable after signing in again', async ({ page }) => {
+  await mockPortal(page);
+  let refuse = true;
+  await page.route(/\/rest\/v1\/rpc\/set_updates_consent$/, (route) => (refuse ? route.fulfill({ status: 401, json: { message: 'JWT expired' } }) : route.fallback()));
+  await page.goto('/track');
+  await signInPortal(page);
+  await page.locator('#tUpdates').check();
+  await expect(page.locator('#tErr')).toHaveText('You were signed out. Sign in again');
+  refuse = false;
+  await signInPortal(page);
+  await expect(page.locator('#tUpdates')).toBeEnabled();
+  await expect(page.locator('#tUpdates')).not.toBeChecked();
+});
+
+test('track: orders that cannot be loaded say so and can be tried again; an account with none says that', async ({ page }, info) => {
+  await mockPortal(page);
+  let down = true, none = false;
+  await page.route(/\/rest\/v1\/orders\?/, (route) => (down ? route.fulfill({ status: 503, json: {} }) : none ? route.fulfill({ json: [] }) : route.fallback()));
+  const signIn = async () => {
+    await page.locator('#tId').fill('laila@demo.test');
+    await page.locator('#tSendCode').click();
+    await page.locator('#tCode').fill('123456');
+    await page.locator('#tVerify').click();
+  };
+  await page.goto('/track');
+  await signIn();
+  // never "Loading" for good: the list says it could not, with a way to try again
+  await expect(page.locator('#tList')).toContainText('Could not load your orders.');
+  // a text link to look at, with a 44px touch area around it on phones
+  const retry = page.locator('#tRetry');
+  expect((await retry.boundingBox())!.height).toBeLessThan(30);
+  if (isPhone(info)) expect(await retry.evaluate((el) => getComputedStyle(el, '::after').height)).toBe('44px');
+  down = false;
+  await page.locator('#tRetry').click();
+  await expect(page.locator('#tList .ord')).toHaveCount(3);
+  none = true;
+  await page.locator('#tOut').click();
+  await signIn();
+  await expect(page.locator('#tList')).toHaveText('No orders on this account yet. Once we start one, it shows here.');
+});
+
 test('track: a WhatsApp number asks for its code on WhatsApp, and says so when that is not switched on or does not go', async ({ page }) => {
   await mockPortal(page);
   // this route comes after mockPortal's, so it answers every code request: it keeps what was asked
@@ -587,6 +749,75 @@ test('track: a WhatsApp number asks for its code on WhatsApp, and says so when t
   await page.locator('#tSendCode').click();
   await expect(page.locator('#tErr')).toHaveText('Add the email or WhatsApp number on your order');
   expect(asked).toHaveLength(2);
+});
+
+test('track: the code can be sent again after a minute, and WhatsApp is there for trouble', async ({ page }) => {
+  const { calls } = await mockPortal(page);
+  const codes = () => calls.filter((c) => c.fn === 'auth/otp');
+  await page.clock.install();
+  await page.goto('/track');
+  await page.locator('#tId').fill('laila@demo.test');
+  await page.locator('#tSendCode').click();
+  await expect(page.locator('#tLoginH')).toHaveText('Enter the code');
+  const resend = page.locator('#tResend');
+  await expect(resend).toBeDisabled();
+  await expect(resend).toHaveText(/^Resend code in \d+s$/);
+  const help = page.locator('#tHelp');
+  await expect(help).toBeVisible();
+  await expect(help).toHaveAttribute('target', '_blank');
+  expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe("Hi Full Circle, I can't sign in to Track (laila@demo.test).");
+  // the clock jumps a minute on (setSystemTime, not fastForward, whose jump a busy machine can lose)
+  await page.clock.setSystemTime(Date.now() + 61_000);
+  await expect(resend).toHaveText('Resend code');
+  await expect(resend).toBeEnabled();
+  await page.locator('#tCode').fill('12');
+  await resend.click();
+  await expect.poll(() => codes().length).toBe(2);
+  expect(codes()[1].body).toMatchObject({ email: 'laila@demo.test', create_user: false });
+  await expect(page.locator('#tCode')).toBeFocused();
+  await expect(page.locator('#tCode')).toHaveValue('');
+  await expect(resend).toBeDisabled();
+  // the new code signs in
+  await page.locator('#tCode').fill('123456');
+  await page.locator('#tVerify').click();
+  await expect(page.locator('#tOrders')).toBeVisible();
+});
+
+test.describe('track, from New York', () => {
+  test.use({ timezoneId: 'America/New_York' });
+  test('track: the log reads in Cairo time, wherever the client is', async ({ page }) => {
+    await mockPortal(page);
+    await page.goto('/track');
+    await signInPortal(page);
+    await page.locator('#tList .ord').first().click();
+    await page.locator('.tabs2 [data-tab="log"]').click();
+    await expect(page.locator('.log2 thead th').first()).toHaveText('Cairo time');
+    // the first entry, 2 October at 10:00 UTC: 13:00 in Cairo (summer time), 06:00 in New York
+    await expect(page.locator('#oLog tr').last().locator('td').first()).toHaveText('02 Oct 13:00');
+  });
+});
+
+test('contact: an email or number typed wrong is said when the field is left, and the line goes once it is fixed', async ({ page }) => {
+  await page.goto('/contact');
+  const reach = page.locator('#cReach');
+  // left empty: nothing said yet
+  await reach.focus();
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
+  await reach.fill('sara@kind');
+  await page.locator('#cMsg').focus();
+  await expect(page.locator('#cErr')).toHaveText('Check the email or WhatsApp number');
+  await expect(reach).toHaveAttribute('aria-invalid', 'true');
+  await expect(reach).toHaveAttribute('aria-describedby', 'cErr');
+  // the focus stays where the visitor went
+  await expect(page.locator('#cMsg')).toBeFocused();
+  await reach.fill('sara@kind.studio');
+  await expect(page.locator('#cErr')).toHaveText('');
+  await expect(reach).not.toHaveAttribute('aria-invalid', /./);
+  // a number is fine too
+  await reach.fill('0101 143 5406');
+  await page.locator('#cName').focus();
+  await expect(page.locator('#cErr')).toHaveText('');
 });
 
 test('contact: copy, and the form checks before sending', async ({ page }) => {
@@ -690,6 +921,129 @@ test('a time taken meanwhile is said so, and the free times come again without i
   await page.locator('#bSend').click();
   await expect(page.locator('#bSentLine')).toContainText('See you at the floor in Gisr El Suez.');
   expect(sent).toHaveLength(2);
+});
+
+test('a time taken while you leave the page: no error, and it is said so when you come back', async ({ page }) => {
+  const errors = watchErrors(page);
+  const { days } = await mockCalendar(page, { answer: () => ({ status: 409, json: { error: BOOK_ERRORS.taken, field: 'slot' } }) });
+  // the free times asked for again after the refusal come slowly, and without the time taken
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots || ++asked === 1) return route.fallback();
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.fulfill({ json: { calendar: true, days: [{ ...days[0], slots: days[0].slots.slice(1) }, days[1]] } });
+  });
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  await page.locator('#bSend').click();
+  await expect.poll(() => asked).toBe(2);
+  await page.locator('footer a[href="/what-we-make"]').click();
+  await page.waitForURL('**/what-we-make');
+  await page.waitForTimeout(2000);
+  await page.goBack();
+  await page.waitForURL('**/book-a-call');
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.taken);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(days[0].slots.length - 1);
+  // the refusal itself is logged by the browser as a 409; nothing else is
+  expect(errors.filter((e) => !e.includes('409 (Conflict)'))).toEqual([]);
+});
+
+test('book a call: laid out as the calendar while the free times come, so nothing moves when they do', async ({ page }) => {
+  await mockCalendar(page);
+  // the free times are held until the page has been measured
+  let release!: () => void;
+  const held = new Promise<void>((r) => { release = r; });
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (JSON.parse(route.request().postData() ?? '{}').slots) await held;
+    await route.fallback();
+  });
+  await page.goto('/book-a-call');
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'wait');
+  await expect(page.locator('#bookKinds a[data-book]').first()).toBeHidden();
+  await expect(page.locator('#bookCal')).toHaveAttribute('aria-busy', 'true');
+  await expect(page.locator('#bkTimes .opt.sk')).toHaveCount(16);
+  await expect(page.locator('.book-how')).toHaveText('Pick a time: it is booked on the spot, and the invite comes by email.');
+  // a kind can be picked already
+  await page.locator('#bookKinds [data-kind="phone"]').click();
+  await expect(page.locator('#bkKind')).toHaveText('Phone call');
+  const boxes = async () => Promise.all(['#bookKinds', '#bookHow', '#bookCal'].map((s) => page.locator(s).boundingBox()));
+  const [kinds, how, cal] = await boxes();
+  release();
+  await expect(page.locator('#book')).toHaveAttribute('data-cal', 'on');
+  await expect(page.locator('#bkTimes .opt')).toHaveText(['09:00', '09:30', '10:00', '10:30']);
+  await expect(page.locator('#bookCal')).not.toHaveAttribute('aria-busy', /./);
+  const [kinds2, how2, cal2] = await boxes();
+  expect(kinds2).toEqual(kinds);
+  expect(how2).toEqual(how);
+  expect(cal2!.y).toBe(cal!.y);
+  await expect(page.locator('#bookKinds [data-kind="phone"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+});
+
+/** Free times like the function's, the first `minutes` past the 3 hours' notice from now (the real clock). */
+function soonDays(minutes: number) {
+  const first = Date.now() + 3 * 3600_000 + minutes * 60_000;
+  const slots = [0, 1, 2].map((i) => new Date(first + i * 30 * 60_000).toISOString());
+  return [{ date: slots[0].slice(0, 10), slots }];
+}
+
+test('a time that falls inside the 3 hours while the page sits open is called too soon, not taken', async ({ page }) => {
+  const { sent } = await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    asked++;
+    await route.fulfill({ json: { calendar: true, days } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bookKinds [data-kind="visit"]').click();
+  await page.locator('#bkTimes .opt').first().click();
+  for (const [id, v] of [['bName', 'Sara'], ['bPhone', '0101 143 5406'], ['bEmail', 'sara@kind.studio'], ['bBrand', 'Kind']]) await page.locator(`#${id}`).fill(v);
+  // twenty minutes later the first time is inside the notice (the function still offers it, as a stale page would have it)
+  await page.clock.setSystemTime(Date.now() + 20 * 60_000);
+  await page.locator('#bSend').click();
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+  // and the free times were asked for again
+  expect(asked).toBeGreaterThan(1);
+});
+
+test('a page left open asks for the free times again when the visitor is back, and says why a picked time has gone', async ({ page }) => {
+  await mockCalendar(page);
+  const days = soonDays(10);
+  let asked = 0;
+  await page.route(/\/functions\/v1\/book-call$/, async (route) => {
+    if (!JSON.parse(route.request().postData() ?? '{}').slots) return route.fallback();
+    // after the first time, the function leaves out the time that is now too soon
+    const now = ++asked === 1 ? days : [{ ...days[0], slots: days[0].slots.slice(1) }];
+    await route.fulfill({ json: { calendar: true, days: now } });
+  });
+  await page.clock.install();
+  await page.goto('/book-a-call');
+  await page.locator('#bkTimes .opt').first().click();
+  await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#bName').focus();
+  await page.clock.setSystemTime(Date.now() + 20 * 60_000);
+  // no timer asks while the page sits idle
+  await page.waitForTimeout(300);
+  expect(asked).toBe(1);
+  // a key typed after that asks again, once
+  await page.locator('#bName').press('S');
+  await expect.poll(() => asked).toBe(2);
+  await expect(page.locator('#bErr')).toHaveText(BOOK_ERRORS.soon);
+  await expect(page.locator('#bkTimes .opt')).toHaveCount(2);
+  await expect(page.locator('#bkTimes .opt[aria-pressed="true"]')).toHaveCount(0);
+  // said without taking the focus from the field being filled
+  await expect(page.locator('#bName')).toBeFocused();
+  // fresh times are not asked for again on the next key
+  await page.locator('#bName').press('a');
+  await page.waitForTimeout(300);
+  expect(asked).toBe(2);
 });
 
 test('links from the prototype (/#how) land on the real pages', async ({ page }) => {
@@ -967,6 +1321,64 @@ test.describe('accessibility', () => {
     await expect(page.getByRole('tabpanel', { name: 'Photos' })).toBeVisible();
     await expect(page.locator('.tabs2 [tabindex="0"]')).toHaveCount(1);
   });
+
+  test('book a call: the kinds say what they pick, and a day or time picked from the keyboard keeps the focus', async ({ page }) => {
+    await mockCalendar(page);
+    await page.goto('/book-a-call');
+    await expect(page.locator('#bookCal')).toBeVisible();
+    // the button's name starts with the word it shows (voice control), then what it picks
+    await page.getByRole('button', { name: 'Pick Online meeting', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bookKinds [data-kind="online"] .cal-go')).toHaveAttribute('aria-pressed', 'true');
+    // the days and times are drawn anew on each pick: the picked one still has the focus
+    const day = page.locator('#bkDays .opt').nth(1);
+    await day.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bkDays .opt').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkDays .opt').nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('#bkTimes .opt').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#bkTimes .opt').first()).toBeFocused();
+  });
+
+  test('numbered buttons are read with a space, and the demo rail marks the part the order is in', async ({ page }) => {
+    await page.goto('/what-we-make');
+    await expect(page.getByRole('button', { name: '01 Denim', exact: true })).toBeVisible();
+    await page.goto('/how-it-works');
+    const rail = page.getByRole('group', { name: 'Go to a part' }).getByRole('button');
+    await expect(rail).toHaveCount(3);
+    await expect(rail.first()).toHaveAccessibleName(/^(01 )?Design$/);
+    await expect(rail.first()).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('#yoRail [aria-current]')).toHaveCount(1);
+  });
+
+  test('home: the portal demo\'s stamp is silent until the sample is approved, and its log is read out', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('#pLog')).toHaveAttribute('role', 'log');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'false');
+    await clickStill(page.locator('#pApprove'));
+    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  test('phone: small links and buttons answer a finger within 44px', async ({ page }, info) => {
+    test.skip(!isPhone(info), 'phone only');
+    // the point 21px above or below the control's centre still lands on it
+    const reaches = (sel: string) => page.locator(sel).first().evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return [y - 21, y + 21].every((py) => { const hit = document.elementFromPoint(x, py); return !!hit && (hit === el || el.contains(hit)); });
+    });
+    await page.goto('/about');
+    expect(await reaches('.crumb a')).toBe(true);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    expect(await page.locator('.hdr .word').evaluate((el) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [y - 21, y + 21].every((py) => el.contains(document.elementFromPoint(x, py))); })).toBe(true);
+    await page.goto('/contact');
+    expect(await reaches('button.copy')).toBe(true);
+  });
 });
 
 // Mazen's decisions on the site audit, part B (docs/audits/2026-10-08-site-audit.md). The parity
@@ -1013,6 +1425,17 @@ test.describe('approved changes', () => {
     await expect(err).toHaveText('Pick the brand stage and a product');
     await expect(err).toHaveCSS('color', 'rgb(232, 226, 216)');
     expect(await err.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
+  });
+
+  test('no small red text: About\'s gaps and Home\'s open step are Bone with the red dot', async ({ page }) => {
+    await page.goto('/about');
+    const gap = page.locator('.links i').first();
+    await expect(gap).toHaveCSS('color', 'rgb(232, 226, 216)');
+    expect(await gap.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
+    await page.goto('/');
+    const n = page.locator('#steps .step.on .n');
+    await expect(n).toHaveCSS('color', 'rgb(232, 226, 216)');
+    expect(await n.evaluate((e) => getComputedStyle(e, '::before').backgroundColor)).toBe('rgb(197, 50, 43)');
   });
 
   test('track: the decision label carries the red dot only while a decision is waiting', async ({ page }) => {
@@ -1286,6 +1709,26 @@ test.describe('the forms send to the backend', () => {
     await expect(page.locator('#cErr')).toHaveText(ERRORS.failed);
     await expect(page.locator('#cForm')).toBeVisible();
     await expect(page.locator('#cMsg')).toHaveValue('Hello');
+  });
+
+  test('no field takes more than the function accepts, so a long answer is never turned away with the wrong line', async ({ page }) => {
+    const fields: [string, string[]][] = [
+      ['/request-a-sample', ['fBrand:brand', 'fContact:contact', 'fNote:note']],
+      ['/contact', ['cName:name', 'cReach:contact', 'cMsg:message']],
+      ['/track', ['tId:contact']],
+      ['/book-a-call', ['bName:name', 'bPhone:contact', 'bEmail:contact', 'bBrand:brand', 'bNote:note']],
+    ];
+    for (const [route, ids] of fields) {
+      await page.goto(route);
+      for (const f of ids) {
+        const [id, limit] = f.split(':') as [string, keyof typeof LIMITS];
+        await expect(page.locator(`#${id}`), id).toHaveAttribute('maxlength', String(LIMITS[limit]));
+      }
+    }
+    // typed or pasted past the limit, the field keeps what the function takes, emoji and Arabic included
+    await page.goto('/request-a-sample');
+    await page.locator('#fBrand').fill('ليلى & Co 🧵 '.repeat(30));
+    expect((await page.locator('#fBrand').inputValue()).length).toBeLessThanOrEqual(LIMITS.brand);
   });
 
   test('both forms carry the privacy line, and the privacy notice opens', async ({ page }) => {

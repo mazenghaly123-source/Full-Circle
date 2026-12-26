@@ -3,6 +3,7 @@
 // One page; the address after # says which screen (#/inbox, #/order/12...), so Back and links work.
 // Phone first: under 860px the sidebar becomes a tab bar at the bottom, the last four under More.
 import { BACKEND } from '../../data/backend';
+import { PROJECT } from '../../data/project';
 import { readContact } from '../../../supabase/functions/_shared/forms';
 import { AUTH_ERRORS } from '../core/auth';
 import { humanToken } from '../core/turnstile';
@@ -77,7 +78,8 @@ function paintCounts(root: ParentNode) {
     root.querySelectorAll<HTMLElement>(`[data-count="${k}"]`).forEach((c) => {
       c.innerHTML = n ? `${red ? '<span class="mk mk-us" aria-hidden="true"></span>' : ''}${n}` : '';
       const host = c.closest<HTMLElement>('a,button');
-      host?.setAttribute('aria-label', `${host.dataset.label}${n ? `, ${n} ${said[k]}` : ''}`);
+      // the name starts with what the item shows (its label, then the count), as a speech user would say it
+      host?.setAttribute('aria-label', `${host.dataset.label}${n ? ` ${n} ${said[k]}` : ''}`);
     });
   }
 }
@@ -147,12 +149,32 @@ ${state.step === 'code' ? '<button class="pill ghost" type="button" id="si-back"
   draw(note);
 }
 
+/**
+ * The check of who is signed in could not be made (offline, or the server busy): the session is kept, and the
+ * page offers to try again instead of the sign-in form, which would ask for a new code for nothing.
+ */
+function unreachable() {
+  me = null; current?.abort();
+  $('app').hidden = true; $('tabbar').hidden = true;
+  const box = $('signin'); box.hidden = false;
+  box.innerHTML = `<section class="card focus" aria-labelledby="si-h">
+<span class="kick">Studio OS</span>
+<h1 id="si-h" class="sc" tabindex="-1">Could not connect</h1>
+<p class="t2" style="margin:0" role="alert">${esc(AUTH_ERRORS.failed)}.</p>
+<div class="row"><button class="pill red" type="button" id="si-retry">Try again</button><button class="pill ghost" type="button" id="si-other">Sign in again</button></div>
+</section>`;
+  box.querySelector<HTMLElement>('#si-h')!.focus();
+  const retry = box.querySelector<HTMLButtonElement>('#si-retry')!;
+  retry.addEventListener('click', () => { retry.disabled = true; retry.textContent = 'Trying…'; start(); });
+  box.querySelector('#si-other')!.addEventListener('click', () => { api.session.signOut(); signIn(); });
+}
+
 /** Signed in: checks the account is on the team, then shows the app. */
 async function start() {
   try {
     me = await api.me();
   } catch (e) {
-    return signIn(e instanceof api.SignedOut ? AUTH_ERRORS.signedOut : AUTH_ERRORS.failed);
+    return e instanceof api.SignedOut ? signIn(AUTH_ERRORS.signedOut) : unreachable();
   }
   if (!me) {
     api.session.signOut();
@@ -164,8 +186,8 @@ async function start() {
 }
 
 function boot() {
-  // staging holds test data only, and says so on every screen
-  if (/kmsrzeqxgufrodefclty/.test(BACKEND.url)) $('stage-tag').hidden = false;
+  // the default project holds the real requests since 30 Oct 2026; a build for any other project says so
+  if (BACKEND.url !== PROJECT.url) $('stage-tag').hidden = false;
   addEventListener('hashchange', route);
   addEventListener('fc-signed-out', () => signIn(AUTH_ERRORS.signedOut));
   $('sign-out').addEventListener('click', () => { api.session.signOut(); location.hash = ''; signIn(); });

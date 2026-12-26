@@ -12,6 +12,9 @@ test('admin: staff sign in by code; someone not on the team is told so', async (
   await page.goto('/admin');
   await expect(page).toHaveTitle('Studio OS / Full Circle');
   expect(await page.locator('meta[name=robots]').getAttribute('content')).toBe('noindex,nofollow');
+  // the sign-in is the page's main area (a landmark for screen readers)
+  await expect(page.getByRole('main')).toHaveCount(1);
+  await expect(page.getByRole('main')).toHaveAttribute('id', 'signin');
   await page.getByRole('button', { name: 'Send me a code' }).click();
   await expect(page.locator('#si-err')).toHaveText('Add your work email');
   await page.locator('#si-e').fill('someone@x.test');
@@ -27,12 +30,43 @@ test('admin: staff sign in by code; someone not on the team is told so', async (
   expect(errors.filter((e) => !/status of 403/.test(e))).toEqual([]);
 });
 
+test('admin: a session kept when the check of who is signed in cannot reach the server, with a way to try again', async ({ page }) => {
+  await mockAdmin(page);
+  await page.goto('/admin');
+  await signInAdmin(page);
+  // offline at the next visit: the check of who is signed in fails
+  let offline = true;
+  await page.route(/\/rest\/v1\/staff\?/, (route) => offline ? route.abort('internetdisconnected') : route.fallback());
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Could not connect' })).toBeVisible();
+  await expect(page.locator('#signin [role=alert]')).toHaveText('Could not reach Full Circle. Check your connection and try again.');
+  await expect(page.locator('#si-e')).toHaveCount(0);
+  await expect(page.locator('#app')).toBeHidden();
+  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => (localStorage.getItem(k) ?? '').includes('access_token')))).toBe(true);
+  offline = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#who-name')).toHaveText('Mazen');
+});
+
+test('admin: the live project, which holds the real requests, is never labelled as test data', async ({ page }, info) => {
+  test.skip(isPhone(info), 'the label is in the desktop header');
+  await mockAdmin(page);
+  await page.goto('/admin');
+  await signInAdmin(page);
+  await expect(page.locator('#who-name')).not.toBeEmpty();
+  await expect(page.getByText(/test data/i)).toHaveCount(0);
+  await expect(page.locator('#stage-tag')).toBeHidden();
+});
+
 test('admin: the inbox, marking replied, and converting a request into an order', async ({ page }, info) => {
   const { calls, requests } = await mockAdmin(page);
   await page.goto('/admin#/inbox');
   await signInAdmin(page);
   await expect(page.locator('#main h1')).toHaveText('Inbox');
   await expect(page.locator(isPhone(info) ? '.tabbar [data-count="inbox"]' : '.side [data-count="inbox"]')).toHaveText('3');
+  // its name starts with what it shows, as a speech user would say it
+  await expect(page.locator(isPhone(info) ? '.tabbar [data-nav="inbox"]' : '.side [data-nav="inbox"]')).toHaveAccessibleName('Inbox 3 new');
   await page.locator('.li', { hasText: 'Atelier Sahel' }).click();
   await expect(page.locator('#detail h2')).toHaveText('Atelier Sahel');
   await expect(page.locator('#detail')).toContainText('Raw selvedge, two washes');
