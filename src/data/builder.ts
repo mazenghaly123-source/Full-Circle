@@ -3,6 +3,7 @@
 // stitches, its rib bands, its zip, buttons and metal. The same outline is inflated into the 3D piece
 // (scripts/pages/builder-3d.ts). A line or a dot with `when` shows only while an option that has it is picked (SHOWS).
 import { SAMPLE_PIECES, NO_LOGO, isAsked, questionsOf, samplePiece, type AskStep, type SamplePiece } from '../../supabase/functions/_shared/sample';
+import { ARCS, pad, waLink } from './site';
 
 type P = [number, number, number?];
 
@@ -532,3 +533,18 @@ export function flatSvg(p: SamplePiece, picks: Picks, view: 'sketch' | 'flat', o
   }
   return out;
 }
+
+/** The page's words, and its scripts': English, or its Arabic, with {blanks} filled. */
+type Words = (s: string, vars?: Record<string, string | number>) => string;
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** A step's heading: its place in the count (or the way back to the sheet, once every step is answered) and its question. */
+export function stepHead(i: number, t: Words, answered = false) {
+  const st = STEPS[i];
+  const place = answered ? `<button type="button" class="linkline" data-sheet>${esc(t('Back to the sheet'))}</button>` : `<span class="mono dim">${esc(t('Step {i} of {n}', { i: i + 1, n: STEPS.length }))}</span>`;
+  return `<div class="dys-h"><span class="mono">${pad(i + 1)} / ${esc(t(ARCS[st.part].n))}</span>${place}</div><h2 class="camp" id="dysQ">${esc(t(st.q))}</h2>`;
+}
+
+/** The first step's answers: every piece, with its minimum. The page is built with it, so it is there before any script. */
+export const piecesHtml = (t: Words, on: SamplePiece = PIECES[0]) => `<div class="dys-pieces" role="group" aria-labelledby="dysQ">${PIECES.map((q) => `<button type="button" class="dys-pc" data-piece="${q.key}" aria-pressed="${q === on}"><svg viewBox="-10 -4 220 220" aria-hidden="true">${flatSvg(q, firstOf(q), 'flat', { plain: true })}</svg><b>${esc(t(q.n))}</b><span class="mono dim">${esc(t(q.perColour ? 'From {n} / colour' : 'From {n} pcs', { n: q.min }))}</span></button>`).join('')}
+        <a class="dys-pc dys-other" href="${waLink('قطعة مش موجودة في Design your sample')}" target="_blank" rel="noopener"><span class="plus" aria-hidden="true"></span><b>${esc(t('Something else'))}</b><span class="mono dim">${esc(t('Ask on WhatsApp'))}</span></a></div>`;

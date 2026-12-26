@@ -17,7 +17,7 @@ const live = await fetch(`https://${HOST}/${key}.txt`);
 if (!live.ok || (await live.text()).trim() !== key) throw new Error(`the key file is not live at https://${HOST}/${key}.txt yet`);
 
 const xml = await (await fetch(`https://${HOST}/sitemap.xml`)).text();
-const pages = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map(([, loc, mod]) => ({ loc, mod }));
+const pages = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(([, loc, mod]) => ({ loc, mod }));
 const since = Date.now() - DAYS * 86_400_000;
 const fresh = pages.filter((p) => p.mod && Date.parse(p.mod) >= since);
 const urlList = (fresh.length ? fresh : pages.some((p) => p.mod) ? [] : pages).map((p) => p.loc);

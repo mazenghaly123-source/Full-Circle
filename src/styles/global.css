@@ -1924,8 +1924,8 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .fab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .fab-c{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;background:var(--raise)}
 .fab-sw{position:relative;aspect-ratio:4/3;overflow:hidden}
-.fab-sw svg{display:block;width:100%;height:100%;transition:transform 700ms var(--ease)}
-.fab-c:hover .fab-sw svg{transform:scale(1.12)}
+.fab-sw img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--ease)}
+.fab-c:hover .fab-sw img{transform:scale(1.12)}
 .fab-sw .imp{position:absolute;top:12px;inset-inline-start:12px;padding:5px 9px;border-radius:var(--r-s);background:rgba(17,17,15,.78);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
 .fab-b{display:grid;gap:10px;align-content:start;justify-items:start;padding:clamp(14px,1.6vw,22px)}
 .fab-b h3{font-size:clamp(25px,2vw,32px);line-height:.95;margin:0}
@@ -1935,7 +1935,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .fab-b .mfacts .ic{flex:none;width:18px;height:18px}
 .lib-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
 .lib-row li{display:grid;gap:10px;align-content:start}
-.lib-row svg{display:block;width:100%;height:auto;border-radius:var(--r-l);border:1px solid var(--faint)}
+.lib-row :is(svg,img){display:block;width:100%;height:auto;border-radius:var(--r-l);border:1px solid var(--faint)}
 .lib-row b{font-weight:500;font-size:15px}
 .lib-trims{display:grid;gap:clamp(34px,4vw,56px)}
 .lib-trims h3{margin:0 0 16px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500}

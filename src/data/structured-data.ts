@@ -8,7 +8,7 @@
 import { ARCS, EMAIL, FAQ, INSTAGRAM_URL, MAKE, PAGES, PHONE, ROUTES, SERVICES, SITE, WHATSAPP, landing, type LandingKey, type PageKey } from './site';
 import { words, type Lang } from '../i18n';
 import { inLang } from '../i18n/lang';
-import { listMarkdownRoutes, updated } from '../md/registry';
+import { listMarkdownRoutes, updatedIn } from '../md/registry';
 import { FACEBOOK_URL, FLOOR_GEO, FOUNDING_YEAR, GOOGLE_BUSINESS_URL, LINKEDIN_URL, POSTAL_CODE, STREET_LINE, TEAM_SIZE, real } from './placeholders';
 
 const tel = (n: string) => n.replace(/\s/g, '');
@@ -124,7 +124,7 @@ export function structuredData(page: PageKey, site: URL, lang: Lang = 'en') {
   const website = { '@type': 'WebSite', '@id': `${home}#website`, name: SITE.name, url: home, inLanguage: ['en', 'ar'], publisher: org };
   // the date the page's words last changed (git, as in the sitemap and its markdown), where git can tell
   const sources = listMarkdownRoutes().find((r) => r.key === page)?.sources;
-  const modified = sources ? updated(sources) : null;
+  const modified = sources ? updatedIn(lang, sources) : null;
   const webpage = {
     '@type': PAGE_TYPE[page] ?? 'WebPage', '@id': `${url}#webpage`, url, name: t(PAGES[page].title), description: t(PAGES[page].description),
     inLanguage: lang, isPartOf: { '@id': `${home}#website` }, about: org, ...(modified ? { dateModified: modified } : {}),

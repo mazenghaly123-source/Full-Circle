@@ -1,7 +1,7 @@
 // The site's one piece of Worker code (docs/adr/0006-a-worker-for-markdown.md): it serves the pages'
 // markdown versions, which the build writes as .md files. It runs only on the paths
-// `assets.run_worker_first` lists in wrangler.jsonc (the public pages, *.md and /api/md/*); every
-// other file is served straight from the static assets, as before.
+// `assets.run_worker_first` lists in wrangler.jsonc (the public pages in both languages, *.md and
+// /api/md/*); every other file is served straight from the static assets, as before.
 //   /about.md                      → the markdown of /about (/index.md for Home)
 //   /about, Accept: text/markdown  → the same, when markdown is preferred over HTML
 //   /api/md/about                  → the same, always; /api/md/_catalog lists them all
@@ -12,6 +12,7 @@
 // address, a trailing slash or .html get a permanent redirect to https://fullcircle-co.com/<page>.
 import { redirectFor } from './canonical';
 import { film } from './film';
+import { langOf } from './i18n/lang';
 import { keepAwake } from './keep-awake';
 import { CORS, canonicalOf, describedByLink, lastModifiedOf, markdownHeaders, notFoundMarkdown, prefersMarkdown } from './md/http';
 
@@ -49,7 +50,8 @@ export default {
     let negotiated = false;
     if (path === '/api/md' || path.startsWith('/api/md/')) file = apiFile(path.slice('/api/md/'.length));
     else if (path.endsWith('.md')) file = path;
-    else if (prefersMarkdown(request.headers.get('Accept'))) {
+    // an Arabic page has no markdown version, so it is always the page itself
+    else if (langOf(path) === 'en' && prefersMarkdown(request.headers.get('Accept'))) {
       file = `${path === '/' ? '/index' : path.replace(/\/$/, '')}.md`;
       negotiated = true;
     }

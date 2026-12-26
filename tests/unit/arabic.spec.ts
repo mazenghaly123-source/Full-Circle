@@ -45,7 +45,9 @@ function written(file: string): string[] {
 }
 
 test('everything the scripts write has its Arabic', () => {
-  const need = new Set(scripts('src/scripts').flatMap(written));
+  const need = new Set([...scripts('src/scripts'), 'src/data/builder.ts'].flatMap(written));
+  // the callouts on How it works' garments, of a measure ("Chest 56.0 ✓") only the word
+  for (const [, s] of readFileSync('src/data/garments.ts', 'utf8').matchAll(/(?:\bt: |\d, )'([A-Z][a-z][^']*)'/g)) need.add(s.replace(/ [\d.]+ ✓$/, ''));
   for (const p of SAMPLE_PIECES) for (const s of [p.n, p.samp, p.product, p.colours.q, ...p.colours.opts, ...questionsOf(p).flatMap((q) => [q.q, ...q.opts])]) need.add(s);
   for (const s of [PACKING.q, ...PACKING.opts, ...SHIP_TO, ...STEPS.map((x) => x.q), DENIM_NOTE]) need.add(s);
   for (const q of [...REQUEST_QUESTIONS, REQUEST_ALSO]) for (const s of [q.label, q.hint, q.summary, ...q.options]) need.add(s);

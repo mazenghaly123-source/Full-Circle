@@ -6,7 +6,7 @@ import Base from '../layouts/Base.astro';
 import Photo from '../components/Photo.astro';
 import { useLang } from '../i18n';
 import { ARCS, ring } from '../data/site';
-import { PIECES, STEPS, firstOf, flatSvg } from '../data/builder';
+import { PIECES, STEPS, firstOf, flatSvg, piecesHtml, stepHead } from '../data/builder';
 
 const { t, to, ar } = useLang(Astro.url);
 // the ring: one arc per part, a gap between them, the part's name outside its middle
@@ -54,7 +54,7 @@ const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', '
       <ol class="dys-rail" id="dysRail">{ARCS.map((a, p) => (
         <li><span class="mono">{t(a.n)}</span><div>{STEPS.map((s, i) => s.part === p && <button type="button" data-i={i} aria-label={t(s.q)}><i></i></button>)}</div></li>
       ))}</ol>
-      <div class="dys-body" id="dysBody"></div>
+      <div class="dys-body" id="dysBody" set:html={stepHead(0, t) + piecesHtml(t)}></div>
       <div class="dys-nav" id="dysNav"><button type="button" class="btn btn-line" id="dysBack">{t('Back##step')}</button><button type="button" class="btn btn-red" id="dysNext">{t('Next')}</button></div>
     </div>
   </div>

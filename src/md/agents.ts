@@ -2,7 +2,8 @@
 // /robots.txt and the markdown catalog. All are built from src/data/site.ts and the markdown
 // registry, so they say the same things and list the same pages. Keep the three policy files
 // (robots.txt, llms.txt, ai.txt) in sync with one another: change them here, together.
-import { BOOKING_LENGTH, EMAIL, INSTAGRAM_URL, MAKE, PAGES, PHONE, PRIVATE_PATHS, SITE, WHATSAPP, type PageKey } from '../data/site';
+import { PIECES } from '../data/builder';
+import { BOOKING_LENGTH, EMAIL, INSTAGRAM_URL, MAKE, PAGES, PHONE, PRIVATE_PATHS, ROUTES, SITE, WHATSAPP, type PageKey } from '../data/site';
 import { abs, day, link, list } from './format';
 import { listMarkdownRoutes, mdFile, renderMarkdown } from './registry';
 
@@ -12,16 +13,19 @@ const md = (site: URL, path: string) => abs(site, `/${mdFile(path)}.md`);
 const summaryOf = (k: PageKey) => PAGES[k].summary ?? PAGES[k].description;
 
 /** Facts about the business, each one shown somewhere on the site. */
-const facts = () => [
+const facts = (site: URL) => [
   `Based in ${SITE.address.street}, Cairo, Egypt.`,
   `Makes ${MAKE.map((m) => m.n.replace(' + ', ' and ').toLowerCase()).join(', ')}.`,
   'Services: brand identity, product design, tech packs, fabric and trims, pattern making, sampling, bulk production and QC, delivery, product photos, ad creatives and online stores on Shopify, each on its own or as part of a full production run.',
   `Minimum orders: ${MAKE.map((m) => `${m.n.replace(' + ', ' and ').toLowerCase()} ${m.sub.replace(/^From /, 'from ').replace(' pcs', ' pieces').replace(' / ', ' per ').toLowerCase()}`).join('; ')}.`,
   'Samples take 7 to 25 days (cotton fastest, denim longest).',
+  `Its fabrics, washes and trims, with the imported ones marked: ${abs(site, ROUTES.fabrics)}.`,
+  `A brand can design its piece on the site (${PIECES.length} pieces, from the fabric to the label) and send its spec sheet as the sample request: ${abs(site, ROUTES.design)}.`,
   'Works with brands in Egypt, the Gulf and the Middle East, Turkey and China.',
   `A first call is free: at the floor, by phone or online, ${BOOKING_LENGTH}.`,
   'No prices are published: a first call gives a sample price and a bulk range.',
   `Contact: WhatsApp ${WHATSAPP}, phone ${PHONE}, email ${EMAIL}; hours ${SITE.hours} (Cairo).`,
+  `The whole site is also in Arabic: ${abs(site, '/ar')}.`,
 ].join(' ');
 
 export function llmsTxt(site: URL) {
@@ -30,7 +34,7 @@ export function llmsTxt(site: URL) {
   return [
     `# ${SITE.name}`,
     `> ${SITE.summary}`,
-    facts(),
+    facts(site),
     '<!-- Generated from src/data/site.ts and src/md/registry.ts. Keep in sync with /robots.txt and /ai.txt. -->',
     `## Core pages\n${routes.filter((r) => r.section === 'core').map(entry).join('\n')}`,
     `## Machine-readable\n${list([

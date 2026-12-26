@@ -4,6 +4,10 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The drawn swatches on Fabrics, under names that stay the same: a week
+/swatch/*
+  Cache-Control: public, max-age=604800
+
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff

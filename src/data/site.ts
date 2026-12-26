@@ -113,7 +113,7 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
   home: {
     title: 'Full Circle / Clothing manufacturer in Cairo, Egypt',
     description: 'Branding, design, denim and bulk production in Cairo, then product photos and ads, for clothing brands starting or scaling. From 60 pieces per colour.',
-    summary: 'Home page of Full Circle, a clothing development and manufacturing partner in Cairo, Egypt: what it makes and from how many pieces, how it works in three parts (design, build, launch), the client tracking page, and answers to common questions.',
+    summary: 'Home page of Full Circle, a clothing development and manufacturing partner in Cairo, Egypt: what it makes and from how many pieces, its work in three parts (design, build, launch), the tool to design a sample online, and how bulk is checked against the approved sample.',
   },
   how: {
     title: 'How it works / Design, build, launch / Full Circle',

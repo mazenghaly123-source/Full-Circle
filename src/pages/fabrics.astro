@@ -8,7 +8,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { useLang } from '../i18n';
 import { ROUTES, pad } from '../data/site';
-import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, buttonSvg, cordSvg, dyeSvg, isImported, labelSvg, logoSvg, swatchSvg, washSvg, zipSvg } from '../data/library';
+import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, buttonSvg, cordSvg, isImported, labelSvg, logoSvg, swatchHref, zipSvg } from '../data/library';
 
 const { t, to } = useLang(Astro.url);
 const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'Trims'], ['logos', 'Logo + print']] as const;
@@ -19,16 +19,16 @@ const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'T
 </PageHero>
 <section class="wrap lib" id="fabrics" aria-labelledby="fabrics-h">
   <div class="sh"><h2 class="camp wide" id="fabrics-h">{t('Fabrics')}</h2><p>{t('Swatches come to you before the sample.')}</p></div>
-  <div class="fab-grid">{FABRICS.map((f) => (
+  <div class="fab-grid">{FABRICS.map((f, i) => (
     <article class="fab-c">
-      <div class="fab-sw"><Fragment set:html={swatchSvg(f.weave, f.hex)} />{isImported(f.n) && <span class="imp mono">{t('Imported')}</span>}</div>
+      <div class="fab-sw" style={`background:${f.hex}`}><img src={swatchHref(f.n)} width="400" height="300" alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async">{isImported(f.n) && <span class="imp mono">{t('Imported')}</span>}</div>
       <div class="fab-b"><h3 class="camp">{t(f.n)}</h3><p>{t(f.good)}</p><div class="mfacts"><span><Icon name="pieces" />{t(f.min)}</span><span><Icon name="clock" />{t(f.samp)}</span></div><a class="linkline" href={`${to(ROUTES.design)}?piece=${f.piece}`}>{t('Design with it')}<span class="vh"> {t(f.n)}</span></a></div>
     </article>
   ))}</div>
 </section>
 <section class="wrap lib" id="washes" aria-labelledby="washes-h">
   <div class="sh"><h2 class="camp wide" id="washes-h">{t('Washes + dyes')}</h2><p>{t('Denim from raw to bleached, and dyes for cotton.')}</p></div>
-  <ul class="lib-row">{WASHES.map((w) => <li><Fragment set:html={washSvg(w)} /><b>{t(w)}</b></li>)}{DYES.map((d) => <li><Fragment set:html={dyeSvg(d)} /><b>{t(d)}</b></li>)}</ul>
+  <ul class="lib-row">{[...WASHES, ...DYES].map((w) => <li><img src={swatchHref(w)} width="200" height="200" alt="" loading="lazy" decoding="async"><b>{t(w)}</b></li>)}</ul>
 </section>
 <section class="wrap lib" id="trims" aria-labelledby="trims-h">
   <div class="sh"><h2 class="camp wide" id="trims-h">{t('Trims')}</h2><p>{t('Buttons, rivets, zips, cords and labels. Imported trims too.')}</p></div>
@@ -41,7 +41,7 @@ const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'T
 </section>
 <section class="wrap lib" id="logos" aria-labelledby="logos-h">
   <div class="sh"><h2 class="camp wide" id="logos-h">{t('Logo + print')}</h2><p>{t('Every way your logo can go on the piece.')}</p></div>
-  <ul class="lib-row lg">{LOGOS.map((l) => <li><Fragment set:html={logoSvg(l)} /><b>{t(l)}</b></li>)}</ul>
+  <ul class="lib-row lg">{LOGOS.map((l, i) => <li><Fragment set:html={logoSvg(l, i === 0)} /><b>{t(l)}</b></li>)}</ul>
 </section>
 <CtaBand title={t('Touch it first.')} text={t('Book a visit and see it all at the floor, or start with your piece.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.design)} class="btn btn-red" style="padding:16px 22px">{t('Design your sample')}</a><a href={to(ROUTES.book)} class="btn btn-line" style="padding:16px 22px">{t('Book a call')}</a></div></CtaBand>
 </Base>

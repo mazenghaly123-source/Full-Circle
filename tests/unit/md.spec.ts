@@ -28,7 +28,8 @@ test('every public page has a markdown version, or a reason in the skip list', (
   // the Worker runs on exactly these pages (wrangler.jsonc), and never on a private one
   const wrangler = JSON.parse(readFileSync('wrangler.jsonc', 'utf8').replace(/^\s*\/\/.*$/gm, ''));
   const first: string[] = wrangler.assets.run_worker_first;
-  expect(first.filter((p) => !p.includes('*') && !p.startsWith('/api/')).sort()).toEqual([...routes].sort());
+  expect(first.filter((p) => !p.includes('*') && !p.startsWith('/api/') && p !== '/ar').sort()).toEqual([...routes].sort());
+  for (const p of ['/ar', '/ar/*']) expect(first).toContain(p);
   for (const p of PRIVATE_PATHS) expect(first).not.toContain(p);
 });
 
@@ -102,6 +103,16 @@ test('the Worker: .md, Accept and /api/md/ give markdown with its headers; every
   expect((await list.json()).pages).toHaveLength(listMarkdownRoutes().length);
 });
 
+test('the Worker: an Arabic page is always the page itself, whatever is asked for; its markdown is the English page’s', async () => {
+  for (const p of ['/ar', '/ar/about', '/ar/design-your-sample']) {
+    const res = await ask(p, { headers: { Accept: 'text/markdown' } });
+    expect(res.status, p).toBe(200);
+    expect(res.headers.get('content-type'), p).toBe('text/html');
+  }
+  // an address that only starts with the letters is an English one
+  expect((await ask('/archive', { headers: { Accept: 'text/markdown' } })).status).toBe(404);
+});
+
 test('the Worker: a page with no markdown is a markdown 404; HEAD and OPTIONS answer without a body', async () => {
   for (const p of ['/does-not-exist.md', '/admin.md', '/api/md/admin', '/404.md']) {
     const res = await ask(p);
@@ -130,6 +141,9 @@ test('the Worker: one address per page, www, plain http, workers.dev, a trailing
     ['https://fullcircle-co.com/index.html', 'https://fullcircle-co.com/'],
     ['https://fullcircle-co.com/about.html', 'https://fullcircle-co.com/about'],
     ['https://fullcircle-co.com/about/index.html', 'https://fullcircle-co.com/about'],
+    ['https://www.fullcircle-co.com/ar', 'https://fullcircle-co.com/ar'],
+    ['https://fullcircle-co.com/ar/', 'https://fullcircle-co.com/ar'],
+    ['http://fullcircle-co.com/ar/about.html', 'https://fullcircle-co.com/ar/about'],
     // in one hop, never a chain: the query kept, slashes and .html in any order, several slashes
     ['https://fullcircle-co.com/about.html/', 'https://fullcircle-co.com/about'],
     ['https://fullcircle-co.com/index.html/', 'https://fullcircle-co.com/'],

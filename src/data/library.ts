@@ -139,20 +139,30 @@ const WEAVE: Record<WeaveKey, (hex: string) => { w: number; h: number; s: string
 };
 
 let made = 0;
-/** A swatch: the weave repeated, with a soft fold of light over it. Each has its own ids, as many share a page. */
-export function swatchSvg(weave: WeaveKey, hex: string, o: { fade?: boolean; acid?: boolean; w?: number; h?: number } = {}): string {
-  const id = `sw${++made}`, W = o.w ?? 400, H = o.h ?? 300, t = WEAVE[weave](hex);
-  const r = rnd(made * 7), acid = o.acid ? Array.from({ length: 16 }, () => `<circle cx="${Math.round(r() * W)}" cy="${Math.round(r() * H)}" r="${Math.round(18 + r() * 50)}" fill="url(#${id}f)"/>`).join('') : '';
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="${id}" width="${t.w}" height="${t.h}" patternUnits="userSpaceOnUse">${t.s}</pattern>`
+/** A swatch: the weave repeated, with a soft fold of light over it. Each is a file of its own (swatchFiles). */
+function swatchSvg(weave: WeaveKey, hex: string, o: { fade?: boolean; acid?: boolean; w?: number; h?: number } = {}): string {
+  const id = 'sw', W = o.w ?? 400, H = o.h ?? 300, t = WEAVE[weave](hex);
+  const r = rnd(47), acid = o.acid ? Array.from({ length: 16 }, () => `<circle cx="${Math.round(r() * W)}" cy="${Math.round(r() * H)}" r="${Math.round(18 + r() * 50)}" fill="url(#${id}f)"/>`).join('') : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><pattern id="${id}" width="${t.w}" height="${t.h}" patternUnits="userSpaceOnUse">${t.s}</pattern>`
     + `<linearGradient id="${id}l" x1="0" y1="0" x2="1" y2=".55"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#000" stop-opacity=".12"/><stop offset=".46" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>`
     + `${o.fade || o.acid ? `<radialGradient id="${id}f"><stop offset="0" stop-color="#fff" stop-opacity="${o.acid ? 0.42 : 0.34}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>` : ''}</defs>`
     + `<rect width="${W}" height="${H}" fill="url(#${id})"/>${o.fade ? `<ellipse cx="${W * 0.42}" cy="${H * 0.46}" rx="${W * 0.42}" ry="${H * 0.4}" fill="url(#${id}f)"/>` : ''}${acid}<rect width="${W}" height="${H}" fill="url(#${id}l)"/></svg>`;
 }
 
 /** A denim wash, on the same denim: the colour, and how far it is taken down. */
-export const washSvg = (n: string) => swatchSvg('denim', hexOf(n) === '#1d1d1b' ? '#26262a' : hexOf(n), { w: 200, h: 200, fade: /Stone|Vintage|Light|Bleach|Washed/.test(n), acid: /Acid/.test(n) });
+const washSvg = (n: string) => swatchSvg('denim', hexOf(n) === '#1d1d1b' ? '#26262a' : hexOf(n), { w: 200, h: 200, fade: /Stone|Vintage|Light|Bleach|Washed/.test(n), acid: /Acid/.test(n) });
 /** A dye or a finish, on cotton. */
-export const dyeSvg = (n: string) => swatchSvg('jersey', n === 'Pigment dye' ? '#8a6f63' : n === 'Garment dye' ? '#6f7560' : '#33415c', { w: 200, h: 200, fade: n === 'Pigment dye' });
+const dyeSvg = (n: string) => swatchSvg('jersey', n === 'Pigment dye' ? '#8a6f63' : n === 'Garment dye' ? '#6f7560' : '#33415c', { w: 200, h: 200, fade: n === 'Pigment dye' });
+
+/**
+ * Every fabric, wash and dye as a picture of its own, so the page stays light and a swatch loads as it is scrolled
+ * to: /swatch/rigid-denim.svg (src/pages/swatch/[name].svg.ts). A yarn-by-yarn drawing is up to 40 KB of markup.
+ */
+const slug = (n: string) => n.toLowerCase().replace(/[^a-z]+/g, '-');
+export const swatchHref = (n: string) => `/swatch/${slug(n)}.svg`;
+export const swatchFiles = () => [
+  ...FABRICS.map((f) => [f.n, swatchSvg(f.weave, f.hex)]), ...WASHES.map((w) => [w, washSvg(w)]), ...DYES.map((d) => [d, dyeSvg(d)]),
+].map(([n, svg]) => ({ name: slug(n), svg }));
 
 /** A jeans button in a metal, lit from the top left. */
 export function buttonSvg(metal: string): string {
@@ -192,11 +202,11 @@ export function labelSvg(kind: string): string {
   return `<svg viewBox="0 0 160 150" aria-hidden="true">${body[kind]}</svg>`;
 }
 
-/** The word LOGO on cloth, made each way a logo can be put on a piece. */
-export function logoSvg(kind: string): string {
+/** The word LOGO on cloth, made each way a logo can be put on a piece. The cloth is drawn once, by the first (`cloth`). */
+export function logoSvg(kind: string, cloth: boolean): string {
   const id = `lg${++made}`, W = 240, H = 160, T = (extra: string, dy = 0) => `<text x="120" y="${96 + dy}" class="lg-t" ${extra}>LOGO</text>`, ink = '#e8e2d8';
   const ground = WEAVE.jerseyHeavy('#33322f');
-  const defs = `<pattern id="${id}g" width="${ground.w}" height="${ground.h}" patternUnits="userSpaceOnUse" patternTransform="scale(.62)">${ground.s}</pattern>`;
+  const defs = !cloth ? '' : `<pattern id="lgCloth" width="${ground.w}" height="${ground.h}" patternUnits="userSpaceOnUse" patternTransform="scale(.62)">${ground.s}</pattern>`;
   const threads = `<pattern id="${id}p" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="3" height="3" fill="${ink}"/><path d="M0 .6h3" stroke="#a79e8f" stroke-width=".9"/><path d="M0 1.900h3" stroke="#fff" stroke-width=".5"/></pattern>`;
   const tufts = (() => { const r = rnd(5); let s = `<rect width="16" height="16" fill="#cfc6b7"/>`; for (let i = 0; i < 34; i++) s += `<circle cx="${f1(r() * 16)}" cy="${f1(r() * 16)}" r="${f1(1 + r() * 1.3)}" fill="${shade('#d8d0c3', r() * 0.5 - 0.22)}"/>`; return `<pattern id="${id}p" width="16" height="16" patternUnits="userSpaceOnUse">${s}</pattern>`; })();
   const how: Record<string, [string, string]> = {
@@ -209,5 +219,5 @@ export function logoSvg(kind: string): string {
     Chenille: [tufts, `${T('fill="#11110f" stroke="#11110f" stroke-width="11" stroke-linejoin="round"', 2)}${T('fill="#243e8f" stroke="#243e8f" stroke-width="9" stroke-linejoin="round"')}${T(`fill="url(#${id}p)" stroke="url(#${id}p)" stroke-width="1.5" stroke-linejoin="round"`)}`],
   };
   const [d, art] = how[kind];
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}${d}</defs><rect width="${W}" height="${H}" fill="url(#${id}g)"/><rect width="${W}" height="${H}" fill="#11110f" opacity=".22"/>${art}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}${d}</defs><rect width="${W}" height="${H}" fill="url(#lgCloth)"/><rect width="${W}" height="${H}" fill="#11110f" opacity=".22"/>${art}</svg>`;
 }

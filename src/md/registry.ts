@@ -4,13 +4,16 @@
 // llms.txt, llms-full.txt and the catalog all come from this list, so a new page needs one entry
 // here and nothing else. Pages left out on purpose are in MARKDOWN_SKIPPED.
 import { execFileSync } from 'node:child_process';
-import { DENIM_NOTE, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { BRAND_FIELD, DENIM_NOTE, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { PIECES, STEPS } from '../data/builder';
+import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, isImported } from '../data/library';
 import {
   ARCS, BOOKING, BOOKING_LENGTH, DEMO_GATE, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, LANDINGS, MAKE, PAGES, PHONE,
-  FLOOR_LINE, PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SERVICES, SERVICE_FAQ, SITE, TRACK_HELP, WHATSAPP, WHATSAPP_URL, aboutFigures, bookingHref, figure, waLink, waPage, landing, sampleLine, serviceHref, type Landing, type PageKey,
+  FLOOR_LINE, PLAIN_LINE, REQUEST_QUESTIONS, ROUTES, SERVICES, SITE, TRACK_HELP, WHATSAPP, WHATSAPP_URL, aboutFigures, bookingHref, figure, waPage, landing, sampleLine, serviceHref, STAGES, type Landing, type PageKey,
 } from '../data/site';
 import { abs, b, day, h2, h3, link, list, ordered, page, table } from './format';
 import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
+import type { Lang } from '../i18n/lang';
 
 export type MarkdownRoute = {
   key: PageKey;
@@ -28,7 +31,7 @@ export type MarkdownRoute = {
 
 const DATA = ['src/data/site.ts'];
 const NAMES: Partial<Record<PageKey, string>> = {
-  home: 'Home', how: 'How it works', services: 'Services', make: 'What we make', about: 'About', start: 'Request a sample',
+  home: 'Home', how: 'How it works', services: 'Services', design: 'Design your sample', fabrics: 'Fabrics', make: 'What we make', about: 'About', start: 'Request a sample',
   track: 'Track order', contact: 'Contact', book: 'Book a call', privacy: 'Privacy notice',
   egypt: 'Clothing manufacturer in Egypt', jeans: 'Jeans manufacturer in Egypt', privatelabel: 'Private label clothing', hoodies: 'Hoodie manufacturer in Egypt',
 };
@@ -58,6 +61,8 @@ const landingRoute = (l: Landing): MarkdownRoute => ({
     ];
   },
 });
+/** What sets the factory apart, on What we make and Services. */
+const APART = [`${b('Denim speciality')}: Pattern to wash, from 150 pcs / colour.`, `${b('Imported fabrics + leather')}: Fabrics not sold in Cairo, and leather, at a competitive price.`, `${b('Imported trims')}: Buttons, rivets, zips and labels from abroad.`];
 const contacts = (): [string, string][] => [
   ['WhatsApp', link(WHATSAPP, WHATSAPP_URL)],
   ['Phone', PHONE],
@@ -68,38 +73,30 @@ const contacts = (): [string, string][] => [
 const ROUTE_LIST: MarkdownRoute[] = [
   {
     key: 'home', path: ROUTES.home, name: 'Home', section: 'core', sources: ['src/pages/index.astro', ...DATA],
-    related: ['how', 'services', 'make', 'start', 'contact'],
+    related: ['how', 'services', 'design', 'make', 'start', 'contact'],
     body: (site) => [
       `${b('Idea to product. Full circle.')} ${PLAIN_LINE} What you approve in sampling is what ships.`,
       list(['From 60 pcs', '7–25 day samples', 'Denim + imports', 'Live tracking', 'Free first call / we reply quickly']),
-      h2('Where is your brand?'),
-      `${h3('Starting.')}\nAn idea, no factory yet. Design / Tech pack / First samples. ${link('Start a brand', abs(site, `${ROUTES.start}?path=Starting`))}`,
-      `${h3('Scaling.')}\nSelling already. Bulk must match. Pattern review / Bulk samples / QC every run. ${link('Move production to us', abs(site, `${ROUTES.start}?path=Scaling`))}`,
-      `${h3('Every service, one team.')}\nTake one on its own, or the whole circle. ${link('All services', abs(site, ROUTES.services))}`,
-      list(ARCS.map((a, p) => `${b(a.n)}: ${SERVICES.filter((s) => s.part === p).map((s) => link(s.n, abs(site, `${ROUTES.services}#svc-${s.key}`))).join(' / ')}`)),
+      h2('Eleven jobs. One circle.'),
+      'Design, build, launch. One team does every one of them.',
+      ordered(ARCS.map((a) => `${b(a.n)}: ${a.line} ${a.steps.join(' / ')}`)),
+      `${link('All services', abs(site, ROUTES.services))} / ${link('The full process', abs(site, ROUTES.how))}`,
+      h2('Design your sample.'),
+      `Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request. ${link('Design your sample', abs(site, ROUTES.design))}`,
       h2('What we make'),
       'Denim first. Imported fabrics and trims.',
       table(['Category', 'Minimum', 'Samples'], MAKE.map((m) => [m.n, m.sub, sampleLine(m.samp)])),
-      link('All capabilities', abs(site, ROUTES.make)),
-      h2('How it works'),
-      'Design, build, launch. One team, one circle.',
-      ordered(ARCS.map((a) => `${b(a.n)}: ${a.line} ${a.steps.join(' / ')}`)),
-      link('The full process', abs(site, ROUTES.how)),
+      link('Everything we make', abs(site, ROUTES.make)),
       h2('What you approve is what ships.'),
-      'Every bulk piece is checked against your signed sample: chest, length, sleeve, stitch, colour.',
-      h2('Nothing ships unseen.'),
-      'Every order gets a code and a page.',
-      list(['Approve from your phone', 'Ask for a photo of any stage', 'Every decision on record']),
-      link('Track your order', abs(site, ROUTES.track)),
-      h2('Questions'),
-      FAQ.map(([q, a]) => `${h3(q)}\n${a}`).join('\n\n'),
-      h2('Contact'),
-      list([...contacts().filter(([k]) => k !== 'Email'), ['Studio + floor', `${SITE.address.street}, Cairo`]].map(([k, v]) => `${k}: ${v}`)),
+      'Every bulk piece is checked against your signed sample.',
+      list(['Chest', 'Length', 'Sleeve', 'Stitch', 'Colour']),
+      h2('Request a sample.'),
+      `Four picks, under a minute. No account needed. ${link('Start the request', abs(site, ROUTES.start))} / ${link('Book a call', abs(site, ROUTES.book))}`,
     ],
   },
   {
     key: 'how', path: ROUTES.how, name: 'How it works', section: 'core', sources: ['src/pages/how-it-works.astro', 'src/components/StageTerms.astro', ...DATA],
-    related: ['start', 'track', 'make'],
+    related: ['design', 'start', 'track', 'make'],
     body: (site) => {
       const terms = (i: number, extra: string[] = []) => {
         const g = DEMO_STEPS[i];
@@ -107,7 +104,13 @@ const ROUTE_LIST: MarkdownRoute[] = [
       };
       const step = (i: number, text: string[], extra: string[] = []) => `${h3(`${ARCS[DEMO_STEPS[i].part].n} / ${DEMO_STEPS[i].n}`)}\n${text.join(' ')}\n\n${terms(i, extra)}`;
       return [
-        `${b('Design. Build. Launch.')} One partner for the whole circle. Below, a demo order goes all the way round.`,
+        `${b('Three parts. One circle.')} Design, build, launch. Find where you are on the circle, or walk a demo order all the way round.`,
+        h2('Where are you on the circle?'),
+        list([
+          `${b('I have an idea.')} No sketch or name yet. We design the brand and the piece with you. ${link('Design your sample', abs(site, ROUTES.design))}`,
+          `${b('I have a sample or a tech pack.')} We make it in our Cairo factory. You approve the sample, and bulk matches it. ${link('Request a sample', abs(site, ROUTES.start))}`,
+          `${b('I have the product.')} We shoot the product photos and make the ads. ${link('Book a call', abs(site, ROUTES.book))}`,
+        ]),
         h2('Design'),
         'Your brand and your product, drawn before anything is cut.',
         step(0, ['Where is the brand?', 'Starting: an idea. No name, no logo yet.', 'Scaling: already selling. You have the brand.', 'We start from wherever the brand is.\n\n' + list(['Name + logo', 'Labels + tags', 'Packaging'])]),
@@ -137,21 +140,56 @@ const ROUTE_LIST: MarkdownRoute[] = [
     key: 'services', path: ROUTES.services, name: 'Services', section: 'core', sources: ['src/pages/services.astro', ...DATA],
     related: ['how', 'start', 'make'],
     body: (site) => [
-      `${b('Services.')} Everything a clothing brand needs, from the name to the ads. Take one service on its own, or the whole circle with a production run.`,
+      `${b('Services.')} Everything a clothing brand needs, from the name to the ads. Take one service, or the whole circle.`,
       ...ARCS.flatMap((a, p) => [
         h2(a.n),
         a.line,
-        ...SERVICES.filter((s) => s.part === p).map((s) => `${h3(s.n)}\n${s.get}\n\n${list([`For: ${s.who}`, link(s.cta, abs(site, serviceHref(s))), link('WhatsApp', waLink(s.wa))])}`),
+        list(SERVICES.filter((s) => s.part === p).map((s) => `${b(s.n)}: ${s.get} ${link(s.cta, abs(site, serviceHref(s)))}`)),
       ]),
-      h2('Questions'),
-      SERVICE_FAQ.map(([q, a]) => `${h3(q)}\n${a}`).join('\n\n'),
+      h2('What we make'),
+      'Denim first. Imported fabrics and trims.',
+      table(['Category', 'Minimum', 'Samples', 'Items'], MAKE.map((m) => [m.n, m.sub, sampleLine(m.samp), m.items])),
+      list(APART),
       h2('Not sure what you need?'),
       `Book a call. The first call is free, with no commitment. ${link('Request a sample', abs(site, ROUTES.start))} / ${link('Book a call', abs(site, ROUTES.book))}`,
     ],
   },
   {
+    key: 'design', path: ROUTES.design, name: 'Design your sample', section: 'core', sources: ['src/pages/design-your-sample.astro', 'src/data/builder.ts', 'supabase/functions/_shared/sample.ts'],
+    related: ['fabrics', 'start', 'make'],
+    body: (site) => [
+      `${b('Design your sample.')} Build the piece from the fabric up. You get its spec sheet, and it goes to us as your sample request. No account needed.`,
+      h2(STEPS[0].q),
+      table(['Piece', 'Minimum'], PIECES.map((p) => [p.n, p.perColour ? `From ${p.min} / colour` : `From ${p.min} pcs`])),
+      h2('Then, step by step'),
+      ordered(STEPS.slice(1).map((s) => s.q)),
+      link('Start designing', abs(site, ROUTES.design)),
+    ],
+  },
+  {
+    key: 'fabrics', path: ROUTES.fabrics, name: 'Fabrics', section: 'core', sources: ['src/pages/fabrics.astro', 'src/data/library.ts'],
+    related: ['design', 'make', 'book'],
+    body: (site) => [
+      `${b('Fabrics the local market doesn’t have.')} Every fabric, wash and trim we work with, close enough to see how it is made. Pick one to design with, or come and touch it.`,
+      h2('Fabrics'),
+      'Swatches come to you before the sample.',
+      table(['Fabric', 'For', 'Minimum', 'Samples'], FABRICS.map((f) => [isImported(f.n) ? `${f.n} (imported)` : f.n, f.good, f.min, f.samp])),
+      h2('Washes + dyes'),
+      'Denim from raw to bleached, and dyes for cotton.',
+      list([...WASHES, ...DYES]),
+      h2('Trims'),
+      'Buttons, rivets, zips, cords and labels. Imported trims too.',
+      ...([['Buttons + rivets', METALS], ['Zips', ZIPS], ['Drawcords', CORDS], ['Labels + tags', LABELS]] as const).map(([n, l]) => `${h3(n)}\n${list([...l])}`),
+      h2('Logo + print'),
+      'Every way your logo can go on the piece.',
+      list([...LOGOS]),
+      h2('Touch it first.'),
+      `Book a visit and see it all at the floor, or start with your piece. ${link('Design your sample', abs(site, ROUTES.design))} / ${link('Book a call', abs(site, ROUTES.book))}`,
+    ],
+  },
+  {
     key: 'make', path: ROUTES.make, name: 'What we make', section: 'core', sources: ['src/pages/what-we-make.astro', ...DATA],
-    related: ['start', 'how', 'home'],
+    related: ['fabrics', 'design', 'start', 'how'],
     body: (site) => [
       `${PLAIN_LINE} Six categories, denim first.`,
       table(['Category', 'Minimum', 'Samples', 'Items'], MAKE.map((m) => [m.n, m.sub, sampleLine(m.samp), m.items])),
@@ -159,9 +197,9 @@ const ROUTE_LIST: MarkdownRoute[] = [
       list(LANDINGS.filter((l) => l.product).map((l) => link(l.crumb, abs(site, l.path)))),
       list(MAKE.map((m) => `${m.n}: ${link('Request a sample', abs(site, `${ROUTES.start}?product=${encodeURIComponent(m.product)}`))}`)),
       h2('What sets us apart'),
-      list([`${b('Denim speciality')}: Pattern to wash, from 150 pcs / colour.`, `${b('Imported fabrics + leather')}: Fabrics not sold in Cairo, and leather, at a competitive price.`, `${b('Imported trims')}: Buttons, rivets, zips and labels from abroad.`]),
+      list(APART),
       h2('Not on the list?'),
-      'Tell us. If it is not for us, we say so.',
+      'Send us a photo or a piece you like. We make it.',
     ],
   },
   {
@@ -184,14 +222,14 @@ const ROUTE_LIST: MarkdownRoute[] = [
   },
   {
     key: 'start', path: ROUTES.start, name: 'Request a sample', section: 'core', sources: ['src/pages/request-a-sample.astro', 'supabase/functions/_shared/forms.ts'],
-    related: ['how', 'make', 'privacy'],
+    related: ['design', 'how', 'make', 'privacy'],
     body: (site) => [
-      'Four picks and your contact. No commitment.',
+      `Four picks and your contact. No commitment. ${link('Not sure yet? Design it first', abs(site, ROUTES.design))}`,
       h2('The four picks'),
       REQUEST_QUESTIONS.map((q) => `${h3(`${q.label} (${q.hint})`)}\n${list([...q.options])}${q.k === 'qty' ? `\n\n${DENIM_NOTE}` : ''}`).join('\n\n'),
       `${h3(`${REQUEST_ALSO.label} (${REQUEST_ALSO.hint})`)}\n${list([...REQUEST_ALSO.options])}`,
       h2('Your contact'),
-      list(['Brand name', 'Email or WhatsApp', 'Notes (optional)']),
+      list([BRAND_FIELD.label, 'Email or WhatsApp', 'Notes (optional)']),
       `${NOTICE.request} ${link('Privacy notice', abs(site, '/privacy'))}`,
       h2('What happens next'),
       'After you send the request.',
@@ -207,6 +245,10 @@ const ROUTE_LIST: MarkdownRoute[] = [
       ordered(['Email or WhatsApp number: Send me a code', '6-digit code: Sign in']),
       `Resend code. Trouble? ${link('WhatsApp us', TRACK_HELP(''))}`,
       `No order yet? ${link('Request a sample', abs(site, ROUTES.start))}`,
+      h2('A demo order.'),
+      'Your order on the circle, with a photo at every stage.',
+      'Your sample is on the table. Heavyweight fleece, black, oversized. Check it against the spec, then approve it or ask for changes.',
+      ordered(STAGES.map((g) => `${ARCS[g.part].n} / ${g.step}: ${g.get}`)),
     ],
   },
   {
@@ -219,6 +261,8 @@ const ROUTE_LIST: MarkdownRoute[] = [
       list(['Your name', 'Email or WhatsApp', 'Message']),
       `${NOTICE.contact} ${link('Privacy notice', abs(site, '/privacy'))}`,
       `Production enquiry? ${link('Request a sample', abs(site, ROUTES.start))}`,
+      h2('Questions'),
+      FAQ.map(([q, a]) => `${h3(q)}\n${a}`).join('\n\n'),
     ],
   },
   {
@@ -241,7 +285,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
       `Questions about your data: ${link(EMAIL, `mailto:${EMAIL}`)}, or WhatsApp ${link(WHATSAPP, WHATSAPP_URL)}.`,
       h2('What we collect'),
       list([
-        `${b('When you request a sample:')} your brand name, your email or WhatsApp number, your picks (product, quantity, what you have, and anything else you want from us, such as branding or photos) and your notes; and, if you answer them after sending, how you heard of us and where you sell. We do not take files through the site: sketches and photos come later, on WhatsApp. With an email, we also open a sign-in for it, so you can follow the request on the tracking page.`,
+        `${b('When you request a sample:')} your brand name, your email or WhatsApp number, your picks (product, quantity, what you have, and anything else you want from us, such as branding or photos), the pieces you designed on the site, if any, and your notes; and, if you answer them after sending, how you heard of us and where you sell. We do not take files through the site: sketches and photos come later, on WhatsApp. With an email, we also open a sign-in for it, so you can follow the request on the tracking page.`,
         `${b('When you send a message:')} your name, your email or WhatsApp number and your message.`,
         `${b('When you book a call:')} your name, your WhatsApp number, your email, your brand, what the call is about, and the time you pick.`,
         `${b('With any of them:')} the first page you opened on the site and the site or ad that sent you (for example Instagram), so we know which posts bring brands to us.`,
@@ -281,11 +325,12 @@ const ROUTE_LIST: MarkdownRoute[] = [
       `WhatsApp updates are off unless you tick the box for them. To stop them, tell us on WhatsApp or by email; you will also be able to switch them off on the ${link('tracking page', abs(site, ROUTES.track))}.`,
       h2('Cookies'),
       'The site sets no advertising cookies. Google Analytics’ cookies, which count visits, are set only if you accept them in the bar at the bottom of the page; if you decline, none are set and nothing is sent to Google. Your choice is kept in your browser, and you can change it at any time.',
+      'A piece you design on the site is kept in your browser only, for a month or until you send it.',
       'When you sign in to the tracking page, your browser keeps your session so you stay signed in. The site serves its own fonts and scripts; only the robot check comes from Cloudflare, and Google Analytics’ script once you accept it.',
       h2('Security'),
       'Everything travels encrypted, and only Full Circle staff can read what you send us. If a breach affects your data, we tell you and the authorities as the law requires.',
       h2('Changes'),
-      'Last updated 9 November 2026. Every change is dated here.',
+      'Last updated 26 December 2026. Every change is dated here.',
     ],
   },
 ];
@@ -319,6 +364,11 @@ export function updated(sources: string[]) {
     return null;
   }
 }
+
+/** Where the Arabic words are: an Arabic page changes with its page's files or with these. */
+const ARABIC = ['src/i18n/ar.ts', 'supabase/functions/_shared/ar.ts'];
+/** The date a page's words last changed, in the language it is read in. */
+export const updatedIn = (lang: Lang, sources: string[]) => updated(lang === 'ar' ? [...sources, ...ARABIC] : sources);
 
 /** A page's markdown version. */
 export function renderMarkdown(r: MarkdownRoute, site: URL) {

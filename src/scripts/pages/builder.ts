@@ -7,8 +7,8 @@ import { provide } from '../core/lifecycle';
 import { focusHeading, rm, vib } from '../core/util';
 import { t, to } from '../core/i18n';
 import { keepDesign, keptDesign } from '../core/design';
-import { ARCS, ROUTES, WA_HELLO, pad, ring, waLink, whatsappLink } from '../../data/site';
-import { PIECES, STEPS, STYLE_CLOSING, firstOf, flatSvg, hexOf, isLight, onBack, samplePiece, side, weaveOf, type Picks, type View } from '../../data/builder';
+import { ARCS, ROUTES, WA_HELLO, pad, ring, whatsappLink } from '../../data/site';
+import { PIECES, STEPS, STYLE_CLOSING, firstOf, flatSvg, hexOf, isLight, onBack, piecesHtml, samplePiece, side, stepHead, weaveOf, type Picks, type View } from '../../data/builder';
 import {
   IMPORTED, PACKING, SAMPLE_LIMITS, SHIP_TO, isAsked, questionsOf, sampleLineOf, sampleMinOk, sampleRows, sampleTotal,
   type Question, type SamplePiece, type SampleSpec,
@@ -69,13 +69,12 @@ type Order = { pack: string; ship: string[]; also: AlsoOption[] };
 
 function stepHtml(i: number, s: Sel, o: Order, seen: boolean): string {
   const st = STEPS[i], p = s.p;
-  const head = `<div class="dys-h"><span class="mono">${pad(i + 1)} / ${esc(t(ARCS[st.part].n))}</span>${seen ? `<button type="button" class="linkline" data-sheet>${esc(t('Back to the sheet'))}</button>` : `<span class="mono dim">${esc(t('Step {i} of {n}', { i: i + 1, n: STEPS.length }))}</span>`}</div><h2 class="camp" id="dysQ">${esc(t(st.q))}</h2>`;
+  const head = stepHead(i, t, seen);
   const asked = (st.ask ? p.ask[st.ask] : []).filter((q) => isAsked(q, s.picks)), note = NOTES[st.k] ? ans(NOTES[st.k]()) : '';
   const groups = asked.map((q) => group(q, s.picks[q.k]));
   switch (st.k) {
     case 'product':
-      return head + `<div class="dys-pieces" role="group" aria-labelledby="dysQ">${PIECES.map((q) => `<button type="button" class="dys-pc" data-piece="${q.key}" aria-pressed="${q === p}"><svg viewBox="-10 -4 220 220" aria-hidden="true">${flatSvg(q, firstOf(q), 'flat', { plain: true })}</svg><b>${esc(t(q.n))}</b><span class="mono dim">${esc(t(q.perColour ? 'From {n} / colour' : 'From {n} pcs', { n: q.min }))}</span></button>`).join('')}
-        <a class="dys-pc dys-other" href="${waLink('قطعة مش موجودة في Design your sample')}" target="_blank" rel="noopener"><span class="plus" aria-hidden="true"></span><b>${esc(t('Something else'))}</b><span class="mono dim">${esc(t('Ask on WhatsApp'))}</span></a></div>`;
+      return head + piecesHtml(t, p);
     case 'fabric': {
       const full = s.colours.length >= SAMPLE_LIMITS.colours;
       return head + groups[0]
