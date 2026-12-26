@@ -21,7 +21,7 @@ one, and whose work they are.
 `src/scripts/pages/turntable.ts` (WebGL 2, no library, about 4 KB) dyes a photo in the colour picked, wears it where denim
 wears, lays the logo and the label along its folds, and turns it with a drag, a finger or the arrow keys. Without
 WebGL the still stays. `src/data/builder.ts` says which garment, dye, trims and places a design has. A phone
-fetches only the photos it shows, then the rest once it is turned or the page is quiet; it keeps ten open.
+fetches the photo it shows and two on each side, then the rest once it is turned; it keeps ten open.
 
 The number in the path is the version: browsers keep these files for good (`public/_headers`), so changed photos
 go in a new folder (`STUDIO` in `builder.ts`, and the scripts' paths).

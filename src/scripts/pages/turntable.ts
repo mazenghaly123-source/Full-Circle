@@ -101,11 +101,15 @@ export function turntable(canvas: HTMLCanvasElement, { turned, mouse = true }: {
     const at = new Map<string, WebGLUniformLocation | null>();
     return { p, u: (n: string) => { if (!at.has(n)) at.set(n, gl.getUniformLocation(p, n)); return at.get(n)!; } };
   };
-  const clothP = program(CLOTH), decalP = program(DECAL);
-  const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  // a corner: where it is on the photo, where on the picture laid there, and whether it shows
-  [2, 2, 1].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 20, [0, 8, 16][i]); });
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const setUp = () => {
+    const programs = [program(CLOTH), program(DECAL)] as const;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    // a corner: where it is on the photo, where on the picture laid there, and whether it shows
+    [2, 2, 1].forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 20, [0, 8, 16][i]); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return programs;
+  };
+  let [clothP, decalP] = setUp();
 
   // ---- the photos ----
   const small = matchMedia('(max-width: 900px)').matches, KEEP = small ? 10 : N;
@@ -213,9 +217,10 @@ export function turntable(canvas: HTMLCanvasElement, { turned, mouse = true }: {
     if (frameAt(angle) !== side) { side = frameAt(angle); turned?.(); }
     if (goal !== null || (vel && !held)) raf = requestAnimationFrame(step);
   }
-  /** Brings the rest of the photos in, the nearest first: at once when it is turned, or once the page is quiet. */
+  /** Brings the rest of the photos in, the nearest first: at once when it is turned, or once the page is quiet. A phone
+   *  takes two on each side until it is turned. */
   function gather(spin: string) {
-    const i = frameAt(angle), order = Array.from({ length: N }, (_, k) => (((i + (k % 2 ? 1 : -1) * Math.ceil(k / 2)) % N) + N) % N).slice(1);
+    const i = frameAt(angle), order = Array.from({ length: small && !touched ? 5 : N }, (_, k) => (((i + (k % 2 ? 1 : -1) * Math.ceil(k / 2)) % N) + N) % N).slice(1);
     const next = (): Promise<void> => { const f = order.shift(); if (f === undefined || dead || cloth?.spin !== spin) return Promise.resolve(); return (small ? file(url(spin, f)) : open(spin, f)).then(next, next); };
     for (let k = 0; k < 3; k++) void next();
   }
@@ -235,6 +240,10 @@ export function turntable(canvas: HTMLCanvasElement, { turned, mouse = true }: {
     e.preventDefault(); first(); vel = 0; goal = (goal ?? angle) + d * STEP; ask();
   }, o);
 
+  // a phone may take the graphics back while the page is away: once it has them again, everything is opened again
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault(), o);
+  canvas.addEventListener('webglcontextrestored', () => { sheets.clear(); arts.clear(); [clothP, decalP] = setUp(); if (cloth) open(cloth.spin, frameAt(angle)).then(ask, quiet); }, o);
+
   // ---- what the page asks of it ----
   let wanted: Cloth | null = null;
   return {
@@ -251,6 +260,7 @@ export function turntable(canvas: HTMLCanvasElement, { turned, mouse = true }: {
     /** Turns it to an angle, the shorter way round. */
     turn(deg: number, now = false) {
       const to = angle + ((((deg - angle) % 360) + 540) % 360) - 180;
+      if (!now && Math.abs(to - angle) > 2 * STEP) first();
       vel = 0; if (now || rm) { angle = to; goal = null; } else goal = to;
       if (cloth) { void open(cloth.spin, frameAt(to)).then(ask, quiet); ask(); }
     },

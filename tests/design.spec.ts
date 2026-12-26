@@ -179,6 +179,16 @@ test('the piece is a photographed garment: it turns by its buttons, a drag and t
   await expect.poll(() => side(page)).toBe(4);
   await pick(page, 'label', 'Leather patch');
   await expect.poll(() => side(page)).toBe(0);
+  // a phone takes the graphics back while the page is away: the piece is there again once they return
+  await press(page, 'back');
+  await expect.poll(() => side(page)).toBe(13);
+  await cv.evaluate((c: HTMLCanvasElement) => {
+    const graphics = c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+    c.addEventListener('webglcontextlost', () => { delete c.dataset.side; setTimeout(() => graphics.restoreContext(), 50); }, { once: true });
+    graphics.loseContext();
+  });
+  await expect(cv).not.toHaveAttribute('data-side', /./);
+  await expect.poll(() => side(page)).toBe(13);
   expect([...spins]).toEqual(['hoodie']);
   expect(errors).toEqual([]);
 });
