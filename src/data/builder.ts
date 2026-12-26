@@ -34,8 +34,9 @@ const mirror = (d: string) => d.replace(/(-?\d+\.?\d*)[ ,]+(-?\d+\.?\d*)/g, (_, 
 
 /** `open` is the inside of the piece seen through its neck or collar; `rib2` a contrast band. */
 export type LineKind = 'seam' | 'stitch' | 'fill' | 'open' | 'rib' | 'rib2' | 'cord' | 'zip' | 'fray';
-export type Line = { d: string; k: LineKind; when?: string; /** stroke width, for a cord */ w?: number };
-export type Dot = { x: number; y: number; r: number; k: 'metal' | 'cord' | 'eyelet' | 'button'; when?: string };
+/** `sewn` marks what a sewn 3D garment has of its own (a real seam, a belt loop, a button), so it is not painted on it too. */
+export type Line = { d: string; k: LineKind; when?: string; /** stroke width, for a cord */ w?: number; sewn?: boolean };
+export type Dot = { x: number; y: number; r: number; k: 'metal' | 'cord' | 'eyelet' | 'button'; when?: string; sewn?: boolean };
 export type Measure = { d: string; t: string; x: number; y: number; v?: boolean };
 /** Where the logo sits and how wide it is. */
 type Spot = [x: number, y: number, w: number];
@@ -58,6 +59,8 @@ export type Garment = {
 };
 
 const DOT = (x: number, y: number, r: number, k: Dot['k'], when?: string): Dot[] => [{ x, y, r, k, when }, { x: 200 - x, y, r, k, when }];
+/** Dots a sewn garment has of its own. */
+const sewn = (dots: Dot[]): Dot[] => dots.map((d) => ({ ...d, sewn: true }));
 const COLUMN = (ys: number[], r: number, k: Dot['k'], when?: string): Dot[] => ys.map((y) => ({ x: 100, y, r, k, when }));
 /** A drawcord hanging from both sides of the front: flat, waxed or round, and its tips. */
 const cords = (x0: number, y0: number, x1: number, y1: number): { lines: Line[]; dots: Dot[] } => {
@@ -121,11 +124,11 @@ export const GARMENTS: Record<string, Garment> = {
   jeans: {
     outline: outline([[100, 12], [149, 12, 1], [150, 26], [155, 66, 14], [151, 208, 1], [104, 208, 1], [101, 92, 3], [100, 92]]),
     lines: [
-      { d: 'M51 26L149 26', k: 'seam' },
+      { d: 'M51 26L149 26', k: 'seam', sewn: true },
       { d: 'M92 26L92 70Q92 84 100 88', k: 'stitch' },
-      { d: both('M126 26Q130 47 153 51'), k: 'seam' },
+      { d: both('M126 26Q130 47 153 51'), k: 'seam' }, { d: both('M123.6 26.4Q127.8 49.4 152.8 53.8'), k: 'stitch' },
       { d: both('M131 30L145 30L145 42L132 43'), k: 'stitch' },
-      { d: both('M118 10L118 30M140 10L140 30'), k: 'seam' },
+      { d: both('M118 10L118 30M140 10L140 30'), k: 'seam', sewn: true },
       { d: 'M100 10L100 30', k: 'seam' },
       { d: both('M105 201L150.4 201'), k: 'stitch', when: 'hem' },
       { d: both('M103.8 190L151.8 190L151 208L104 208Z'), k: 'fill', when: 'turnup' },
@@ -134,11 +137,11 @@ export const GARMENTS: Record<string, Garment> = {
       { d: 'M46 108L58 104M46 111L58 107', k: 'seam', when: 'carpenter' },
       ...frays('M118 112L132 112M120 116L130 116M66 130L78 130M68 133L76 133', 'M112 138L142 138M114 142L140 142M116 146L141 146M113 150L139 150M62 96L84 96M64 100L82 100M60 160L88 160M63 164L86 164'),
     ],
-    dots: [{ x: 100, y: 19, r: 2.6, k: 'metal' }, ...DOT(126.5, 28, 1.4, 'metal'), ...DOT(152, 50, 1.4, 'metal'), ...[36, 47, 58].map((y): Dot => ({ x: 96, y, r: 1.5, k: 'metal', when: 'bfly' }))],
+    dots: [{ x: 100, y: 19, r: 2.6, k: 'metal', sewn: true }, ...sewn(DOT(126.5, 28, 1.4, 'metal')), ...sewn(DOT(152, 50, 1.4, 'metal')), ...[36, 47, 58].map((y): Dot => ({ x: 96, y, r: 1.5, k: 'metal', when: 'bfly' }))],
     back: [
-      { d: 'M51 26L149 26', k: 'seam' }, { d: 'M100 26L100 92', k: 'seam' }, { d: both('M151 40L100 56'), k: 'seam' }, { d: both('M151.500 43L100 59'), k: 'stitch' },
-      { d: both('M111 64L141 62L142 90L127 97L112 91Z'), k: 'seam' }, { d: both('M111.300 68L141.200 66'), k: 'stitch' },
-      { d: both('M118 10L118 30M140 10L140 30'), k: 'seam' }, { d: 'M100 10L100 30', k: 'seam' },
+      { d: 'M51 26L149 26', k: 'seam', sewn: true }, { d: 'M100 26L100 92', k: 'seam', sewn: true }, { d: both('M151 40L100 56'), k: 'seam' }, { d: both('M151.500 43L100 59'), k: 'stitch' },
+      { d: both('M111 64L141 62L142 90L127 97L112 91Z'), k: 'seam' }, { d: both('M111.300 68L141.200 66'), k: 'stitch' }, { d: both('M112.8 68L113.4 90L127 95L140.6 89L139.6 66'), k: 'stitch' },
+      { d: both('M118 10L118 30M140 10L140 30'), k: 'seam', sewn: true }, { d: 'M100 10L100 30', k: 'seam', sewn: true },
     ],
     measures: [
       { d: 'M51 4L149 4', t: 'Waist', x: 100, y: 0 },
@@ -488,6 +491,11 @@ export function side(p: SamplePiece, picks: Picks, back = false) {
     metal: metalOf(picks.metal), button: buttonOf(picks),
   };
 }
+/** Both sides in the regular fit, with all else as picked: what a sewn 3D garment, which is fitted itself, is painted with. */
+export const plainSides = (p: SamplePiece, picks: Picks): [ReturnType<typeof side>, ReturnType<typeof side>] => {
+  const plain = { ...picks, fit: '', rise: '', shape: picks.fit };
+  return [side(p, plain), side(p, plain, true)];
+};
 /** A rib band that goes all the way round (a hem, a cuff, a waistband), so it shows on the back too; a neck's does not. */
 const isBand = (d: string) => !/Q/.test(d);
 

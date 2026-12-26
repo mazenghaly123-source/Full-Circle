@@ -1965,3 +1965,5 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 /* Contact on phones: a chip that does not fit beside its number starts the next line at the edge, not indented */
 @media (max-width:760px){.ccards div>span:not(.mono){display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ccards .copy,.ccards .copy+.copy{margin-left:0}}
 /* ===== end approved changes ===== */
+/* on a phone the Imported tag keeps to its own swatch (it ran to the screen's edge at 360 wide) */
+@media (max-width:480px){.yo-sw .imp{left:4px;top:4px;gap:4px;padding:3px 5px;letter-spacing:0}}

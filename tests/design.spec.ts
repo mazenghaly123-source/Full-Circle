@@ -137,6 +137,7 @@ test('a link to a piece opens on it; on a phone the builder has the one red butt
 });
 
 test('the hoodies are sewn garments: one model for each fit, asked for when 3D needs it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // one picture for each change: the tests draw without a graphics card
   const errors = watchErrors(page), models: string[] = [];
   page.on('request', (r) => { const m = r.url().match(/hoodie-(\w+)\.[\w-]+\.fcm$/); if (m) models.push(m[1]); });
   await page.goto('/design-your-sample?piece=hoodie');
@@ -159,6 +160,7 @@ test('the hoodies are sewn garments: one model for each fit, asked for when 3D n
 });
 
 test('a hoodie whose model does not come is drawn instead', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/*.fcm', (r) => r.abort());
   await page.goto('/design-your-sample?piece=ziphoodie');
   for (const k of ['fit', 'logo', 'fabric']) { await next(page); await onStep(page, k); }

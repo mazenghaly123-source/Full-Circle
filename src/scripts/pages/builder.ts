@@ -8,7 +8,7 @@ import { focusHeading, rm, vib } from '../core/util';
 import { t, to } from '../core/i18n';
 import { keepDesign, keptDesign } from '../core/design';
 import { ARCS, ROUTES, WA_HELLO, pad, ring, whatsappLink } from '../../data/site';
-import { PIECES, STEPS, STYLE_CLOSING, firstOf, flatSvg, hexOf, isLight, onBack, piecesHtml, samplePiece, side, stepHead, weaveOf, type Picks, type View } from '../../data/builder';
+import { PIECES, STEPS, STYLE_CLOSING, firstOf, flatSvg, hexOf, isLight, onBack, piecesHtml, plainSides, samplePiece, side, stepHead, weaveOf, type Picks, type View } from '../../data/builder';
 import {
   IMPORTED, PACKING, SAMPLE_LIMITS, SHIP_TO, isAsked, questionsOf, sampleLineOf, sampleMinOk, sampleRows, sampleTotal,
   type Question, type SamplePiece, type SampleSpec,
@@ -44,7 +44,7 @@ function answer(s: Sel, k: string, v: string) {
 }
 
 const minText = (p: SamplePiece) => t(p.perColour ? '{n} per colour' : '{n} pieces', { n: p.min });
-const look = (s: Sel): Look => ({ key: s.p.key, picks: s.picks, front: side(s.p, s.picks), back: side(s.p, s.picks, true), weave: weaveOf(s.p, s.picks.fabric), colour: hexOf(s.colours[0]), wash: s.p.colours.q === 'Wash' ? s.colours[0] : s.picks.finish ?? '', pants: !!s.picks.rise || ['sweatpants', 'shorts'].includes(s.p.key) });
+const look = (s: Sel): Look => ({ key: s.p.key, picks: s.picks, front: side(s.p, s.picks), back: side(s.p, s.picks, true), plain: plainSides(s.p, s.picks), weave: weaveOf(s.p, s.picks.fabric), colour: hexOf(s.colours[0]), wash: s.p.colours.q === 'Wash' ? s.colours[0] : s.picks.finish ?? '', pants: !!s.picks.rise || ['sweatpants', 'shorts'].includes(s.p.key) });
 
 const opt = (k: string, v: string, on: boolean, extra = '') => `<button type="button" class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><span class="tk"></span>${esc(t(v))}${extra}</button>`;
 const group = (q: Question, now: string | string[] | undefined) => {
