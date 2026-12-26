@@ -13,6 +13,8 @@ import { mdFile } from '../md/registry';
 // one stylesheet a page: the site's, or its mirror for Arabic with the Arabic type (scripts/arabic-css.mjs)
 import enCss from '../styles/global.css?url';
 import arCss from '../styles/ar.css?url';
+import arText from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
+import arHead from '@fontsource/alexandria/files/alexandria-arabic-800-normal.woff2?url';
 
 interface Props {
   page: PageKey;
@@ -66,10 +68,8 @@ const structured = structuredData(page, Astro.site!, lang);
 <Font cssVariable="--font-geist" preload={[{ weight: '400', subset: 'latin' }, { weight: '500', subset: 'latin' }]} />
 <Font cssVariable="--font-plex-mono" preload={[{ weight: '400', subset: 'latin' }]} />
 <Font cssVariable="--font-microgramma" preload={[{ weight: '700' }]} />
-{ar && <Fragment>
-<Font cssVariable="--font-ar-wide" preload={[{ weight: '800', subset: 'arabic' }]} />
-<Font cssVariable="--font-ar" preload={[{ weight: '400', subset: 'arabic' }, { weight: '500', subset: 'arabic' }]} />
-</Fragment>}
+{/* the Arabic faces are ar.css's own (each sized to the Latin face beside it) */}
+{ar && [arHead, arText].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin>)}
 <link rel="stylesheet" href={ar ? arCss : enCss}>
 <script is:inline>
   // Loading a page never smooth-scrolls (the page's smooth scrolling is for in-page links), and a

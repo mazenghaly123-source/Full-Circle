@@ -1,6 +1,7 @@
 // How it works: the garment in the middle of the demo ring. It is the product picked (a shirt, a
 // hoodie, a tee, jeans or a jacket), and it turns toward the pointer; on phones a sideways drag turns
 // it and it stays where the finger leaves it (29 Oct 2026). The shapes are in data/garments.ts.
+import { t } from '../core/i18n';
 import { provide } from '../core/lifecycle';
 import { rm } from '../core/util';
 import { REACH, REST, figurePaths, figureSvg, type GarmentKey } from '../../data/garments';
@@ -10,7 +11,7 @@ export function setGarment(doc: Document, key: GarmentKey) {
   const fig = doc.getElementById('yoFig');
   if (!fig || fig.dataset.g === key) return;
   fig.dataset.g = key;
-  fig.innerHTML = figureSvg(key, REST);
+  fig.innerHTML = figureSvg(key, REST, t);
 }
 
 // a spring per angle: the pointer's place is a continuous target (k 100, c 18, m 1)

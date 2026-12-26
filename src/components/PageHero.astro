@@ -14,10 +14,12 @@ interface Props {
   leadId?: string;
 }
 
-const { t, to } = useLang(Astro.url);
+const { t, to, ar } = useLang(Astro.url);
 const { crumb, title, lead, light, titleId, leadId, wide = false } = Astro.props;
+// the light keeps its side of the title, which stands on the right in Arabic
+const glow = ar ? light.replace(/\bat ([\d.]+)%/g, (_, x) => `at ${100 - x}%`) : light;
 ---
-<section class="phero grain"><slot name="bg" /><div class="light" style={`--glow:${light}`}></div>
+<section class="phero grain"><slot name="bg" /><div class="light" style={`--glow:${glow}`}></div>
   <div class="wrap"><div class="crumb mono"><a href={to('/')}>{t('Home')}</a><span>/</span><span>{crumb}</span></div>
     <h1 class:list={['camp', { wide }]} id={titleId}>{title}</h1>
     <p class="lead" id={leadId}>{lead}</p>

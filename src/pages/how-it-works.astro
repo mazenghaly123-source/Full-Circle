@@ -168,7 +168,7 @@ const doors = [
             <pattern id="f-jersey" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#cfc6b7"/><line x1="0" y1="2" x2="4" y2="2" stroke="rgba(17,17,15,.15)" stroke-width="0.8"/></pattern>
             <pattern id="f-twill" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-60)"><rect width="5" height="5" fill="#6f705b"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(17,17,15,.3)" stroke-width="1"/></pattern>
           </defs>
-          <g id="yoFig" data-g={firstGarment} set:html={figureSvg(firstGarment)}></g>
+          <g id="yoFig" data-g={firstGarment} set:html={figureSvg(firstGarment, undefined, t)}></g>
           <g class="brand"><rect x="112" y="250" width="76" height="22" rx="3"/><text x="122" y="264">{t('YOUR BRAND')}</text></g>
           <g class="box"><rect x="30" y="34" width="240" height="236" rx="6"/><text x="38" y="290" id="yoBox">FC-0000 / {t('300 units / Cairo')}</text></g>
           <g class="frame"><path d="M30 58V34h24M246 34h24v24M270 246v24h-24M54 270H30v-24"/><circle cx="258" cy="46" r="3"/><text x="30" y="290">{t('Photo 01 / Ad 4:5')}</text></g>

@@ -1897,7 +1897,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .door .l{color:var(--cotton);font-size:15px}
 .door .go{display:inline-flex;gap:8px;align-items:center;margin-top:6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--red);padding-bottom:3px;justify-self:start}
 .door-or{margin:0;font-size:11px}
-.phero-alt{margin-top:18px}
+.phero-alt{margin-top:18px;justify-self:start}
 .tdemo{padding-block:clamp(56px,7vw,104px) clamp(88px,10vw,150px);border-top:1px solid var(--faint);display:grid;gap:18px}
 .tdemo .sh{margin:0}
 .td{margin-top:12px}
@@ -1953,5 +1953,13 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 @media (max-width:1100px){.fab-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lib-row.bt,.lib-row.lb{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.door-row{grid-template-columns:minmax(0,1fr)}.door{grid-template-columns:44px minmax(0,1fr);column-gap:16px}.door>*:not(.minimark){grid-column:2}.door .minimark{grid-row:1 / span 4}}
 @media (max-width:760px){.fab-grid,.lib-row.lg{grid-template-columns:repeat(2,minmax(0,1fr))}.lib-row,.lib-row.zp,.lib-row.lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.lib-row.bt{grid-template-columns:repeat(4,minmax(0,1fr))}.lib-row b{font-size:13.5px;line-height:1.25}.fab-b{padding:14px}.fab-b h3{font-size:23px}.td-log li{grid-template-columns:56px minmax(0,1fr) auto;gap:10px}.td-log b{font-size:17px}}
+
+/* Two languages (Mazen, 26 Dec 2026): the way to the other one, in the header at every size and in the footer. */
+.hdr-lang{position:relative;font-size:14px;line-height:1;color:var(--cotton);white-space:nowrap;text-decoration:none;transition:color 200ms}
+.hdr-lang::after{content:"";position:absolute;inset:-15px -9px}
+.hdr-lang:hover{color:var(--bone)}
+.foot-lang a{color:inherit;text-underline-offset:4px}
+.foot-lang [aria-current]{color:var(--bone)}
+@media (max-width:1020px){.hdr-lang{padding-inline-end:4px}}
 
 /* ===== end approved changes ===== */

@@ -10,19 +10,19 @@ import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
 
 // the floor on Google Maps, once Mazen has the Google Business Profile (placeholders.ts)
 const map = real(GOOGLE_BUSINESS_URL);
-const { t, to } = useLang(Astro.url);
+const { t, to, ar } = useLang(Astro.url);
 ---
 <Base page="contact">
 <PageHero crumb={t('Contact')} title={t('Talk to us.')} lead={t('WhatsApp is the fastest way to reach us.')} light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
 <section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(64px,8vw,120px)">
   <div class="cgrid">
     <div class="ccards">
-      <div><span class="mono dim"><Icon name="video" />{t('Book a call')}</span><span><a class="cv" href={to(ROUTES.book)}><b>{t('At the floor, by phone or online')}</b></a><a class="copy" href={to(ROUTES.book)}>{t('Pick a time')} <span aria-hidden="true">→</span></a></span></div>
-      <div><span class="mono dim"><Icon name="chat" />{t('WhatsApp')}</span><span><a class="cv" href={WHATSAPP_URL} target="_blank" rel="noopener"><b id="cWa" dir="ltr">{WHATSAPP}</b></a><button class="copy" data-copy="cWa">{t('Copy')}</button><a class="copy" href={WHATSAPP_URL} target="_blank" rel="noopener">{t('Open chat')} <span aria-hidden="true">↗</span></a></span></div>
+      <div><span class="mono dim"><Icon name="video" />{t('Book a call')}</span><span><a class="cv" href={to(ROUTES.book)}><b>{t('At the floor, by phone or online')}</b></a><a class="copy" href={to(ROUTES.book)}>{t('Pick a time')} <span aria-hidden="true">{ar ? '←' : '→'}</span></a></span></div>
+      <div><span class="mono dim"><Icon name="chat" />{t('WhatsApp')}</span><span><a class="cv" href={WHATSAPP_URL} target="_blank" rel="noopener"><b id="cWa" dir="ltr">{WHATSAPP}</b></a><button class="copy" data-copy="cWa">{t('Copy')}</button><a class="copy" href={WHATSAPP_URL} target="_blank" rel="noopener">{t('Open chat')} <span aria-hidden="true">{ar ? '↖' : '↗'}</span></a></span></div>
       <div><span class="mono dim"><Icon name="phone" />{t('Phone')}</span><span><a class="cv" href={PHONE_URL}><b id="cTel" dir="ltr">{PHONE}</b></a><button class="copy" data-copy="cTel">{t('Copy')}</button></span></div>
-      <div><span class="mono dim"><Icon name="camera" />{t('Instagram')}</span><span><a class="cv" href={INSTAGRAM_URL} target="_blank" rel="noopener"><b dir="ltr">{INSTAGRAM}</b></a><a class="copy" href={INSTAGRAM_URL} target="_blank" rel="noopener">{t('Open')} <span aria-hidden="true">↗</span></a></span></div>
+      <div><span class="mono dim"><Icon name="camera" />{t('Instagram')}</span><span><a class="cv" href={INSTAGRAM_URL} target="_blank" rel="noopener"><b dir="ltr">{INSTAGRAM}</b></a><a class="copy" href={INSTAGRAM_URL} target="_blank" rel="noopener">{t('Open')} <span aria-hidden="true">{ar ? '↖' : '↗'}</span></a></span></div>
       <div><span class="mono dim"><Icon name="mail" />{t('Email')}</span><span><a class="cv" href={`mailto:${EMAIL}`}><b id="cMail">{EMAIL}</b></a><button class="copy" data-copy="cMail">{t('Copy')}</button></span></div>
-      <div><span class="mono dim"><Icon name="pin" />{t('Where')}</span>{map ? <span><b>{t('Gisr El Suez, Cairo / visits by appointment')}</b><a class="copy" href={map} target="_blank" rel="noopener">{t('Map')} <span aria-hidden="true">↗</span></a></span> : <b>{t('Gisr El Suez, Cairo / visits by appointment')}</b>}</div>
+      <div><span class="mono dim"><Icon name="pin" />{t('Where##address')}</span>{map ? <span><b>{t('Gisr El Suez, Cairo / visits by appointment')}</b><a class="copy" href={map} target="_blank" rel="noopener">{t('Map')} <span aria-hidden="true">{ar ? '↖' : '↗'}</span></a></span> : <b>{t('Gisr El Suez, Cairo / visits by appointment')}</b>}</div>
       <div><span class="mono dim"><Icon name="clock" />{t('Hours')}</span><b>{t('Sunday – Thursday / 9:00 – 17:00')}</b></div>
       <div><span class="mono dim"><Icon name="globe" />{t('Markets')}</span><b>{t('Egypt / Gulf + Middle East / Turkey / China')}</b></div>
       <div><span class="mono dim"><Icon name="log" />{t('Other')}</span><span style="color:var(--cotton)">{t('Press, partnerships and careers: email us.')}</span></div>

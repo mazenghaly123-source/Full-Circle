@@ -325,7 +325,15 @@ export function figurePaths(key: GarmentKey, pose: Pose): string[] {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** The figure's markup (inside the garment's svg, after its defs), drawn at a pose. */
-export function figureSvg(key: GarmentKey, pose: Pose = REST): string {
+export function figureSvg(key: GarmentKey, pose: Pose = REST, t: (s: string) => string = (s) => s): string {
+  // a callout in the page's language: of a measure ("Chest 56.0 ✓") only the word. Arabic is kept in its own order
+  // inside the drawing, which runs left to right in both languages
+  const say = (s: string) => {
+    const [, word, rest] = s.match(/^([A-Za-z]+)( [\d.]+ ✓)$/) ?? [, s, ''];
+    if (!/[A-Za-z]/.test(word)) return s;
+    const said = t(word) + rest;
+    return said === s ? s : `\u2067${said}\u2069`;
+  };
   const { g, detail, stitch } = ready(key);
   const d = figurePaths(key, pose);
   let i = 0;
@@ -336,8 +344,8 @@ export function figureSvg(key: GarmentKey, pose: Pose = REST): string {
     ...g.pieces.map((pc) => `<g class="pc ${pc.cls}">${p(ground)}${p(ground)}${p(ground)}${p(' stroke="none"')}${p(' class="cr" fill="none"')}${p(' fill="none"')}</g>`),
     `<g class="detail">${detail.map((l) => p(l.acc ? ' class="acc"' : '')).join('')}</g>`,
     `<g class="stitch">${stitch.map(() => p()).join('')}</g>`,
-    `<g class="anno">${g.anno.map((a) => p(' class="ld"') + `<text x="${a.text[0]}" y="${a.text[1]}">${esc(a.t)}</text>`).join('')}</g>`,
-    `<g class="notch">${g.notch.map(([x, y, t]) => `<text x="${x}" y="${y}">${esc(t)}</text>`).join('')}</g>`,
-    `<g class="meas">${g.meas.map((m) => p() + `<text x="${m.text[0]}" y="${m.text[1]}">${esc(m.t)}</text>`).join('')}</g>`,
+    `<g class="anno">${g.anno.map((a) => p(' class="ld"') + `<text x="${a.text[0]}" y="${a.text[1]}">${esc(say(a.t))}</text>`).join('')}</g>`,
+    `<g class="notch">${g.notch.map(([x, y, n]) => `<text x="${x}" y="${y}">${esc(say(n))}</text>`).join('')}</g>`,
+    `<g class="meas">${g.meas.map((m) => p() + `<text x="${m.text[0]}" y="${m.text[1]}">${esc(say(m.t))}</text>`).join('')}</g>`,
   ].join('');
 }

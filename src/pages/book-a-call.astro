@@ -38,7 +38,7 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
     <div class="start bk" id="bookCal" hidden>
       <div class="bk-pick">
         <div class="q"><div class="q-h"><span class="mono" id="bk-day">{t('02 / Day')}</span><span class="mono dim">{t('Cairo time')}</span></div>
-          <div class="opts bk-days" id="bkDays" role="group" aria-labelledby="bk-day">{SKELETON_DAYS.map(() => <span class="opt sk" aria-hidden="true">Sun 16 Nov</span>)}</div></div>
+          <div class="opts bk-days" id="bkDays" role="group" aria-labelledby="bk-day">{SKELETON_DAYS.map(() => <span class="opt sk" aria-hidden="true">{t('Sun 16 Nov')}</span>)}</div></div>
         <div class="q"><div class="q-h"><span class="mono" id="bk-time">{t('03 / Time')}</span><span class="mono dim">{t(BOOKING_LENGTH)}</span></div>
           <div class="opts bk-times" id="bkTimes" role="group" aria-labelledby="bk-time">{SKELETON_TIMES.map(() => <span class="opt sk" aria-hidden="true">10:30</span>)}</div></div>
       </div>
@@ -77,7 +77,7 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
     })();
   </script>
   <dl class="kv2 book-kv">
-    <dt>{t('Length')}</dt><dd>{t(BOOKING_LENGTH)}</dd>
+    <dt>{t('Length##call')}</dt><dd>{t(BOOKING_LENGTH)}</dd>
     <dt>{t('Hours')}</dt><dd>{t('Sunday – Thursday, 9:00 – 17:00, Cairo time')}</dd>
     <dt>{t('Bring')}</dt><dd>{t('Sketches, references or a garment you sell')}</dd>
   </dl>

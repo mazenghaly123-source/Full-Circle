@@ -13,5 +13,11 @@ export const inLang = (lang: Lang, path: string) => (lang === 'ar' && path.start
 /** The page's English path, whatever language it is shown in: /ar/about → /about. */
 export const englishPath = (path: string) => (langOf(path) === 'ar' ? path.replace(/^\/ar/, '') || '/' : path);
 
-/** Fills a text's blanks: fill('From {n} pcs', { n: 60 }). */
-export const fill = (s: string, vars?: Record<string, string | number>) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
+/**
+ * Fills a text's blanks: fill('From {n} pcs', { n: 60 }). An English word that Arabic says in two ways carries its
+ * meaning after "##" ('Length##call' beside a garment's 'Length'); the reader never sees it.
+ */
+export const fill = (s: string, vars?: Record<string, string | number>) => {
+  const said = s.replace(/##\w+$/, '');
+  return vars ? said.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : said;
+};

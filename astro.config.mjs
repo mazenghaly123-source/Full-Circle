@@ -17,7 +17,7 @@ function fontsource(pkg, weights, subsets) {
   for (const weight of weights) {
     const css = readFileSync(new URL(`./node_modules/${pkg}/${weight}.css`, import.meta.url), 'utf8');
     for (const [, name, body] of css.matchAll(/\/\* ([\w-]+) \*\/\s*@font-face\s*{([^}]*)}/g)) {
-      const subset = name.replace(/^.*?-(?=(?:latin|latin-ext|arabic|cyrillic|cyrillic-ext|greek|greek-ext|vietnamese)-\d)/, '').replace(/-\d+-normal$/, '');
+      const subset = name.replace(/^.*?-(?=(?:latin|latin-ext|cyrillic|cyrillic-ext|greek|greek-ext|vietnamese)-\d)/, '').replace(/-\d+-normal$/, '');
       if (!subsets.includes(subset)) continue;
       const file = body.match(/url\(\.\/files\/([^)]+\.woff2)\)/)?.[1];
       const range = body.match(/unicode-range:\s*([^;]+);/)?.[1];
@@ -102,10 +102,6 @@ export default defineConfig({
     { provider: localWithSubsets(), name: 'Saira Condensed', cssVariable: '--font-saira-condensed', fallbacks: ['Arial Narrow', 'sans-serif'], options: fontsource('@fontsource/saira-condensed', [600, 700], SUBSETS) },
     { provider: localWithSubsets(), name: 'Geist', cssVariable: '--font-geist', fallbacks: ['system-ui', 'sans-serif'], options: fontsource('@fontsource/geist', [400, 500, 600], SUBSETS) },
     { provider: localWithSubsets(), name: 'IBM Plex Mono', cssVariable: '--font-plex-mono', fallbacks: ['ui-monospace', 'monospace'], options: fontsource('@fontsource/ibm-plex-mono', [400, 500], SUBSETS) },
-    // the Arabic pages' faces: Arabic letters only, first in every stack (src/styles/ar.css), so figures and Latin
-    // names keep the site's own faces; no fallbacks of their own, which would catch the Latin before those
-    { provider: localWithSubsets(), name: 'Alexandria', cssVariable: '--font-ar-wide', fallbacks: [], options: fontsource('@fontsource/alexandria', [700, 800], ['arabic']) },
-    { provider: localWithSubsets(), name: 'IBM Plex Sans Arabic', cssVariable: '--font-ar', fallbacks: [], options: fontsource('@fontsource/ibm-plex-sans-arabic', [400, 500, 600], ['arabic']) },
     // the logo's own face, for headlines (Mazen, 23 Oct 2026); the web licence is Mazen's to buy
     { provider: fontProviders.local(), name: 'Microgramma D Extended', cssVariable: '--font-microgramma', fallbacks: ['Arial Black', 'sans-serif'], options: { variants: [{ src: ['./src/assets/fonts/microgramma-d-extended-bold.woff2'], weight: 700, style: 'normal' }] } },
   ],
