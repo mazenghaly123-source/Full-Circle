@@ -1,7 +1,8 @@
 // Parity: every page of the build is screenshotted next to the same page of the prototype and the
 // two are compared pixel by pixel. The prototype first gets the approved changes (site audit part B,
 // see approvePrototype), so it is the prototype as approved that the build must match. Pages rebuilt
-// past the prototype (REBUILT: How it works since 7 Nov 2026) are left out.
+// past the prototype (REBUILT: How it works, Home and Track) are left out, and the header and the footer,
+// rebuilt too, are the build's own on both sides (chromeOf).
 // - "layout": photos and the 3D canvas are hidden, so only type, spacing, colour and shapes count.
 // - "visual": everything, photos and the 3D mark included, compared at 1/8 scale. Photos are
 //   re-encoded from the originals, so fine pixel noise is expected and averaged out; a wrong or
@@ -13,7 +14,7 @@ import { expect, test } from '@playwright/test';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
-import { PAGES, PROTOTYPE, REBUILT, approvePrototype, contextFor, freeze, serveThreeLocally, settle } from './helpers';
+import { PAGES, PROTOTYPE, REBUILT, approvePrototype, chromeOf, contextFor, freeze, serveThreeLocally, settle } from './helpers';
 
 const LIMITS = { layout: 0.002, visual: 0.005 };
 const SCALE = { layout: 1, visual: 8 };
@@ -27,7 +28,7 @@ for (const { key, route } of PAGES.filter((p) => !REBUILT.has(p.key))) {
       const ctx = await browser.newContext(contextFor(info));
       const page = await ctx.newPage();
       await freeze(page);
-      if (side === 'prototype') { await serveThreeLocally(page); await approvePrototype(page); }
+      if (side === 'prototype') { await serveThreeLocally(page); await approvePrototype(page, chromeOf(await (await ctx.request.get(`${info.project.use.baseURL}${route}`)).text())); }
       await page.goto(side === 'prototype' ? `${PROTOTYPE}#${key}` : `${info.project.use.baseURL}${route}`, { waitUntil: 'load' });
       await settle(page);
       const visual = await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
@@ -71,7 +72,7 @@ test('parity: 3D mark at full size', async ({ browser }, info) => {
     const ctx = await browser.newContext(contextFor(info));
     const page = await ctx.newPage();
     await freeze(page);
-    if (side === 'prototype') { await serveThreeLocally(page); await approvePrototype(page); }
+    if (side === 'prototype') { await serveThreeLocally(page); await approvePrototype(page, chromeOf(await (await ctx.request.get(`${info.project.use.baseURL}/`)).text())); }
     await page.goto(side === 'prototype' ? `${PROTOTYPE}#home` : `${info.project.use.baseURL}/`, { waitUntil: 'load' });
     await settle(page);
     await expect(page.locator('.hero .ringwrap'), `${side}: the 3D mark is up, not the flat one`).toHaveClass(/m3on/);

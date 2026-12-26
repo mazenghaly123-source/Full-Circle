@@ -7,7 +7,8 @@ import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, p
 import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
-import { ARCS, LANDINGS, SERVICES, WA_HELLO } from '../src/data/site';
+import { DYES, FABRICS, WASHES, isImported } from '../src/data/library';
+import { ARCS, FAQ, LANDINGS, MAKE, SERVICES, WA_HELLO } from '../src/data/site';
 
 // Software WebGL in headless Chromium needs seconds to draw the 3D hero mark and blocks the page
 // meanwhile, so tests that are not about it get the flat-mark fallback (three.js refuses to load).
@@ -53,8 +54,11 @@ async function openNav(page: Page, href: string, phone: boolean) {
   else await page.locator(`header .nav a[href="${href}"], header a.track-link[href="${href}"]`).first().click();
 }
 
+/** Every public page: the prototype's, and those the site has gained since. */
+const EVERY = [...PAGES, { key: 'services', route: '/services' }, { key: 'design', route: '/design-your-sample' }, { key: 'fabrics', route: '/fabrics' }, { key: 'book', route: '/book-a-call' }, { key: 'privacy', route: '/privacy' }];
+
 test.describe('every page', () => {
-  for (const { key, route } of PAGES) {
+  for (const { key, route } of EVERY) {
     test(`${key}: loads without errors, fonts, or sideways scroll`, async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto(route);
@@ -127,8 +131,8 @@ test('a link to the page you are on does nothing, as in the prototype', async ({
 
 test('a link to an anchor on another page lands on it', async ({ page }) => {
   await page.goto('/about');
-  await page.locator('footer a[href="/#faq"]').click();
-  await page.waitForURL('**/#faq');
+  await page.locator('footer a[href="/contact#faq"]').click();
+  await page.waitForURL('**/contact#faq');
   await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('faq')!.getBoundingClientRect().top)), { timeout: 4000 }).toBeLessThan(120);
 });
 
@@ -153,11 +157,11 @@ test('phone: full-screen menu opens, closes with Escape, and the bottom bar show
   await expect(page.locator('#mbar')).toHaveClass(/show/);
 });
 
-test('phone: the menu offers Request a sample and WhatsApp as buttons of the usual size', async ({ page }, info) => {
+test('phone: the menu offers Request a sample, Book a call and WhatsApp as buttons of the usual size', async ({ page }, info) => {
   test.skip(!isPhone(info), 'phone only');
   await page.goto('/about');
   await page.locator('#burger').click();
-  for (const name of ['Request a sample', 'WhatsApp']) {
+  for (const name of ['Request a sample', 'Book a call', 'WhatsApp']) {
     const btn = page.locator('.mmenu .mfoot a', { hasText: name });
     await expect(btn).toBeVisible();
     expect(parseFloat(await btn.evaluate((el) => getComputedStyle(el).fontSize))).toBeLessThanOrEqual(13);
@@ -170,23 +174,24 @@ test('tablet: the phone menu\'s buttons are the size they are on phones', async 
   await page.setViewportSize({ width: 900, height: 1100 });
   await page.goto('/about');
   await page.locator('#burger').click();
-  for (const name of ['Request a sample', 'WhatsApp']) {
+  for (const name of ['Request a sample', 'Book a call', 'WhatsApp']) {
     const btn = page.locator('.mmenu .mfoot a', { hasText: name });
     await expect(btn).toBeVisible();
-    expect(await btn.evaluate((el) => getComputedStyle(el).fontSize)).toBe('12px');
+    expect(await btn.evaluate((el) => getComputedStyle(el).fontSize)).toBe('13px');
     expect((await btn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
 
 test('phone: the bottom bar steps aside while a field is typed in', async ({ page }, info) => {
   test.skip(!isPhone(info), 'phone only');
-  await page.goto('/contact');
+  // on the request, whose bar stays beside its form (Contact's and Track's steps aside for the whole form, below)
+  await page.goto('/request-a-sample');
   await expect(page.locator('#mbar')).toHaveClass(/show/);
   const below = () => page.locator('#mbar').evaluate((el) => el.getBoundingClientRect().top >= innerHeight);
-  await page.locator('#cName').focus();
+  await page.locator('#fBrand').focus();
   await expect(page.locator('#mbar')).toHaveClass(/typing/);
   await expect.poll(below).toBe(true);
-  await page.locator('#cName').blur();
+  await page.locator('#fBrand').blur();
   await expect(page.locator('#mbar')).not.toHaveClass(/typing/);
   await expect.poll(below).toBe(false);
 });
@@ -211,9 +216,10 @@ test('phone: the bottom bar comes back on the next page when a field had the foc
 // sideways, so it would be cut off rather than scroll). Runs once, from the 390 project.
 test('phone: nothing runs off the side at 360 wide, on any page', async ({ browser }, info) => {
   test.skip(info.project.name !== 'phone-390', 'once, on the phone project');
-  test.setTimeout(240_000);
+  test.setTimeout(480_000);
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-  const routes = ['/', '/how-it-works', '/what-we-make', '/about', '/request-a-sample', '/track', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path), '/no-such-page'];
+  const english = [...EVERY.map((p) => p.route), ...LANDINGS.map((l) => l.path), '/no-such-page'];
+  const routes = [...english, ...english.map((p) => (p === '/' ? '/ar' : `/ar${p}`))];
   for (const route of routes) {
     const page = await ctx.newPage();
     await mockBackend(page);
@@ -396,15 +402,56 @@ test('home: without three.js the flat mark draws itself instead', async ({ page 
   await expect(page.locator('.hero svg.heromark')).toBeVisible();
 });
 
-test('home: portal demo approves and resets', async ({ page }) => {
+test('track: the demo order waits at its sample, and approving it moves it to production', async ({ page }) => {
+  await page.goto('/track');
+  const demo = page.locator('#tDemo'), stage = (i: number) => page.locator('#dLog li').nth(i);
+  await expect(demo.locator('#dNum')).toHaveText('Build');
+  await expect(demo.locator('#dSub')).toHaveText('Sample');
+  await expect(stage(4)).toHaveClass(/now/);
+  // its dates are recent ones, whatever the day
+  await expect(stage(0).locator('.td-d')).toHaveText(/^\d{1,2} \w{3}$|^\w{3} \d{1,2}$/);
+  // asking for changes says what happens, and moves nothing
+  await clickStill(page.locator('#dChanges'));
+  await expect(page.locator('#dP')).toHaveText('Here you write what to change, and the sample goes back to the table.');
+  await expect(stage(4)).toHaveClass(/now/);
+  await clickStill(page.locator('#dApprove'));
+  await expect(page.locator('#dH')).toHaveText('Approved. Bulk is cut against it.');
+  await expect(page.locator('#dH')).toBeFocused();
+  await expect(page.locator('#dSub')).toHaveText('Production');
+  await expect(stage(4).locator('.st')).toHaveText('Approved');
+  await expect(stage(5)).toHaveClass(/now/);
+  await expect(page.locator('#dBtns')).toBeHidden();
+});
+
+test('how it works: where you are on the circle opens the page that starts it there', async ({ page }) => {
+  await page.goto('/how-it-works');
+  const doors = page.locator('.door');
+  await expect(doors.locator('b')).toHaveText(['I have an idea.', 'I have a sample or a tech pack.', 'I have the product.']);
+  expect(await doors.evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/design-your-sample', '/request-a-sample', '/book-a-call']);
+  // or the demo order, further down
+  await clickStill(page.locator('.door-or a'));
+  await expect.poll(() => page.evaluate(() => Math.round(document.getElementById('yo')!.getBoundingClientRect().top)), { timeout: 6000 }).toBeLessThan(120);
+});
+
+test('home: Design your sample opens on the piece you pick', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#pApprove').click();
-  await expect(page.locator('#pStamp')).toHaveClass(/show/);
-  await expect(page.locator('#pChipT')).toHaveText('Approved');
-  await expect(page.locator('#pLog')).toContainText('Sample 03 approved');
-  await page.locator('#pApprove').click();
-  await expect(page.locator('#pChipT')).toHaveText('Awaiting approval');
-  await expect(page.locator('#pLog')).toBeHidden();
+  await expect(page.locator('.dysband-pcs a')).toHaveCount(5);
+  await clickStill(page.locator('.dysband-pcs a', { hasText: 'Hoodie' }));
+  await page.waitForURL('**/design-your-sample?piece=hoodie');
+  await expect(page.locator('[data-piece="hoodie"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('fabrics: every swatch is a picture that loads, and a fabric opens the builder on its piece', async ({ page }) => {
+  await page.goto('/fabrics');
+  await expect(page.locator('.fab-c')).toHaveCount(FABRICS.length);
+  await expect(page.locator('.fab-sw .imp')).toHaveCount(FABRICS.filter((f) => isImported(f.n)).length);
+  await expect(page.locator('#washes li')).toHaveCount(WASHES.length + DYES.length);
+  // all of them, the ones further down too
+  await page.evaluate(() => document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }));
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLImageElement>('.lib img')].filter((i) => !i.naturalWidth).map((i) => i.src))).toEqual([]);
+  await clickStill(page.locator('.fab-c', { hasText: 'Pique' }).locator('a'));
+  await page.waitForURL('**/design-your-sample?piece=polo');
+  await expect(page.locator('[data-piece="polo"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('how it works: the sample gate holds production until you approve', async ({ page }, info) => {
@@ -528,24 +575,24 @@ test('how it works: your demo choices carry over to the sample request', async (
 });
 
 test('request a sample: back and forward keep a pick changed after arriving', async ({ page }, info) => {
-  await page.goto('/');
-  await page.locator('.who-card a', { hasText: 'Move production to us' }).click();
+  await page.goto('/what-we-make');
+  await clickStill(page.locator('#cat-hoodies a', { hasText: 'Request a sample' }));
   await page.waitForURL((u) => u.pathname === '/request-a-sample');
-  await expect(page.locator('.q[data-k="path"] .opt', { hasText: 'Scaling' })).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('.q[data-k="path"] .opt', { hasText: 'Starting' }).click();
-  await expect(page.locator('.q[data-k="path"] .opt', { hasText: 'Starting' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.q[data-k="product"] .opt', { hasText: 'Hoodies' })).toHaveAttribute('aria-pressed', 'true');
+  await clickStill(page.locator('.q[data-k="product"] .opt', { hasText: 'Tees' }));
+  await expect(page.locator('.q[data-k="product"] .opt', { hasText: 'Tees' })).toHaveAttribute('aria-pressed', 'true');
   await openNav(page, '/about', isPhone(info));
   await page.waitForURL('**/about');
   await page.goBack();
   await page.waitForURL((u) => u.pathname === '/request-a-sample');
-  await expect(page.locator('.q[data-k="path"] .opt', { hasText: 'Starting' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.q[data-k="product"] .opt', { hasText: 'Tees' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('home and what we make: buttons start the request with the right pick', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('.who-card a', { hasText: 'Move production to us' }).click();
+test('services and what we make: a category starts the request with its product picked', async ({ page }) => {
+  await page.goto('/services');
+  await clickStill(page.locator('#cat-hoodies .mfoot a').first());
   await page.waitForURL((u) => u.pathname === '/request-a-sample');
-  await expect(page.locator('.q[data-k="path"] .opt', { hasText: 'Scaling' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.q[data-k="product"] .opt', { hasText: 'Hoodies' })).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/what-we-make');
   await page.locator('#cat-denim a', { hasText: 'Request a sample' }).click();
   await page.waitForURL((u) => u.pathname === '/request-a-sample');
@@ -805,7 +852,7 @@ test('track: the code can be sent again after a minute, and WhatsApp is there fo
   const help = page.locator('#tHelp');
   await expect(help).toBeVisible();
   await expect(help).toHaveAttribute('target', '_blank');
-  expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe("Hi Full Circle, I can't sign in to Track (laila@demo.test).");
+  expect(decodeURIComponent((await help.getAttribute('href'))!.split('text=')[1])).toBe('أهلاً Full Circle، مش عارف أدخل على صفحة متابعة الطلب (laila@demo.test).');
   // the clock jumps a minute on (setSystemTime, not fastForward, whose jump a busy machine can lose)
   await page.clock.setSystemTime(Date.now() + 61_000);
   await expect(resend).toHaveText('Resend code');
@@ -1177,17 +1224,20 @@ test.describe('pages you come back to (the prototype was one document)', () => {
     const fact = page.locator('.facts > div').first();
     await fact.scrollIntoViewIfNeeded();
     await expect(fact).toHaveClass(/rv in/);
-    await page.locator('#faqList summary').nth(1).click();
-    await expect(page.locator('#faqList details').nth(1)).toHaveAttribute('open', '');
     if (isPhone(info)) await page.locator('#makeGrid').evaluate((r) => { r.scrollLeft = 300; });
     await page.waitForTimeout(300);
     await openNav(page, '/contact', isPhone(info));
     await page.waitForURL('**/contact');
+    await clickStill(page.locator('#faqList summary').nth(1));
+    await expect(page.locator('#faqList details').nth(1)).toHaveAttribute('open', '');
+    await scrollToY(page, 0);
     await page.locator('header a.word').click();
     await page.waitForURL((u) => u.pathname === '/');
     await expect(fact).toHaveClass(/rv in/);
-    await expect(page.locator('#faqList details').nth(1)).toHaveAttribute('open', '');
     if (isPhone(info)) expect(await page.locator('#makeGrid').evaluate((r) => r.scrollLeft)).toBeGreaterThan(150);
+    await page.goBack();
+    await page.waitForURL('**/contact');
+    await expect(page.locator('#faqList details').nth(1)).toHaveAttribute('open', '');
   });
 
   test('the demo count-up finishes even if you leave mid-way', async ({ page }, info) => {
@@ -1244,10 +1294,10 @@ test('request and track: errors and a pending photo survive a trip to another pa
 
 test('links back to the page you are on: from an anchor, and on Home, go to the top', async ({ page }, info) => {
   await page.goto('/');
-  await page.locator('#makeGrid a.cat').nth(3).click();
-  await page.waitForURL('**/what-we-make#cat-shirts');
+  await clickStill(page.locator('#makeGrid a.cat').nth(3));
+  await page.waitForURL('**/services#cat-shirts');
   await expect.poll(() => page.evaluate(() => scrollY), { timeout: 4000 }).toBeGreaterThan(300);
-  await page.locator('footer a[href="/what-we-make"]').click();
+  await page.locator('footer a[href="/services"]').click();
   await expect.poll(() => page.evaluate(() => scrollY), { timeout: 10_000 }).toBeLessThan(5);
   expect(new URL(page.url()).hash).toBe('');
   await expect(page.locator('#wipe')).toHaveClass(/^wipe$/);
@@ -1438,14 +1488,11 @@ test.describe('accessibility', () => {
     await expect(page.locator('#yoRail [aria-current]')).toHaveCount(1);
   });
 
-  test('home: the portal demo\'s stamp is silent until the sample is approved, and its log is read out', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.locator('#pLog')).toHaveAttribute('role', 'log');
-    await clickStill(page.locator('#pApprove'));
-    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'false');
-    await clickStill(page.locator('#pApprove'));
-    await expect(page.locator('#pStamp')).toHaveAttribute('aria-hidden', 'true');
+  test('track: what the demo order\'s buttons change is read out', async ({ page }) => {
+    await page.goto('/track');
+    await expect(page.locator('#dP')).toHaveAttribute('aria-live', 'polite');
+    // the circle beside it says the same in a picture, so it stays out of a screen reader's way
+    await expect(page.locator('#tDemo .op-ring')).toHaveAttribute('aria-hidden', 'true');
   });
 
   test('phone: small links and buttons answer a finger within 44px', async ({ page }, info) => {
@@ -1540,12 +1587,11 @@ test.describe('approved changes', () => {
   test('search titles, and every photo on Home described', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle('Full Circle / Clothing manufacturer in Cairo, Egypt');
-    await expect(page.locator('.promise .ph img').first()).toHaveAttribute('alt', /black hoodie sample/);
-    // the hero, Starting and Scaling, and the six categories (5 Dec 2026)
+    await expect(page.locator('.pf-pics img').first()).toHaveAttribute('alt', /black hoodie sample/);
+    // the hero, the photo of each part behind the mark, the two in the proof and the six categories (5 Dec 2026)
     await expect(page.locator('.hero .bgimg img')).toHaveAttribute('alt', /FULL CIRCLE sign/);
-    for (const img of await page.locator('.who-card .bgimg img').all()) await expect(img).toHaveAttribute('alt', /cutting table/);
     await expect(page.locator('#makeGrid img')).toHaveCount(6);
-    for (const img of await page.locator('#makeGrid img').all()) expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(20);
+    for (const img of await page.locator('.hbgs img, .pf-pics img, #makeGrid img').all()) expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(20);
     await page.goto('/what-we-make');
     await expect(page.locator('#cat-denim img')).toHaveAttribute('alt', /washed wide-leg jeans/);
   });
@@ -1575,16 +1621,22 @@ test.describe('approved changes', () => {
     expect(org.hasOfferCatalog.itemListElement.map((c: any) => c.name)).toEqual(['Design', 'Build', 'Launch']);
     expect(org.hasOfferCatalog.itemListElement.flatMap((c: any) => c.itemListElement.map((o: any) => o.itemOffered.name))).toEqual(SERVICES.map((s) => s.n));
     expect(org.hasOfferCatalog.itemListElement[2].itemListElement[3].url).toBe('https://fullcircle-co.com/services#svc-store');
-    // the FAQ, as the page shows it
-    const faq = graph.find((n: any) => n['@type'] === 'FAQPage');
-    const shown = await page.locator('#faqList details').evaluateAll((ds) => ds.map((d) => [d.querySelector('h3')!.textContent, d.querySelector('.ans')!.textContent]));
-    expect(faq.mainEntity.map((q: any) => [q.name, q.acceptedAnswer.text])).toEqual(shown);
+    expect(graph.some((n: any) => n['@type'] === 'FAQPage')).toBe(false);
     expect(await head('link[rel=canonical]', 'href')).toBe('https://fullcircle-co.com/');
+    // both languages name each other (26 Dec 2026), and English is the one for everybody else
+    expect(await page.locator('head link[rel=alternate][hreflang]').evaluateAll((ls) => ls.map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')])))
+      .toEqual([['en', 'https://fullcircle-co.com/'], ['ar', 'https://fullcircle-co.com/ar'], ['x-default', 'https://fullcircle-co.com/']]);
     // moving to another page without a reload swaps them too
     await clickStill(page.locator('footer a[href="/about"]').first());
     await page.waitForURL('**/about');
     await expect.poll(() => head('link[rel=canonical]', 'href')).toBe('https://fullcircle-co.com/about');
     await expect.poll(async () => (await ld()).some((n: any) => n['@type'] === 'AboutPage')).toBe(true);
+    // the FAQ is on Contact (7 Dec 2026), as the page shows it
+    await page.goto('/contact');
+    const faq = (await ld()).find((n: any) => n['@type'] === 'FAQPage');
+    const shown = await page.locator('#faqList details').evaluateAll((ds) => ds.map((d) => [d.querySelector('h3')!.textContent, d.querySelector('.ans')!.textContent]));
+    expect(shown).toEqual(FAQ);
+    expect(faq.mainEntity.map((q: any) => [q.name, q.acceptedAnswer.text])).toEqual(shown);
     // What we make: the making as a service, one offer per category card, with its minimum
     await page.goto('/what-we-make');
     const service = (await ld()).find((n: any) => n['@type'] === 'Service');
@@ -1598,7 +1650,13 @@ test.describe('approved changes', () => {
     await expect(page.locator('head link[rel=canonical]')).toHaveCount(0);
     // every page in the menu is in the sitemap; the admin is kept out of search
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    for (const p of ['/', '/how-it-works', '/services', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
+    for (const p of ['/', '/how-it-works', '/services', '/design-your-sample', '/fabrics', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) {
+      const ar = `https://fullcircle-co.com${p === '/' ? '/ar' : `/ar${p}`}`;
+      expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
+      expect(sitemap).toContain(`<loc>${ar}</loc>`);
+      // each address names both, twice: once from either language
+      expect(sitemap.split(`hreflang="ar" href="${ar}"/>`)).toHaveLength(3);
+    }
     expect(sitemap).not.toContain('admin');
     // the portal's sign-in is kept out of search (9 Nov 2026), and out of the sitemap
     expect(sitemap).not.toContain('/track<');
@@ -1852,27 +1910,23 @@ test.describe('the forms send to the backend', () => {
   });
 });
 
-test.describe('the services (5 Dec 2026)', () => {
-  test('/services: every service on its part, with what you get, who it is for, its button and WhatsApp', async ({ page }) => {
+test.describe('the services (one page since the simpler site, Dec 2026)', () => {
+  test('/services: every service on its part, with what you get and the request that starts it, then what we make', async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto('/services');
     await expect(page.locator('h1')).toHaveText('Services.');
     await expect(page.locator('.svc-part h2')).toHaveText(ARCS.map((a) => a.n));
     for (const [p, id] of ['design', 'build', 'launch'].entries()) {
-      await expect(page.locator(`#${id} .svc h3`)).toHaveText(SERVICES.filter((s) => s.part === p).map((s) => s.n));
+      await expect(page.locator(`#${id} .svc-row b`)).toHaveText(SERVICES.filter((s) => s.part === p).map((s) => s.n));
     }
     for (const s of SERVICES) {
-      const card = page.locator(`#svc-${s.key}`);
-      await expect(card.locator('.line')).toHaveText(s.get);
-      await expect(card.locator('.for')).toHaveText(`For${s.who}`);
-      await expect(card.locator('.btn-red')).toHaveText(s.cta);
-      await expect(card.locator('.btn-red')).toHaveAttribute('href', `/request-a-sample?want=${s.key}`);
-      // WhatsApp opens in Arabic, asking about this service
-      expect(decodeURIComponent((await card.locator('.btn-line').getAttribute('href'))!)).toBe(`https://wa.me/201011435406?text=${WA_HELLO} وعايز أعرف عن ${s.wa}.`);
+      const row = page.locator(`#svc-${s.key}`);
+      await expect(row.locator('.t > span')).toHaveText(s.get);
+      await expect(row.locator('.go')).toContainText(s.cta);
+      await expect(row).toHaveAttribute('href', `/request-a-sample?want=${s.key}`);
     }
-    // a photo still to come is never shown marked outside a preview build: the card goes without it
+    await expect(page.locator('.svc-make .mcat h3')).toHaveText(MAKE.map((m) => m.n));
     await expect(page.locator('.wait')).toHaveCount(0);
-    await expect(page.locator('.svc.bare')).toHaveCount(SERVICES.filter((s) => s.asset).length);
     // the page in the header, and every service on the business's catalog for search engines
     await expect(page.locator('.nav a[aria-current="page"]')).toHaveText('Services');
     const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
@@ -1883,10 +1937,10 @@ test.describe('the services (5 Dec 2026)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a service\'s button opens the request with what it picks, and it goes with the request', async ({ page }) => {
+  test('a service opens the request with what it picks, and it goes with the request', async ({ page }) => {
     const sent = await mockBackend(page);
     await page.goto('/services');
-    await clickStill(page.locator('#svc-brand .btn-red'));
+    await clickStill(page.locator('#svc-brand'));
     await expect(page).toHaveURL(/\/request-a-sample\?want=brand$/);
     await expect(page.locator('#opts-path .opt[aria-pressed="true"]')).toHaveText('Starting');
     await expect(page.locator('#opts-also .opt[aria-pressed="true"]')).toHaveText(['Branding']);
@@ -1910,15 +1964,13 @@ test.describe('the services (5 Dec 2026)', () => {
     await expect(page.locator('#qs .opt[aria-pressed="true"]')).toHaveCount(0);
   });
 
-  test('Home: under the two paths, every service on its part, each a link to its card', async ({ page }) => {
+  test('Home: eleven jobs on the three parts, and a link to every service', async ({ page }) => {
     await page.goto('/');
-    const strip = page.locator('.svc-strip');
-    await expect(strip.locator('b')).toHaveText(ARCS.map((a) => a.n));
-    await expect(strip.locator('li a')).toHaveText(SERVICES.map((s) => s.n));
-    await expect(strip.locator('.linkline')).toHaveAttribute('href', '/services');
-    await expect(page.locator('#whoRow .who-card').first().locator('.btn-red')).toHaveText('Start a brand');
-    await strip.locator('li a', { hasText: 'Online store' }).click();
-    await expect(page).toHaveURL(/\/services#svc-store$/);
+    expect(ARCS.flatMap((a) => a.steps)).toHaveLength(11);
+    await expect(page.locator('#h-how h2')).toHaveText('Eleven jobs. One circle.');
+    await expect(page.locator('#steps .chips li')).toHaveText(ARCS.flatMap((a) => a.steps));
+    await expect(page.locator('.howlinks a')).toHaveText(['All services', 'The full process']);
+    await page.goto('/services#svc-store');
     await expect(page.locator('#svc-store')).toBeInViewport();
   });
 });

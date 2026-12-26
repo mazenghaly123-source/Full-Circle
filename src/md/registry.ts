@@ -161,7 +161,7 @@ const ROUTE_LIST: MarkdownRoute[] = [
       `${b('Design your sample.')} Build the piece from the fabric up. You get its spec sheet, and it goes to us as your sample request. No account needed.`,
       h2(STEPS[0].q),
       table(['Piece', 'Minimum'], PIECES.map((p) => [p.n, p.perColour ? `From ${p.min} / colour` : `From ${p.min} pcs`])),
-      h2('Then, step by step'),
+      h2('The steps'),
       ordered(STEPS.slice(1).map((s) => s.q)),
       link('Start designing', abs(site, ROUTES.design)),
     ],

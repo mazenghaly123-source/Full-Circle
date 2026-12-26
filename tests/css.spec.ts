@@ -52,7 +52,8 @@ test('built CSS keeps every rule of the source CSS', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'not viewport-dependent; run once');
   const source = readFileSync('src/styles/global.css', 'utf8');
   const dir = `${process.env.OUT_DIR ?? 'dist'}/_astro/`;
-  const builtFile = readdirSync(dir).find((f) => f.endsWith('.css'));
+  // the English pages' own; the Arabic ones' (ar.*.css) is made from the same source, mirrored
+  const builtFile = readdirSync(dir).find((f) => /^global\..+\.css$/.test(f));
   expect(builtFile, 'built stylesheet').toBeTruthy();
   const built = readFileSync(dir + builtFile, 'utf8');
   await page.setContent('<!doctype html><body></body>');
@@ -72,4 +73,20 @@ test('built CSS keeps every rule of the source CSS', async ({ page }, info) => {
   const prefixed = (css: string) => (css.match(/-webkit-backdrop-filter\s*:/g) ?? []).length;
   expect(prefixed(built)).toBeGreaterThanOrEqual(prefixed(source));
   expect(prefixed(built)).toBeGreaterThanOrEqual((built.match(/[^-]backdrop-filter\s*:/g) ?? []).length);
+});
+
+// The Arabic stylesheet is this one mirrored, then src/styles/ar.css (scripts/arabic-css.mjs): no rule may get lost on
+// the way, and what stands on the left must stand on the right.
+test('the Arabic stylesheet has every rule of the English one, mirrored', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'not viewport-dependent; run once');
+  const dir = `${process.env.OUT_DIR ?? 'dist'}/_astro/`, file = (n: string) => readFileSync(dir + readdirSync(dir).find((f) => f.startsWith(`${n}.`) && f.endsWith('.css')), 'utf8');
+  await page.setContent('<!doctype html><body></body>');
+  const en: Rules = await collect(page, file('global')), ar: Rules = await collect(page, file('ar'));
+  expect(Object.keys(en).filter((sel) => !ar[sel])).toEqual([]);
+  // a rule with a side: the header menu's thread under a link, the FAQ's answer
+  expect(en['.faq .ans']['margin-left']).toBe('58px');
+  expect(ar['.faq .ans']['margin-right']).toBe('58px');
+  expect(ar['.faq .ans']['margin-left']).not.toBe('58px');
+  // the figures that turn or follow the pointer keep their side (marked rtl:ignore in global.css)
+  expect(ar['.cur']).toEqual(en['.cur']);
 });

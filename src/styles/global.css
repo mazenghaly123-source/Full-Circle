@@ -1926,6 +1926,8 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .fab-sw{position:relative;aspect-ratio:4/3;overflow:hidden}
 .fab-sw img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--ease)}
 .fab-c:hover .fab-sw img{transform:scale(1.12)}
+.fab-sw .ph{position:absolute;inset:0;border:0;border-radius:0}
+.lib-row .ph.sq{aspect-ratio:1}
 .fab-sw .imp{position:absolute;top:12px;inset-inline-start:12px;padding:5px 9px;border-radius:var(--r-s);background:rgba(17,17,15,.78);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
 .fab-b{display:grid;gap:10px;align-content:start;justify-items:start;padding:clamp(14px,1.6vw,22px)}
 .fab-b h3{font-size:clamp(25px,2vw,32px);line-height:.95;margin:0}

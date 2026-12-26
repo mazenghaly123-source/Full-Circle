@@ -8,10 +8,11 @@
 <title>Your Full Circle code</title>
 </head>
 <!-- The sign-in code email (Supabase Auth's "Magic link" template; the portal and /admin both use it).
-     Paste it into Authentication → Emails → Magic link. Table layout and inline styles, so it holds up in
+     Paste it into Authentication → Emails → Magic link. Auth sends one template whatever the page's language, so it
+     says everything twice: English above the code, Arabic under it. Table layout and inline styles, so it holds up in
      Gmail, Outlook and Apple Mail; the logo is served from the site (public/email/). -->
 <body style="margin:0;padding:0;background:#11110F;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#11110F;">Your Full Circle code: {{ .Token }}. It works for 10 minutes.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#11110F;">{{ .Token }} / Your Full Circle code, for 10 minutes. كود الدخول إلى Full Circle، لمدة 10 دقائق.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#11110F;">
   <tr>
     <td align="center" style="padding:40px 16px 48px;">
@@ -33,7 +34,7 @@
                 <td style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;line-height:30px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#E8E2D8;padding-bottom:12px;">Your Full Circle code</td>
               </tr>
               <tr>
-                <td style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#D8D0C3;padding-bottom:26px;">Enter it on the sign-in page to continue.</td>
+                <td style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#D8D0C3;padding-bottom:26px;">Enter it on the sign-in page. It works for 10 minutes, and only once.</td>
               </tr>
               <tr>
                 <td align="center" style="background:#11110F;border:1px solid #3A3934;border-radius:12px;padding:24px 12px;">
@@ -41,13 +42,19 @@
                 </td>
               </tr>
               <tr>
-                <td style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#A39C90;padding-top:16px;">It works for 10 minutes, and only once.</td>
+                <td dir="rtl" align="right" lang="ar" style="font-family:'Segoe UI',Tahoma,'Geeza Pro',Arial,sans-serif;font-size:22px;line-height:34px;font-weight:700;color:#E8E2D8;padding-top:26px;">كود الدخول إلى Full Circle</td>
+              </tr>
+              <tr>
+                <td dir="rtl" align="right" lang="ar" style="font-family:'Segoe UI',Tahoma,'Geeza Pro',Arial,sans-serif;font-size:15px;line-height:26px;color:#D8D0C3;padding-top:4px;">اكتبه في صفحة الدخول. يعمل لمدة 10 دقائق، ولمرة واحدة فقط.</td>
               </tr>
               <tr>
                 <td style="padding-top:28px;"><div style="height:1px;line-height:1px;background:#2E2D29;">&nbsp;</div></td>
               </tr>
               <tr>
                 <td style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#A39C90;padding-top:20px;">Did not ask for it? Ignore this email. Nobody can sign in without the code.</td>
+              </tr>
+              <tr>
+                <td dir="rtl" align="right" lang="ar" style="font-family:'Segoe UI',Tahoma,'Geeza Pro',Arial,sans-serif;font-size:13px;line-height:22px;color:#A39C90;padding-top:8px;">لم تطلبه؟ تجاهل هذه الرسالة، فلا أحد يدخل من غير الكود.</td>
               </tr>
             </table>
           </td>

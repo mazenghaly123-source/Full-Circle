@@ -1,4 +1,4 @@
-# Handoff (30 Oct 2026, How it works and delete_order updated 7 Nov, improvement rounds 21 Dec)
+# Handoff (30 Oct 2026, improvement rounds 21 Dec, the new version in two languages 26 Dec)
 
 For a new Claude session that has none of the earlier chat history (Mazen may continue from another
 Claude account). Read this first, then [CLAUDE.md](../CLAUDE.md), [production-plan.md](./production-plan.md)
@@ -19,6 +19,43 @@ suites through a local config that is never committed (`pw.local.config.ts`, lis
 `import base from './playwright.config'; export default { ...base, use: { ...base.use, launchOptions: { ...base.use?.launchOptions, executablePath: '/opt/pw-browsers/chromium' } } };`
 then `npx playwright test -c pw.local.config.ts …`. For `scripts/test-db-local.sh`, first run
 `apt-get install -y postgresql-16-pgtap`.
+
+## The new version, in English and Arabic (26 Dec 2026)
+
+Mazen asked for one big step while credits were left, and approved this one: release the simpler site, Design your
+sample and the whole site in Arabic together. It is on **`claude/v2-english-arabic`**, not in `main`: he sees the
+preview first. Fares (through Mazen): "we make everything, put everything on the site, nothing is missing here".
+Mazen: the Arabic must be real and premium, not an AI's.
+
+What is in it:
+- The simpler site (Services as one page, Home cut to one line of thought, the doors on How it works, Track's demo
+  order) merged with the improvement rounds below.
+- **Design your sample** with 14 pieces and everything the factory makes; its spec sheet is saved with the request,
+  shown in `/admin`, in the emails and on Track (`_shared/sample.ts` checks it on the server).
+- **Fabrics**: every fabric, wash, trim and logo method. The swatches are drawn (`/swatch/*.svg`), each replaced by
+  a photo once one is registered ([placeholders.md](./placeholders.md)).
+- **Arabic at `/ar`**, every public page, the forms, their answers, the emails and the calendar invites. How it works
+  in the code: CLAUDE.md, *Site code*, "Two languages". `/admin` stays in English and shows the request's language.
+- The markdown versions, `llms.txt`, the sitemap (both languages, hreflang) and the share card (`og-ar.jpg`) follow.
+
+**To go live, in this order** (nothing below has been done; the first two touch the live project, so they need Mazen's
+word):
+1. Migrations: `20261205183000_brand_optional` and `20261226150000_design_and_language` (they only add) through the
+   MCP; `20261109200000_bookings_retention` holds a DELETE, so Mazen runs it in the SQL editor (any time before Nov 2027).
+2. Redeploy `submit-request`, `submit-contact`, `book-call` and `notify` with every `_shared/*.ts` file (`ar.ts` and
+   `sample.ts` are new), `verify_jwt: false`. The new functions answer the live site's requests too, so this comes
+   before the merge; a request with a design would be refused by the old ones.
+3. Merge to `main`.
+4. In the Supabase dashboard, paste `supabase/templates/sign-in-code.html` again: the code email is now in both
+   languages (Auth sends one template, whatever the page's language).
+
+New gotchas:
+- **A missing Arabic line stops the build** and names it. `ARABIC_DRAFT=1 npx astro build` writes them all to
+  `ar-missing.json` instead. What shows only on Cloudflare's branch previews (`src/data/pending.ts`) needs its Arabic too:
+  check with `WORKERS_CI=1 WORKERS_CI_BRANCH=x npx astro build --outDir /tmp/preview`.
+- **`tests/css.spec.ts` compares `global.css` with the built file:** the build now has three stylesheets (`global.*`,
+  `ar.*`, `admin.*`).
+- The Arabic share card is drawn by `node scripts/og-image.mjs ar` (`CHROMIUM=/opt/pw-browsers/chromium` in a cloud session).
 
 ## Improvement rounds (21 Dec 2026)
 
@@ -77,6 +114,7 @@ New gotchas:
 
 | Branch | Holds | State |
 |---|---|---|
+| `claude/v2-english-arabic` | The new version in two languages (26 Dec), with the improvement rounds of 21 Dec in it | Waiting for Mazen's OK on the preview |
 | `main` | **Everything:** phases 1–4, phase 5's search and sharing, WhatsApp from the system number, the redesign (see *In progress*) and the designed emails | Live |
 | `claude/practical-gauss-hadquv` | The working branch (29–30 Oct): the Turnstile site key (PR #24), the garment figure (PRs #25, #26), keeping Supabase awake (PR #27) | PR #27 open when this was written; restart it from `main` for new work once merged |
 | `claude/tender-rubin-ahjc3t` | Design, Build, Launch on Home (PR #22), the request form's quantity (PR #23) | Merged to `main`, safe to delete |

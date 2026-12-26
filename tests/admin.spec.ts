@@ -90,6 +90,36 @@ test('admin: the inbox, marking replied, and converting a request into an order'
   expect(requests[0].status).toBe('converted');
 });
 
+test('admin: a design sent from the Arabic site shows whole in the inbox, and becomes the order\'s specs', async ({ page }) => {
+  const { calls, requests, orders } = await mockAdmin(page);
+  const picks = { fit: 'Oversized', logo: 'Screen print', place: 'Back', label: 'Woven label', fabric: 'French terry', cord: 'No cord' };
+  requests.push({
+    id: 9, code: 'FC-2512', path: 'Starting', product: 'Hoodies', qty: '60–150', have: null, brand: null, contact: 'lina@brand.test', contact_channel: 'email', email: 'lina@brand.test', whatsapp: null,
+    note: null, status: 'new', source: {}, also: ['Product photos'], lang: 'ar', created_at: new Date().toISOString(), orders: [],
+    sample: { pieces: [{ piece: 'Hoodie', picks, colours: [{ n: 'Bone', qty: 80 }, { n: 'Navy', qty: 40 }] }], pack: 'Branded box', ship: ['Egypt', 'Gulf'] },
+  });
+  await page.goto('/admin#/inbox/r/9');
+  await signInAdmin(page);
+  const box = page.locator('#detail');
+  await expect(box).toContainText('FC-2512');
+  for (const line of ['Fit: Oversized', 'Your logo: Screen print / Back', 'Fabric: French terry', 'Colour: Bone × 80 + Navy × 40', 'Total: 120 pcs', 'Branded box', 'Egypt, Gulf', 'Arabic site: reply in Arabic']) await expect(box, line).toContainText(line);
+  await page.getByRole('button', { name: 'Convert to order' }).click();
+  const dlg = page.getByRole('dialog');
+  // named by its piece, with the quantity and the fabric already in
+  await expect(dlg.locator('[name=name]')).toHaveValue('Hoodie');
+  await expect(dlg.locator('[name=qty]')).toHaveValue('120');
+  await expect(dlg.locator('[name=fabric]')).toHaveValue('French terry');
+  await dlg.locator('[name=brand]').fill('Lina');
+  await dlg.locator('[name=person]').fill('Lina');
+  await dlg.getByRole('button', { name: 'Open the order' }).click();
+  await page.waitForURL(/#\/order\/\d+$/);
+  const specs = calls.find((c) => c.fn === 'order_specs' && c.method === 'POST')!.body.map((r: any) => [r.key, r.value]);
+  expect(specs).toContainEqual(['Fit', 'Oversized']);
+  expect(specs).toContainEqual(['Colour', 'Bone × 80 + Navy × 40']);
+  expect(specs.at(-1)).toEqual(['Pieces', '120']);
+  expect(orders[0].order_specs).toHaveLength(specs.length);
+});
+
 test('admin: an order shows what else its request asked for (the services picked under "Also want")', async ({ page }) => {
   await mockAdmin(page);
   await page.goto('/admin#/order/4');

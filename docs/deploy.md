@@ -48,7 +48,8 @@ The site then answers on `full-circle.<your-subdomain>.workers.dev`.
 ## Backend (Supabase)
 
 The request and contact forms post to two Edge Functions on Supabase (`supabase/functions/`), which
-save to the database and email the team. Two more serve the portal and the admin: `invite` (staff add
+save to the database and email the team; a third, `book-call`, keeps the calendar of Book a call. All three answer in the
+language of the page (English or Arabic). Two more serve the portal and the admin: `invite` (staff add
 a person to a client or to the team, who is emailed where to sign in) and `notify` (sends the queued
 messages about orders). There is one project, **full-circle-staging**
 (Frankfurt, free plan), and since 30 Oct 2026 it holds the real requests (Mazen: the free plan for the
@@ -83,7 +84,7 @@ so the free plan never pauses it for inactivity.
    ([whatsapp.md](./whatsapp.md)).
 
 With the Supabase CLI (`npx supabase@2.121.0`, signed in): `link --project-ref <ref>`, then
-`db push` for the migrations and `functions deploy submit-request submit-contact invite notify send-sms whatsapp-webhook --no-verify-jwt`.
+`db push` for the migrations and `functions deploy submit-request submit-contact book-call invite notify send-sms whatsapp-webhook --no-verify-jwt`.
 
 **On your computer** (needs Docker): `npx supabase@2.121.0 start` runs the whole backend locally and
 `npx supabase@2.121.0 test db` runs the database access tests. Without Docker,

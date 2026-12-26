@@ -34,15 +34,21 @@ for (const r of listMarkdownRoutes()) {
   });
 }
 
-test('every page names its markdown and a summary for agents; Home describes the business, the site, the page and its FAQ', async ({ page }) => {
+test('every page names its markdown and a summary for agents; Home describes the business, the site and the page, Contact its FAQ', async ({ page }) => {
   for (const r of listMarkdownRoutes()) {
     await page.goto(r.path);
     await expect(page.locator('head link[rel=alternate][type="text/markdown"]')).toHaveAttribute('href', `https://fullcircle-co.com/${mdFile(r.path)}.md`);
     await expect(page.locator('head meta[name=ai-summary]')).toHaveAttribute('content', PAGES[r.key].summary ?? PAGES[r.key].description);
   }
-  await page.goto('/');
-  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
-  expect(graph.map((n: { '@type': string | string[] }) => n['@type'])).toEqual([['Organization', 'LocalBusiness'], 'WebSite', 'WebPage', 'FAQPage']);
+  const types = async (path: string) => {
+    await page.goto(path);
+    return JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'].map((n: { '@type': string | string[] }) => n['@type']);
+  };
+  expect(await types('/')).toEqual([['Organization', 'LocalBusiness'], 'WebSite', 'WebPage']);
+  expect(await types('/contact')).toEqual([['Organization', 'LocalBusiness'], 'WebSite', 'ContactPage', 'BreadcrumbList', 'FAQPage']);
+  // an Arabic page has no markdown of its own, and says so by naming none
+  await page.goto('/ar/about');
+  await expect(page.locator('head link[rel=alternate][type="text/markdown"]')).toHaveCount(0);
   await page.goto('/no-such-page');
   await expect(page.locator('head link[rel=alternate][type="text/markdown"]')).toHaveCount(0);
 });

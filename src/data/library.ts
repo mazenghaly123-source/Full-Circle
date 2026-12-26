@@ -160,6 +160,8 @@ const dyeSvg = (n: string) => swatchSvg('jersey', n === 'Pigment dye' ? '#8a6f63
  */
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z]+/g, '-');
 export const swatchHref = (n: string) => `/swatch/${slug(n)}.svg`;
+/** The photo that takes a drawing's place once Mazen has it: fabric-rigid-denim, registered in data/photos.ts. */
+export const swatchSlot = (n: string) => `fabric-${slug(n)}`;
 export const swatchFiles = () => [
   ...FABRICS.map((f) => [f.n, swatchSvg(f.weave, f.hex)]), ...WASHES.map((w) => [w, washSvg(w)]), ...DYES.map((d) => [d, dyeSvg(d)]),
 ].map(([n, svg]) => ({ name: slug(n), svg }));

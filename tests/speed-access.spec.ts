@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** The page features split out of the main script, by the chunk names the build gives them. */
-const SPLIT = /\/_astro\/(request|track|book|contact|demo-order|garment)\.[\w-]+\.js$/;
+const SPLIT = /\/_astro\/(request|track|track-demo|book|contact|demo-order|garment|builder|builder-3d|ar-scripts)\.[\w-]+\.js$/;
 
 /** Every script the page fetches, as it fetches it. */
 function scriptsOf(page: Page) {
@@ -21,7 +21,7 @@ function scriptsOf(page: Page) {
 }
 
 test.describe('loading', () => {
-  test('Home fetches none of the form, Track or How it works scripts; a page opened straight away is ready on load', async ({ page }) => {
+  test('Home fetches none of the other pages\' scripts, nor the Arabic words; a page opened straight away is ready on load', async ({ page }) => {
     const seen = scriptsOf(page);
     await page.goto('/');
     await page.waitForTimeout(1500);

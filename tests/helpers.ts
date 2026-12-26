@@ -3,8 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 import { BRAND_FIELD, NOTICE, REQUEST_ALSO } from '../supabase/functions/_shared/forms';
-import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SERVICES, SITE, STAGES, STAGE_SPLIT, ring, sampleLine, stageLabel } from '../src/data/site';
-import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths, minimark } from '../src/data/mark';
+import { ARCS, CATEGORY_LANDING, FAQ, LANDINGS, MAKE, PLAIN_LINE, SITE, ring, sampleLine } from '../src/data/site';
 import { ICONS, iconSvg, type IconName } from '../src/data/icons';
 import { GOOGLE_BUSINESS_URL, real } from '../src/data/placeholders';
 
@@ -23,9 +22,20 @@ export const PAGES = [
 
 /**
  * Pages rebuilt past the prototype, which the parity suite no longer compares (their behaviour tests hold them):
- * How it works on the three parts, Design, Build and Launch (Mazen approved the mock, 7 Nov 2026).
+ * How it works on the three parts (Mazen approved the mock, 7 Nov 2026), and since the simpler site (Dec 2026) Home
+ * (eleven jobs, Design your sample, the proof) and Track (the demo order).
  */
-export const REBUILT = new Set<string>(['how']);
+export const REBUILT = new Set<string>(['how', 'home', 'track']);
+
+/**
+ * The header, the phone menu and the footer were rebuilt too (Dec 2026: Services and Design your sample, the other
+ * language), so the prototype takes them from the build's own page; parity holds everything between them.
+ */
+export type Chrome = { header: string; footer: string };
+export const chromeOf = (html: string): Chrome => ({
+  header: html.match(/<header class="hdr"[^>]*>([\s\S]*?)<\/header>/)![1],
+  footer: html.match(/<footer class="foot">([\s\S]*?)<\/footer>/)![1],
+});
 
 export const isPhone = (info: TestInfo) => (info.project.use.viewport?.width ?? 1440) <= 760;
 
@@ -94,40 +104,22 @@ const FORM_LINES = { request: NOTICE.request, contact: NOTICE.contact };
 
 /**
  * The redesign (23 Oct 2026): the headline face, which the prototype gets inline (the build serves it
- * through Astro's fonts), the icons as the build draws them, and the words and arcs of How it works.
+ * through Astro's fonts), the icons as the build draws them, and the words the pages took from the data.
  */
 const REDESIGN = {
   font: `data:font/woff2;base64,${readFileSync(resolve('src/assets/fonts/microgramma-d-extended-bold.woff2')).toString('base64')}`,
   icon: Object.fromEntries((Object.keys(ICONS) as IconName[]).map((k) => [k, iconSvg(k)])) as Record<IconName, string>,
   make: MAKE.map((m) => ({ n: m.n, items: m.items, line: m.line, sub: m.sub, samp: sampleLine(m.samp) })),
-  // after the SEO audit (9 Nov 2026): the plain line, the address, the footer's search pages
+  // after the SEO audit (9 Nov 2026): the plain line and the address
   plain: PLAIN_LINE,
   street: SITE.address.street,
   // Contact's Map link, once the Google Business Profile is real (src/data/placeholders.ts)
   map: real(GOOGLE_BUSINESS_URL),
-  tagline: SITE.description,
-  landings: LANDINGS.map((l) => ({ path: l.path, crumb: l.crumb })),
   // What we make's cards that link to their search page (9 Nov 2026), by card
   catLinks: MAKE.map((m) => (CATEGORY_LANDING[m.id] ? LANDINGS.find((l) => l.key === CATEGORY_LANDING[m.id])! : null)).map((l) => (l ? { path: l.path, crumb: l.crumb } : null)),
-  // How it works in three parts, one per arc of the mark (27 Oct 2026), and the hero ring's labels for them
-  arcs: ARCS,
-  arcPaths: markArcPaths(readFileSync(resolve('src/components/sprite.svg'), 'utf8')),
-  arcTurns: MARK_ARCS.map((a) => a.start - ARC_PAD),
-  markC: MARK_C,
   // the request form's question 05 (8 Nov 2026)
   also: REQUEST_ALSO,
-  // Home's tracking demo on the three parts (5 Dec 2026), as it opens: at the sample, in Build
-  rail: {
-    cols: STAGE_SPLIT.map((n) => `${n}fr`).join(' '), stage: stageLabel(5),
-    html: ARCS.map((a, p) => `<div class="${p === 1 ? 'here' : ''}"><div class="segs" style="opacity: ${p > 1 ? '0.45' : '1'};">${STAGES.map((g, k) => ({ g, k })).filter(({ g }) => g.part === p).map(({ k }) => `<i class="${k <= 4 ? 'done' : ''}">${k === 4 ? '<b></b>' : ''}</i>`).join('')}</div><span>${a.n}</span></div>`).join(''),
-  },
-  // the services (5 Dec 2026): Home's strip under the two path cards, and the header's, the phone menu's and the
-  // footer's link to the page
-  svcStrip: (() => {
-    const paths = markArcPaths(readFileSync(resolve('src/components/sprite.svg'), 'utf8'));
-    return '<nav class="svc-strip" aria-labelledby="svcStripH"><div class="svc-strip-h"><h3 class="camp" id="svcStripH">Every service, one team.</h3><p>Take one on its own, or the whole circle.</p><a class="linkline" href="/services">All services</a></div>'
-      + ARCS.map((a, p) => `<div class="svc-strip-p"><div class="t">${minimark(paths, p)}<b>${a.n}</b></div><ul>${SERVICES.filter((x) => x.part === p).map((x) => `<li><a href="/services#svc-${x.key}">${x.n}</a></li>`).join('')}</ul></div>`).join('') + '</nav>';
-  })(),
+  // the hero ring's labels, one per part of the work (27 Oct 2026)
   heroLabels: ARCS.map((a, i) => {
     const [x, y] = ring(200, 200, 186, (i + 0.5) / ARCS.length);
     return { x, y, cls: 'st' + (x > 300 ? ' sr' : x < 100 ? ' sl' : '') + (i < 1 ? ' on' : ''), t: a.n };
@@ -140,8 +132,8 @@ const REDESIGN = {
  * otherwise resize its canvas after the mark is drawn, and the prototype does not redraw on a resize,
  * so the mark would vanish. The markup goes in once the page has loaded.
  */
-export async function approvePrototype(page: Page) {
-  await page.addInitScript(([css, labels, lines, faq, re, brandHint]) => {
+export async function approvePrototype(page: Page, chrome: Chrome) {
+  await page.addInitScript(([css, labels, lines, faq, re, brandHint, chrome]) => {
     document.addEventListener('readystatechange', () => {
       if (document.readyState !== 'interactive') return;
       // last in the document, as the block is last in global.css (the prototype's own styles sit in <body>)
@@ -152,7 +144,6 @@ export async function approvePrototype(page: Page) {
     addEventListener('load', () => {
       // B2: error lines and the red labels become Bone with a red dot
       for (const id of ['err', 'cErr', 'tErr']) { const e = document.getElementById(id)!; e.removeAttribute('style'); e.classList.add('errline'); }
-      for (const e of document.querySelectorAll('.yo-top span[style="color:var(--red)"], #oDecT')) { e.removeAttribute('style'); e.classList.add('need'); }
       // B3: the scrim over the hero
       document.querySelector('.hero > .light')!.insertAdjacentHTML('afterend', '<div class="scrim" aria-hidden="true"></div>');
       // B6: a label above each field
@@ -196,11 +187,7 @@ export async function approvePrototype(page: Page) {
       byText('.make-foot span', 'Minimums per category').remove();
       byText('span.mono', '01 / Within one working day').textContent = '01 / We reply quickly';
       byText('b', 'Sunday – Thursday').textContent = 'Sunday – Thursday / 9:00 – 17:00';
-      // phase 3 (20 Oct 2026): the real portal replaces Track's demo, and its note goes
-      document.querySelector('#tLogin .demo-note')!.remove();
-      // the redesign (23 Oct 2026), on Home: headlines in the logo's face, half the words, icons in their
-      // place. Elements the prototype's scripts already hold (reveal, count-up, the steps' clicks) are
-      // edited in place, never replaced.
+      // the redesign (23 Oct 2026), on Home's hero, for the 3D mark's own test: the rest of Home is rebuilt (REBUILT)
       const home = document.querySelector('[data-page="home"]')!;
       const $h = <T extends Element = HTMLElement>(sel: string) => home.querySelector<T>(sel)!;
       $h('.hero .wrap > div > div.mono.dim').remove();
@@ -214,70 +201,10 @@ export async function approvePrototype(page: Page) {
         if (facts[i][1]) d.querySelector('b')!.textContent = facts[i][1];
         d.insertAdjacentHTML('afterbegin', re.icon[facts[i][0] as keyof typeof re.icon]);
       });
-      const wide = (sel: string) => $h(sel).classList.add('wide');
-      wide('#who .sh h2'); $h('#who .sh p').remove();
-      const who: [string, string, string[], string[]][] = [
-        ['Starting.', 'An idea, no factory yet.', ['design', 'techpack', 'sample'], ['Design', 'Tech pack', 'First samples']],
-        ['Scaling.', 'Selling already. Bulk must match.', ['pattern', 'bulk', 'qc'], ['Pattern review', 'Bulk samples', 'QC every run']],
-      ];
-      home.querySelectorAll('.who-card').forEach((card, i) => {
-        const [h3, line, icons, labels] = who[i];
-        card.querySelector(':scope > .mono.dim')!.remove();
-        const t = card.querySelector('h3')!.parentElement!;
-        t.removeAttribute('style'); t.className = 'who-t';
-        t.innerHTML = `<h3 class="camp">${h3}</h3><p>${line}</p>`;
-        t.insertAdjacentHTML('afterend', `<div class="icrow">${icons.map((k, n) => `<span>${re.icon[k as keyof typeof re.icon]}${labels[n]}</span>`).join('')}</div>`);
-        const cta = card.querySelector('.btn')!.parentElement!;
-        cta.removeAttribute('style'); cta.querySelector('span.mono')!.remove();
-        // "Start a brand" (5 Dec 2026, with the services)
-        if (i === 0) cta.querySelector('.btn')!.textContent = 'Start a brand';
-      });
-      $h('.dots[data-for="whoRow"]').insertAdjacentHTML('afterend', re.svcStrip);
-      wide('#h-make .sh h2'); $h('#h-make .sh p').textContent = 'Denim first. Imported fabrics and trims.';
-      // What we make (24 Oct 2026): a row where the photo you are on grows; no lead card
-      const row = $h('#makeGrid'); row.classList.add('acc');
-      [...row.querySelectorAll('.cat')].forEach((a, i) => {
-        a.querySelector('.cap')!.remove();
-        const h3 = a.querySelector('h3')!; a.querySelector('span.mono')!.remove();
-        a.querySelector('.ph')!.insertAdjacentHTML('afterend', `<span class="num mono">${i === 0 ? 'Our speciality' : String(i + 1).padStart(2, '0')}</span><span class="v" aria-hidden="true">${h3.textContent}</span><div class="t"></div>`);
-        a.querySelector('.t')!.append(h3);
-        h3.insertAdjacentHTML('afterend', `<div class="meta"><span>${re.icon.pieces}${re.make[i].sub}</span><span>${re.icon.clock}${re.make[i].samp}</span></div><span class="go mono">See details</span>`);
-        if (i === 0) a.classList.add('on');
-      });
       // the new knitwear photo (24 Oct 2026) is centred: no crop focus
       document.querySelectorAll<HTMLImageElement>('[data-img="cat-knit"] img').forEach((im) => { im.style.objectPosition = ''; });
-      // phones get the tall versions of the full-width photos (24 Oct 2026)
-      const tallHow = matchMedia('(max-width: 860px)').matches;
+      // phones get the tall version of the hero's photo (24 Oct 2026)
       if (matchMedia('(max-width: 760px)').matches) document.querySelector<HTMLImageElement>('.hero .bgimg img')!.src = 'img/hero-phone.jpg';
-      // How it works: the photo of the part behind the mark, the first one showing at rest
-      $h('#howPin').insertAdjacentHTML('afterbegin', `<div class="hbgs" aria-hidden="true">${re.arcs.map((a, i) => `<div class="bgimg${i === 0 ? ' on' : ''}" data-img="${a.photo}"><img src="img/${a.photo}${tallHow ? '-phone' : ''}.jpg" alt="" class="ok"></div>`).join('')}</div>`);
-      wide('#h-how .sh h2'); $h('#h-how .sh p').textContent = 'Design, build, launch. One team, one circle.';
-      // in three parts, one per arc of the mark, drawn through masks (27 Oct 2026). The prototype's ring stays,
-      // hidden, for its own script, and the steps beyond the third go.
-      const howRing = $h('#h-how .howring'), [cx, cy] = re.markC;
-      howRing.classList.add('arcs'); howRing.querySelector('svg')!.style.display = 'none';
-      howRing.insertAdjacentHTML('beforeend', `<svg viewBox="-6 -6 268.86 274.3"><defs>${re.arcTurns.map((r, i) => `<mask id="howM${i}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="300" height="310"><circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#fff" stroke-width="112" pathLength="360" stroke-dasharray="0 400" transform="rotate(${r} ${cx} ${cy})"></circle></mask>`).join('')}</defs>${re.arcPaths.map((d) => `<path class="trk" d="${d}"></path>`).join('')}${re.arcPaths.map((d, i) => `<path class="arc" mask="url(#howM${i})" d="${d}"></path>`).join('')}</svg><div class="ctr"><span class="num">01 / 03</span><span class="lbl">${re.arcs[0].n}</span><span class="sub">${re.arcs[0].sub}</span></div>`);
-      home.querySelectorAll('#steps .step').forEach((li, i) => {
-        const a = re.arcs[i];
-        if (!a) { li.remove(); return; }
-        li.querySelector('.a')!.textContent = `${a.steps.length} steps`;
-        li.querySelector('.body > div')!.innerHTML = `<p>${a.line}</p><ul class="chips">${a.steps.map((st, k) => `<li${k === a.gate ? ' class="ok"' : ''}>${st}</li>`).join('')}</ul>`;
-        li.querySelector('.t')!.textContent = a.n;
-      });
-      $h('#howNext').textContent = `Next / 02 ${re.arcs[1].n}`;
-      $h('.promise .mono.dim').remove(); wide('.promise h2');
-      const promise = $h('.promise .wrap > div > p'); promise.textContent = 'Every bulk piece is checked against your signed sample.';
-      promise.insertAdjacentHTML('afterend', `<ul class="checks" aria-label="Checked against the sample">${(['chest', 'length', 'sleeve', 'stitch', 'colour'] as const).map((k) => `<li>${re.icon[k]}${k}</li>`).join('')}</ul>`);
-      wide('#h-track .sh h2'); $h('.track > div > p').textContent = 'Every order gets a code and a page.';
-      const ul = $h('.track > div > ul'); ul.className = 'iclist';
-      ul.innerHTML = ([['phone', 'Approve from your phone'], ['camera', 'Ask for a photo of any stage'], ['log', 'Every decision on record']] as const).map(([k, t]) => `<li>${re.icon[k]}${t}</li>`).join('');
-      const trackCta = $h('.track > div > div'); trackCta.setAttribute('style', 'margin-top:28px'); trackCta.querySelector('span.mono')!.remove();
-      $h('.portal .prow > span:first-child').textContent = 'FC-2418 / Denim jeans';
-      const rail = $h('#pRail'); rail.style.gridTemplateColumns = re.rail.cols; rail.innerHTML = re.rail.html; $h('#pStage').textContent = re.rail.stage;
-      $h('#proof').remove(); // the atelier is gone until there are real photos (Mazen, 24 Oct 2026)
-      $h('.ctaband p').textContent = 'Four picks, under a minute. No account needed.';
-      wide('#faq .sh h2');
-      document.getElementById('faqList')!.innerHTML =faq.map(([q, a], i) => `<details><summary><span class="mono dim">${String(i + 1).padStart(2, '0')}</span><h3>${q}</h3><span class="plus"></span></summary><p class="ans">${a}</p></details>`).join('');
       // What we make (24 Oct 2026): the title in the logo's face, one line under it, equal category cards with icon
       // facts, what sets us apart as three icon cards, and no limits block
       const make = document.querySelector('[data-page="make"]')!;
@@ -298,7 +225,7 @@ export async function approvePrototype(page: Page) {
       why.querySelector('h2')!.classList.add('wide'); why.querySelector('p')!.remove();
       why.nextElementSibling!.outerHTML = `<div class="three">${([['denim', 'Denim speciality', 'Pattern to wash, from 150 pcs / colour.'], ['source', 'Imported fabrics + leather', 'Fabrics not sold in Cairo, and leather, at a competitive price.'], ['trims', 'Imported trims', 'Buttons, rivets, zips and labels from abroad.']] as const).map(([k, b, t]) => `<div>${re.icon[k]}<b>${b}</b><span>${t}</span></div>`).join('')}</div>`;
       $m('.limits').closest('section')!.remove();
-      $m('.ctaband p').textContent = 'Tell us. If it is not for us, we say so.';
+      $m('.ctaband p').textContent = 'Send us a photo or a piece you like. We make it.';
       // the other inner pages (24 Oct 2026): titles in the logo's face, one-line leads, icons in place of text
       const pg = (k: string) => document.querySelector(`[data-page="${k}"]`)!;
       const head = (k: string, lead: string) => { pg(k).querySelector('.phero h1')!.classList.add('wide'); pg(k).querySelector('.phero .lead')!.textContent = lead; };
@@ -330,44 +257,32 @@ export async function approvePrototype(page: Page) {
       // with a heading, so a first visit reads the cards as what happens after sending (27 Oct 2026)
       next3.insertAdjacentHTML('beforebegin', '<div class="next-h"><h2 class="camp">What happens next</h2><p>After you send the request.</p></div>');
       next3.innerHTML = cards([['phone', 'First call', 'The product, the quantity, where you are now.'], ['tag', 'Price range', 'A sample price and a bulk range, before you commit.'], ['log', 'Your order code', 'Your order opens on the tracking page.']]);
-      head('track', 'Sign in with the email or WhatsApp on your order, or the email on your request.');
-      // Book a call (8 Nov 2026): beside Track order, in the phone menu and the footer, first on Contact, and the
-      // Home hero's second button
-      document.querySelector('.hdr-r a.track-link')!.insertAdjacentHTML('beforebegin', '<a href="#book" class="mono track-link book-link">Book a call</a>');
-      document.querySelector('.mmenu .mfoot')!.insertAdjacentHTML('beforebegin', '<a href="#book">Book a call<span class="mono dim">06</span></a>');
-      document.querySelector('.foot-grid a[href="#start"]')!.parentElement!.insertAdjacentHTML('afterend', '<li><a href="#book">Book a call</a></li>');
-      // Services (5 Dec 2026): after How it works in the header, the phone menu and the footer
-      document.querySelector('.nav a[data-nav="how"]')!.insertAdjacentHTML('afterend', '<a href="#services" data-nav="services">Services</a>');
-      document.querySelector('.mmenu a[href="#how"]')!.insertAdjacentHTML('afterend', '<a href="#services">Services<span class="mono dim">02</span></a>');
-      [...document.querySelectorAll('.mmenu > a')].forEach((a, i) => { a.querySelector('span')!.textContent = String(i).padStart(2, '0'); });
-      document.querySelector('.foot-grid a[href="#how"]')!.parentElement!.insertAdjacentHTML('afterend', '<li><a href="#services">Services</a></li>');
-      pg('contact').querySelector('.ccards')!.insertAdjacentHTML('afterbegin', `<div><span class="mono dim">${re.icon.video}Book a call</span><span><a class="cv" href="#book"><b>At the floor, by phone or online</b></a><a class="copy" href="#book">Pick <span aria-hidden="true">→</span></a></span></div>`);
+      // a brand with no answers yet designs its piece first (Dec 2026)
+      pg('start').querySelector('.phero .lead')!.insertAdjacentHTML('afterend', '<a class="linkline phero-alt" href="/design-your-sample">Not sure yet? Design it first</a>');
+      // Book a call (8 Nov 2026): first on Contact, and the Home hero's second button
+      pg('contact').querySelector('.ccards')!.insertAdjacentHTML('afterbegin', `<div><span class="mono dim">${re.icon.video}Book a call</span><span><a class="cv" href="#book"><b>At the floor, by phone or online</b></a><a class="copy" href="#book">Pick a time <span aria-hidden="true">→</span></a></span></div>`);
       const heroLine = $h('.hero .cta .btn-line'); heroLine.textContent = 'Book a call'; heroLine.setAttribute('href', '#book');
       // the request form's question 05, "Also want", and its row in the summary (8 Nov 2026)
       pg('start').querySelector('#qs')!.insertAdjacentHTML('beforeend', `<div class="q q-also"><div class="q-h"><span class="mono" id="q-also">${re.also.label}</span><span class="mono dim">${re.also.hint}</span></div><div class="opts" id="opts-also" role="group" aria-labelledby="q-also">${re.also.options.map((o) => `<button class="opt" aria-pressed="false"><span class="tk"></span>${o}</button>`).join('')}</div></div>`);
       pg('start').querySelector('#srows')!.insertAdjacentHTML('beforeend', `<div class="srow"><span class="dim">${re.also.summary}</span><span class="empty">—</span></div>`);
-      // after the SEO audit (9 Nov 2026): the floor's address where the site names the city, the footer's line from
-      // SITE.description, and a footer column for the search pages
+      // after the SEO audit (9 Nov 2026): the floor's address where the site names the city
       const byB = (root: Element, start: string) => [...root.querySelectorAll('b')].find((e) => e.textContent!.startsWith(start))!;
-      [...home.querySelectorAll('.contact > div')].find((d) => d.textContent!.includes('Studio + floor'))!.querySelector('b')!.textContent = `${re.street}, Cairo`;
       byB(pg('contact'), 'Cairo, Egypt / visits').textContent = `${re.street}, Cairo / visits by appointment`;
       if (re.map) {
         const where = byB(pg('contact'), `${re.street}, Cairo / visits`);
         where.outerHTML = `<span>${where.outerHTML}<a class="copy" href="${re.map}" target="_blank" rel="noopener">Map <span aria-hidden="true">↗</span></a></span>`;
       }
-      document.querySelector('.foot-grid > div:first-child p')!.textContent = re.tagline;
-      document.querySelector('.foot-bottom span')!.textContent = `Full Circle / ${re.street}, Cairo, Egypt`;
-      [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Clients')!
-        .insertAdjacentHTML('afterend', `<div><span class="mono dim">Made in Cairo</span><ul>${re.landings.map((l) => `<li><a href="${l.path}">${l.crumb}</a></li>`).join('')}</ul></div>`);
-      // the UX review (21 Dec 2026): a next step where a page left the visitor without one. About's closing band
-      // books the call it promises, Track's sign-in offers a sample request to someone with no order yet, and the
-      // footer links the privacy notice.
+      // the questions are Contact's since the simpler site (7 Dec 2026)
+      pg('contact').querySelector<HTMLElement>('section.wrap')!.style.paddingBlock = 'clamp(48px,6vw,88px) clamp(64px,8vw,120px)';
+      document.getElementById('faq')!.remove();
+      pg('contact').insertAdjacentHTML('beforeend', `<section class="wrap" id="faq" style="padding-bottom:clamp(88px,10vw,150px);scroll-margin-top:80px"><div class="sh"><h2 class="camp wide">Questions</h2></div><div class="faq" id="faqList">${faq.map(([q, a], i) => `<details><summary><span class="mono dim">${two(i)}</span><h3>${q}</h3><span class="plus"></span></summary><p class="ans">${a}</p></details>`).join('')}</div></section>`);
+      // the UX review (21 Dec 2026): About's closing band books the call it promises
       pg('about').querySelector('.ctaband .btn-red')!.outerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap"><a href="#start" class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href="#book" class="btn btn-line" style="padding:16px 22px">Book a call</a></div>';
-      document.getElementById('tSendCode')!.insertAdjacentHTML('afterend', '<p class="t-none">No order yet? <a href="#start">Request a sample</a></p>');
-      [...document.querySelectorAll('.foot-grid > div')].find((d) => d.querySelector('span.mono')?.textContent === 'Company')!
-        .querySelector('ul')!.insertAdjacentHTML('beforeend', '<li><a href="/privacy">Privacy</a></li>');
+      // the header, the phone menu and the footer, as the build has them on this page
+      document.getElementById('hdr')!.innerHTML = chrome.header;
+      document.querySelector('.foot')!.innerHTML = chrome.footer;
     });
-  }, [APPROVED_CSS, FIELD_LABELS, FORM_LINES, FAQ, REDESIGN, BRAND_FIELD.hint] as const);
+  }, [APPROVED_CSS, FIELD_LABELS, FORM_LINES, FAQ, REDESIGN, BRAND_FIELD.hint, chrome] as const);
 }
 
 /** Waits for fonts, photos, the 3D mark, intros and count-ups, then stops the hero ring at a fixed stage. */

@@ -13,7 +13,7 @@ import { AR } from '../../src/i18n/ar';
 import { WORDS } from '../../src/i18n/ar-scripts';
 import { fill } from '../../src/i18n/lang';
 import { STEPS } from '../../src/data/builder';
-import { ARCS, DEMO_FABRICS, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, STAGES } from '../../src/data/site';
+import { ABOUT_FLOOR, ARCS, DEMO_FABRICS, DEMO_LAUNCH, DEMO_PRODUCTS, DEMO_STEPS, FLOOR_LINE, STAGES, aboutFigureList } from '../../src/data/site';
 
 const scripts = (dir: string): string[] => readdirSync(dir).flatMap((f) => {
   const p = join(dir, f);
@@ -64,6 +64,10 @@ test('everything the scripts write has its Arabic', () => {
 test('the server has the Arabic of every word it saves and sends back', () => {
   const need = SAMPLE_PIECES.flatMap((p) => [p.n, p.colours.q, ...p.colours.opts, ...questionsOf(p).flatMap((q) => [q.q, ...q.opts])]);
   expect([...new Set([...need, PACKING.q, ...PACKING.opts, ...SHIP_TO, ...REQUEST_QUESTIONS.flatMap((q) => [q.summary, ...q.options]), REQUEST_ALSO.summary, ...REQUEST_ALSO.options, NOTICE.whatsappUpdates])].filter((s) => !Object.hasOwn(SHARED_AR, s))).toEqual([]);
+});
+
+test('what waits for Mazen (About\'s floor, its figures) has its Arabic ready, so adding it never stops the build', () => {
+  expect(['The floor', FLOOR_LINE, ...ABOUT_FLOOR.map((f) => f.cap), ...aboutFigureList().map((f) => f.label)].filter((s) => !Object.hasOwn(AR, s))).toEqual([]);
 });
 
 test('the Arabic reads as Arabic', () => {
