@@ -479,6 +479,8 @@ main section{scroll-margin-top:64px}
 .yo-piece{position:relative;aspect-ratio:5/6}
 .yo-piece>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 420ms var(--ease)}
 .yo-piece canvas,.yo-pattern{opacity:0}
+/* the photos and the pattern lie over the canvas, which is what a finger turns */
+.yo-piece img{pointer-events:none}
 .yo-piece{transition:transform 700ms var(--ease)}
 /* packed in its box, and framed for its photo */
 .yo-piece:is([data-s="8"],[data-s="9"]){transform:scale(0.8)}
