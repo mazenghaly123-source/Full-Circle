@@ -4,6 +4,7 @@ import { navigate } from 'astro:transitions/client';
 import type { Feature } from '../core/lifecycle';
 import { $, page, rm, vib } from '../core/util';
 import { book, bookPicked, picked, request, yo } from '../core/state';
+import { t, to } from '../core/i18n';
 import { REQUEST_QUESTIONS, ROUTES, waPage, type PageKey } from '../../data/site';
 
 const mbar = $('mbar'), goBtn = $<HTMLButtonElement>('mbarGo');
@@ -12,10 +13,10 @@ export function updGo() {
   const n = picked();
   const all = REQUEST_QUESTIONS.length;
   const p = page();
-  if (p === 'start') goBtn.textContent = request.sent ? 'Request sent' : n < all ? `Continue / ${n} of ${all} picked` : 'Add your details';
+  if (p === 'start') goBtn.textContent = request.sent ? t('Request sent') : n < all ? t('Continue / {n} of {all} picked', { n, all }) : t('Add your details');
   // Book a call (5 Dec 2026): how, day and time, then the details
-  else if (p === 'book') goBtn.textContent = book.sent ? 'Booked' : !book.calendar ? 'Book it' : bookPicked() < 3 ? `Book it / ${bookPicked()} of 3 picked` : 'Add your details';
-  else goBtn.textContent = 'Request a sample';
+  else if (p === 'book') goBtn.textContent = book.sent ? t('Booked') : !book.calendar ? t('Book it') : bookPicked() < 3 ? t('Book it / {n} of 3 picked', { n: bookPicked() }) : t('Add your details');
+  else goBtn.textContent = t('Request a sample');
 }
 
 /** The form a page's bar steps aside for (5 Dec 2026), so it never covers a field or the form's own button. */
@@ -51,7 +52,7 @@ goBtn.addEventListener('click', () => {
     else { go('bkBox'); setTimeout(() => $('bName')?.focus({ preventScroll: true }), 450); }
     return;
   }
-  if (page() !== 'start') { navigate(ROUTES.start); return; }
+  if (page() !== 'start') { navigate(to(ROUTES.start)); return; }
   const missing = [...document.querySelectorAll<HTMLElement>('.q[data-k]')].find((q) => !request.sel[q.dataset.k as keyof typeof request.sel]);
   if (missing) missing.scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' });
   else { $('summary').scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => $('fBrand')?.focus({ preventScroll: true }), 450); }

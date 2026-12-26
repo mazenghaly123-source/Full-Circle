@@ -1,0 +1,16 @@
+---
+// The same page in the other language, named in that language: العربية on the English pages, English on the Arabic
+// ones. It loads the page in full (data-astro-reload), so the scripts and the parts kept from page to page (the phone
+// bar, the consent bar) start again in the new language.
+import { englishPath, inLang, langOf } from '../i18n/lang';
+
+interface Props { class?: string }
+
+// the page's own address, as the site links to it (no .html)
+const here = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const other = langOf(here) === 'ar' ? 'en' : 'ar';
+const english = englishPath(here);
+// the not-found pages have no address of their own: their switch goes to Home
+const href = inLang(other, english === '/404' ? '/' : english);
+---
+<a href={href} class={Astro.props.class} lang={other} hreflang={other} data-astro-reload data-astro-prefetch="false">{other === 'ar' ? 'العربية' : 'English'}</a>

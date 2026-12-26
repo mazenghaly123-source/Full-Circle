@@ -1,11 +1,14 @@
 ---
+import { useLang } from '../i18n';
 import { ROUTES, waPage, type PageKey } from '../data/site';
+import LangSwitch from './LangSwitch.astro';
 
 interface Props {
   current: PageKey;
 }
 
 const { current } = Astro.props;
+const { t, to } = useLang(Astro.url);
 const NAV = [
   { key: 'services', label: 'Services' },
   { key: 'design', label: 'Design your sample' },
@@ -27,20 +30,21 @@ const here = (key: string) => (key === current ? 'page' : undefined);
 ---
 <header class="hdr" id="hdr">
   <div class="wrap">
-    <a href={ROUTES.home} class="word" aria-label="Full Circle home"><svg class="logo-h" viewBox="0 0 889.35 147.50" aria-hidden="true"><use href="#fc-h"/></svg></a>
-    <nav class="nav" aria-label="Main">
-      {NAV.map((n) => <a href={ROUTES[n.key]} data-nav={n.key} class={on(n.key)} aria-current={here(n.key)}>{n.label}</a>)}
+    <a href={to(ROUTES.home)} class="word" aria-label={t('Full Circle home')}><svg class="logo-h" viewBox="0 0 889.35 147.50" aria-hidden="true"><use href="#fc-h"/></svg></a>
+    <nav class="nav" aria-label={t('Main')}>
+      {NAV.map((n) => <a href={to(ROUTES[n.key])} data-nav={n.key} class={on(n.key)} aria-current={here(n.key)}>{t(n.label)}</a>)}
     </nav>
     <div class="hdr-r">
-      <a href={ROUTES.book} class:list={['mono track-link book-link', on('book')]} data-nav="book" aria-current={here('book')}>Book a call</a>
-      <a href={ROUTES.start} class="btn btn-red" style="padding:10px 14px">Request a sample</a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+      <LangSwitch class="hdr-lang" />
+      <a href={to(ROUTES.book)} class:list={['mono track-link book-link', on('book')]} data-nav="book" aria-current={here('book')}>{t('Book a call')}</a>
+      <a href={to(ROUTES.start)} class="btn btn-red" style="padding:10px 14px">{t('Request a sample')}</a>
+      <button class="burger" id="burger" aria-label={t('Open menu')} aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
-  <nav class="mmenu" aria-label="Mobile">
-    {MENU.map((n, i) => <a href={ROUTES[n.key]} aria-current={here(n.key)}>{n.label}<span class="mono dim">{String(i).padStart(2, '0')}</span></a>)}
-    <div class="mfoot"><a href={ROUTES.start} class="btn btn-red">Request a sample</a></div>
-    <div class="mfoot mfoot-2"><a href={ROUTES.book} class="btn btn-line">Book a call</a><a href={waPage(current)} target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
-    <a href={ROUTES.track} class="mtrack mono" aria-current={here('track')}>Track order</a>
+  <nav class="mmenu" aria-label={t('Mobile')}>
+    {MENU.map((n, i) => <a href={to(ROUTES[n.key])} aria-current={here(n.key)}>{t(n.label)}<span class="mono dim">{String(i).padStart(2, '0')}</span></a>)}
+    <div class="mfoot"><a href={to(ROUTES.start)} class="btn btn-red">{t('Request a sample')}</a></div>
+    <div class="mfoot mfoot-2"><a href={to(ROUTES.book)} class="btn btn-line">{t('Book a call')}</a><a href={waPage(current)} target="_blank" rel="noopener" class="btn btn-line">{t('WhatsApp')}</a></div>
+    <a href={to(ROUTES.track)} class="mtrack mono" aria-current={here('track')}>{t('Track order')}</a>
   </nav>
 </header>

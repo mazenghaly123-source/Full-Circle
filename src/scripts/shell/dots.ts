@@ -13,7 +13,8 @@ export const dotsFeature: Feature = {
       if (!d.children.length) d.innerHTML = '<i></i>'.repeat(n);
       const upd = () => {
         const c = row.children[0].getBoundingClientRect().width + 10; if (!c) return;
-        const i = Math.min(n - 1, Math.round(row.scrollLeft / c));
+        // on the Arabic pages a row runs from the right, and its scroll position is negative
+        const i = Math.min(n - 1, Math.round(Math.abs(row.scrollLeft) / c));
         [...d.children].forEach((x, k) => x.classList.toggle('on', k === i));
       };
       if (scrolled.has(key)) row.scrollLeft = scrolled.get(key)!;

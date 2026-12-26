@@ -6,13 +6,15 @@
 // none of its scripts, so nothing here reaches the backend.
 import { prefetch } from 'astro:prefetch';
 import { PRIVATE_PATHS, ROUTES } from '../../data/site';
+import { englishPath } from '../../i18n/lang';
+import { to } from '../core/i18n';
 
 /** The page a link or button leads to on this site, if it is one of its pages. */
 function destination(t: EventTarget | null): URL | null {
   const el = t instanceof Element ? t.closest<HTMLElement>('a[href], #mbarGo') : null;
   if (!el) return null;
   // the phone bar's button goes to the request form
-  if (el.id === 'mbarGo') return new URL(ROUTES.start, location.href);
+  if (el.id === 'mbarGo') return new URL(to(ROUTES.start), location.href);
   const a = el as HTMLAnchorElement;
   if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.dataset.astroPrefetch === 'false') return null;
   const url = new URL(a.href, location.href);
@@ -21,7 +23,7 @@ function destination(t: EventTarget | null): URL | null {
   return url;
 }
 
-const pageOf = (url: URL) => Object.entries(ROUTES).find(([, path]) => path === url.pathname)?.[0];
+const pageOf = (url: URL) => Object.entries(ROUTES).find(([, path]) => path === englishPath(url.pathname))?.[0];
 
 export function initPrefetch(warm: (page: string) => void) {
   const ahead = (e: Event, html: boolean) => {

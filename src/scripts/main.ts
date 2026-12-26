@@ -21,6 +21,7 @@ import { analyticsFeature } from './shell/analytics';
 import { initPrefetch } from './shell/prefetch';
 import { ROUTES, type PageKey } from '../data/site';
 import { decode } from './core/util';
+import { loadWords } from './core/i18n';
 
 const lazy = (name: string, pages: PageKey[], load: () => Promise<unknown>): Lazy => ({ lazy: name, pages, load });
 
@@ -31,7 +32,7 @@ if (location.pathname === '/' && old) {
   else if (old.startsWith('cat-')) location.replace(`${ROUTES.make}#${old}`);
 }
 
-const warm = start([
+const boot = () => initPrefetch(start([
   pointerFeature,
   headerFeature,
   heroRingFeature,
@@ -53,5 +54,7 @@ const warm = start([
   imagesFeature,
   mbarFeature,
   analyticsFeature,
-]);
-initPrefetch(warm);
+]));
+// the Arabic pages wait for the scripts' Arabic first (a file of its own); if it cannot be fetched they run without it
+const words = loadWords();
+if (words) words.then(boot, boot); else boot();

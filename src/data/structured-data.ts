@@ -6,6 +6,8 @@
 // page shows. Every value comes from site.ts, in the words the pages show, or from placeholders.ts once it is
 // real (a value still starting with `[PLACEHOLDER` is left out).
 import { ARCS, EMAIL, FAQ, INSTAGRAM_URL, MAKE, PAGES, PHONE, ROUTES, SERVICES, SITE, WHATSAPP, landing, type LandingKey, type PageKey } from './site';
+import { words, type Lang } from '../i18n';
+import { inLang } from '../i18n/lang';
 import { listMarkdownRoutes, updated } from '../md/registry';
 import { FACEBOOK_URL, FLOOR_GEO, FOUNDING_YEAR, GOOGLE_BUSINESS_URL, LINKEDIN_URL, POSTAL_CODE, STREET_LINE, TEAM_SIZE, real } from './placeholders';
 
@@ -55,8 +57,9 @@ function pathAndName(page: PageKey): [string, string] {
   return [l.path, l.crumb];
 }
 
+type Words = ReturnType<typeof words>;
 /** The making of one or more categories as a service, with each category's minimum. */
-function makingService(id: string, url: string, name: string, description: string, cats: typeof MAKE, org: object) {
+function makingService(t: Words, id: string, url: string, name: string, description: string, cats: typeof MAKE, org: object) {
   return {
     '@type': 'Service', '@id': `${url}#service`, url, name,
     serviceType: 'Clothing development and manufacturing',
@@ -68,7 +71,7 @@ function makingService(id: string, url: string, name: string, description: strin
       itemListElement: cats.map((m) => {
         const min = fewest(m.sub);
         return {
-          '@type': 'Offer', itemOffered: { '@type': 'Service', name: m.n, description: `${m.line} ${m.items}.` },
+          '@type': 'Offer', itemOffered: { '@type': 'Service', name: t(m.n), description: `${t(m.line)} ${t(m.items)}.` },
           ...(min ? { eligibleQuantity: { '@type': 'QuantitativeValue', minValue: min, unitText: 'pieces' } } : {}),
         };
       }),
@@ -80,25 +83,26 @@ function makingService(id: string, url: string, name: string, description: strin
  * Every service as an offer, a catalog per part of the mark (Services, 5 Dec 2026): what the brand gets and who it is
  * for, in the page's words, each linked to its card. No prices: they are by request.
  */
-function serviceCatalog(org: object, url: string) {
+function serviceCatalog(t: Words, org: object, url: string) {
   return {
-    '@type': 'OfferCatalog', name: 'Design, Build, Launch', url,
+    '@type': 'OfferCatalog', name: t('Design, build, launch'), url,
     itemListElement: ARCS.map((a, p) => ({
-      '@type': 'OfferCatalog', name: a.n, description: a.line,
+      '@type': 'OfferCatalog', name: t(a.n), description: t(a.line),
       itemListElement: SERVICES.filter((s) => s.part === p).map((s) => ({
         '@type': 'Offer', url: `${url}#svc-${s.key}`,
-        itemOffered: { '@type': 'Service', name: s.n, description: `${s.get} For: ${s.who}`, provider: org, areaServed: AREA_SERVED },
+        itemOffered: { '@type': 'Service', name: t(s.n), description: `${t(s.get)} ${t('For:')} ${t(s.who)}`, provider: org, areaServed: AREA_SERVED },
       })),
     })),
   };
 }
 
-export function structuredData(page: PageKey, site: URL) {
+export function structuredData(page: PageKey, site: URL, lang: Lang = 'en') {
   if (page === 'notfound') return null;
-  const home = new URL('/', site).href;
+  // the business and the site are one, whatever the page's language; the page itself speaks its own
+  const t = words(lang), home = new URL('/', site).href, homeHere = new URL(inLang(lang, '/'), site).href;
   const org = { '@id': `${home}#organization` };
   const [path, crumb] = pathAndName(page);
-  const url = new URL(path, site).href;
+  const url = new URL(inLang(lang, path), site).href;
 
   const more = pending();
   const business = {
@@ -115,43 +119,43 @@ export function structuredData(page: PageKey, site: URL) {
     knowsAbout: ['Clothing manufacturing', 'Denim', 'Private label clothing', 'Tech packs', 'Pattern making', 'Garment sampling', 'Quality control'],
     sameAs: [INSTAGRAM_URL, ...more.sameAs],
     // the whole circle: a catalog per arc of the mark, of the services on it (the Services page)
-    hasOfferCatalog: serviceCatalog(org, new URL(ROUTES.services, site).href),
+    hasOfferCatalog: serviceCatalog(t, org, new URL(inLang(lang, ROUTES.services), site).href),
   };
-  const website = { '@type': 'WebSite', '@id': `${home}#website`, name: SITE.name, url: home, inLanguage: 'en', publisher: org };
+  const website = { '@type': 'WebSite', '@id': `${home}#website`, name: SITE.name, url: home, inLanguage: ['en', 'ar'], publisher: org };
   // the date the page's words last changed (git, as in the sitemap and its markdown), where git can tell
   const sources = listMarkdownRoutes().find((r) => r.key === page)?.sources;
   const modified = sources ? updated(sources) : null;
   const webpage = {
-    '@type': PAGE_TYPE[page] ?? 'WebPage', '@id': `${url}#webpage`, url, name: PAGES[page].title, description: PAGES[page].description,
-    inLanguage: 'en', isPartOf: { '@id': `${home}#website` }, about: org, ...(modified ? { dateModified: modified } : {}),
+    '@type': PAGE_TYPE[page] ?? 'WebPage', '@id': `${url}#webpage`, url, name: t(PAGES[page].title), description: t(PAGES[page].description),
+    inLanguage: lang, isPartOf: { '@id': `${home}#website` }, about: org, ...(modified ? { dateModified: modified } : {}),
     ...(page === 'home' ? {} : { breadcrumb: { '@id': `${url}#breadcrumb` } }),
   };
   const breadcrumb = page === 'home' ? [] : [{
     '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: home },
-      { '@type': 'ListItem', position: 2, name: crumb, item: url },
+      { '@type': 'ListItem', position: 1, name: t('Home'), item: homeHere },
+      { '@type': 'ListItem', position: 2, name: t(crumb), item: url },
     ],
   }];
 
   const extra: object[] = [];
   const faqPage = (at: string, faq: [string, string][]) => ({
-    '@type': 'FAQPage', '@id': `${at}#faq`, url: at, inLanguage: 'en',
-    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    '@type': 'FAQPage', '@id': `${at}#faq`, url: at, inLanguage: lang,
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: t(q), acceptedAnswer: { '@type': 'Answer', text: t(a) } })),
   });
   // the questions are on Contact since the simpler site (7 Dec 2026)
   if (page === 'contact') extra.push(faqPage(url, FAQ));
   // Services: the whole circle as one service, with every service on its catalog
   if (page === 'services') extra.push({
-    '@type': 'Service', '@id': `${url}#service`, url, name: 'Clothing brand services in Cairo',
-    serviceType: 'Clothing development and manufacturing', description: PAGES.services.summary, provider: org, areaServed: AREA_SERVED,
-    hasOfferCatalog: serviceCatalog(org, url),
+    '@type': 'Service', '@id': `${url}#service`, url, name: t('Clothing brand services in Cairo'),
+    serviceType: 'Clothing development and manufacturing', description: lang === 'ar' ? t(PAGES.services.description) : PAGES.services.summary, provider: org, areaServed: AREA_SERVED,
+    hasOfferCatalog: serviceCatalog(t, org, url),
   });
-  if (page === 'make') extra.push(makingService('What we make', url, 'Clothing manufacturing in Cairo', 'Six categories, made in Cairo, with imported fabrics and trims. Samples in 7 to 25 days.', MAKE, org));
+  if (page === 'make') extra.push(makingService(t, t('What we make'), url, t('Clothing manufacturing in Cairo'), t('Six categories, made in Cairo, with imported fabrics and trims. Samples in 7 to 25 days.'), MAKE, org));
   const cats: Partial<Record<LandingKey, string[]>> = { egypt: MAKE.map((m) => m.id), jeans: ['denim'], privatelabel: MAKE.map((m) => m.id), hoodies: ['hoodies'] };
   if (page in cats) {
     const l = landing(page as LandingKey);
-    extra.push(makingService(l.crumb, url, l.crumb, l.lead, MAKE.filter((m) => cats[page as LandingKey]!.includes(m.id)), org));
+    extra.push(makingService(t, t(l.crumb), url, t(l.crumb), t(l.lead), MAKE.filter((m) => cats[page as LandingKey]!.includes(m.id)), org));
     // the questions the search page shows
     extra.push(faqPage(url, l.faq));
   }

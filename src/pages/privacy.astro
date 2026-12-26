@@ -2,102 +2,100 @@
 // The privacy notice the forms link to (docs/production-plan.md §7).
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { useLang } from '../i18n';
 import { EMAIL, ROUTES, WHATSAPP, WHATSAPP_URL } from '../data/site';
 
+const { t, to } = useLang(Astro.url);
+/** What each list says: a lead in bold, where there is one, and the rest. */
+const COLLECT = [
+  ['When you request a sample:', 'your brand name, your email or WhatsApp number, your picks (product, quantity, what you have, and anything else you want from us, such as branding or photos), the pieces you designed on the site, if any, and your notes; and, if you answer them after sending, how you heard of us and where you sell. We do not take files through the site: sketches and photos come later, on WhatsApp. With an email, we also open a sign-in for it, so you can follow the request on the tracking page.'],
+  ['When you send a message:', 'your name, your email or WhatsApp number and your message.'],
+  ['When you book a call:', 'your name, your WhatsApp number, your email, your brand, what the call is about, and the time you pick.'],
+  ['With any of them:', 'the first page you opened on the site and the site or ad that sent you (for example Instagram), so we know which posts bring brands to us.'],
+  ['If you accept analytics cookies:', 'how you use the site (the pages you open, the WhatsApp button, whether a form was sent), your device and your rough location, through Google Analytics. Not your name or contact.'],
+  ['When you become a client:', 'your sign-in to the tracking page, your orders, the decisions you approve or ask to change, and photos of your order at each stage.'],
+];
+const WHY = [
+  'To reply to your request or message and give you a price.',
+  'To develop, make and deliver your order, and show you where it stands.',
+  'To keep a record of what you approved, which protects you and us.',
+  'To send you updates on your order by email, and on WhatsApp if you ticked the box for it.',
+  'To keep the forms free of robots and abuse.',
+  'To see which pages and posts bring brands to us, if you accept analytics cookies.',
+];
+const WHO = [
+  ['Supabase:', 'our database, in Frankfurt, Germany.'],
+  ['Cloudflare:', 'hosts the site and checks that a form comes from a person. That check looks at your browser and IP address; we do not keep them.'],
+  ['Resend:', 'sends our emails (United States).'],
+  ['Meta:', 'carries our WhatsApp messages (United States and elsewhere).'],
+  ['Google:', 'Google Analytics counts visits, only if you accept its cookies (United States and elsewhere).'],
+];
+const HOW_LONG = [
+  'Requests and messages that do not lead to an order, and a sign-in opened only for a request: one year, then deleted. A booked call: one year after the call, then deleted.',
+  'Orders and their approval records: five years.',
+  "Google Analytics' visit-by-visit data: two months. Its summary reports, which name no one, are kept longer.",
+  'The record that you asked for WhatsApp updates, and the words you agreed to: for as long as we send them, and one year after.',
+];
 ---
 <Base page="privacy">
-<PageHero crumb="Privacy" title="Privacy notice." lead="What we collect when you contact us or work with us, why, where it is kept, and what you can ask for." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" />
+<PageHero crumb={t('Privacy')} title={t('Privacy notice.')} lead={t('What we collect when you contact us or work with us, why, where it is kept, and what you can ask for.')} light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" />
 <div class="wrap priv">
   <section>
-    <div><span class="mono dim">01</span><h2>Who we are</h2></div>
+    <div><span class="mono dim">01</span><h2>{t('Who we are')}</h2></div>
     <div>
-      <p>Full Circle develops and manufactures clothing for brands, in Cairo, Egypt. Registered name: Full Circle. Address: Gisr El Suez, Cairo, Egypt.</p>
-      <p>Questions about your data: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>, or WhatsApp <a href={WHATSAPP_URL} target="_blank" rel="noopener">{WHATSAPP}</a>.</p>
+      <p>{t('Full Circle develops and manufactures clothing for brands, in Cairo, Egypt. Registered name: Full Circle. Address: Gisr El Suez, Cairo, Egypt.')}</p>
+      <p>{t('Questions about your data:')} <a href={`mailto:${EMAIL}`} dir="ltr">{EMAIL}</a>{t(', or WhatsApp')} <a href={WHATSAPP_URL} target="_blank" rel="noopener" dir="ltr">{WHATSAPP}</a>.</p>
     </div>
   </section>
   <section>
-    <div><span class="mono dim">02</span><h2>What we collect</h2></div>
+    <div><span class="mono dim">02</span><h2>{t('What we collect')}</h2></div>
     <div>
-      <ul>
-        <li><b>When you request a sample:</b> your brand name, your email or WhatsApp number, your picks (product, quantity, what you have, and anything else you want from us, such as branding or photos) and your notes; and, if you answer them after sending, how you heard of us and where you sell. We do not take files through the site: sketches and photos come later, on WhatsApp. With an email, we also open a sign-in for it, so you can follow the request on the tracking page.</li>
-        <li><b>When you send a message:</b> your name, your email or WhatsApp number and your message.</li>
-        <li><b>When you book a call:</b> your name, your WhatsApp number, your email, your brand, what the call is about, and the time you pick.</li>
-        <li><b>With any of them:</b> the first page you opened on the site and the site or ad that sent you (for example Instagram), so we know which posts bring brands to us.</li>
-        <li><b>If you accept analytics cookies:</b> how you use the site (the pages you open, the WhatsApp button, whether a form was sent), your device and your rough location, through Google Analytics. Not your name or contact.</li>
-        <li><b>When you become a client:</b> your sign-in to the tracking page, your orders, the decisions you approve or ask to change, and photos of your order at each stage.</li>
-      </ul>
-      <p>We do not take payments through the site.</p>
+      <ul>{COLLECT.map(([lead, rest]) => <li><b>{t(lead)}</b> {t(rest)}</li>)}</ul>
+      <p>{t('We do not take payments through the site.')}</p>
     </div>
   </section>
   <section>
-    <div><span class="mono dim">03</span><h2>Why</h2></div>
+    <div><span class="mono dim">03</span><h2>{t('Why')}</h2></div>
+    <div><ul>{WHY.map((x) => <li>{t(x)}</li>)}</ul></div>
+  </section>
+  <section>
+    <div><span class="mono dim">04</span><h2>{t('Who handles it for us')}</h2></div>
     <div>
-      <ul>
-        <li>To reply to your request or message and give you a price.</li>
-        <li>To develop, make and deliver your order, and show you where it stands.</li>
-        <li>To keep a record of what you approved, which protects you and us.</li>
-        <li>To send you updates on your order by email, and on WhatsApp if you ticked the box for it.</li>
-        <li>To keep the forms free of robots and abuse.</li>
-        <li>To see which pages and posts bring brands to us, if you accept analytics cookies.</li>
-      </ul>
+      <ul>{WHO.map(([lead, rest]) => <li><b>{lead}</b> {t(rest)}</li>)}</ul>
+      <p>{t('They use your data only to provide their service to us.')}</p>
     </div>
   </section>
   <section>
-    <div><span class="mono dim">04</span><h2>Who handles it for us</h2></div>
+    <div><span class="mono dim">05</span><h2>{t('Where it is kept')}</h2></div>
+    <div><p>{t('Mainly in Frankfurt, Germany. Some of the providers above also process it in the United States and elsewhere.')}</p></div>
+  </section>
+  <section>
+    <div><span class="mono dim">06</span><h2>{t('How long')}</h2></div>
+    <div><ul>{HOW_LONG.map((x) => <li>{t(x)}</li>)}</ul></div>
+  </section>
+  <section>
+    <div><span class="mono dim">07</span><h2>{t('What you can ask for')}</h2></div>
     <div>
-      <ul>
-        <li><b>Supabase:</b> our database, in Frankfurt, Germany.</li>
-        <li><b>Cloudflare:</b> hosts the site and checks that a form comes from a person. That check looks at your browser and IP address; we do not keep them.</li>
-        <li><b>Resend:</b> sends our emails (United States).</li>
-        <li><b>Meta:</b> carries our WhatsApp messages (United States and elsewhere).</li>
-        <li><b>Google:</b> Google Analytics counts visits, only if you accept its cookies (United States and elsewhere).</li>
-      </ul>
-      <p>They use your data only to provide their service to us.</p>
+      <p>{t("A copy of the data we hold about you, a correction, or its deletion (except records we must keep, such as an order's). Ask us by email or WhatsApp; we reply as soon as we can.")}</p>
+      <p>{t('WhatsApp updates are off unless you tick the box for them. To stop them, tell us on WhatsApp or by email; you will also be able to switch them off on the')} <a href={to(ROUTES.track)}>{t('tracking page')}</a>.</p>
     </div>
   </section>
   <section>
-    <div><span class="mono dim">05</span><h2>Where it is kept</h2></div>
+    <div><span class="mono dim">08</span><h2>{t('Cookies')}</h2></div>
     <div>
-      <p>Mainly in Frankfurt, Germany. Some of the providers above also process it in the United States and elsewhere.</p>
+      <p>{t("The site sets no advertising cookies. Google Analytics' cookies, which count visits, are set only if you accept them in the bar at the bottom of the page; if you decline, none are set and nothing is sent to Google. Your choice is kept in your browser, and you can change it at any time.")}</p>
+      <p><button class="btn btn-line" id="cookieSettings">{t('Cookie settings')}</button></p>
+      <p>{t('A piece you design on the site is kept in your browser only, for a month or until you send it.')}</p>
+      <p>{t("When you sign in to the tracking page, your browser keeps your session so you stay signed in. The site serves its own fonts and scripts; only the robot check comes from Cloudflare, and Google Analytics' script once you accept it.")}</p>
     </div>
   </section>
   <section>
-    <div><span class="mono dim">06</span><h2>How long</h2></div>
-    <div>
-      <ul>
-        <li>Requests and messages that do not lead to an order, and a sign-in opened only for a request: one year, then deleted. A booked call: one year after the call, then deleted.</li>
-        <li>Orders and their approval records: five years.</li>
-        <li>Google Analytics' visit-by-visit data: two months. Its summary reports, which name no one, are kept longer.</li>
-        <li>The record that you asked for WhatsApp updates, and the words you agreed to: for as long as we send them, and one year after.</li>
-      </ul>
-    </div>
+    <div><span class="mono dim">09</span><h2>{t('Security')}</h2></div>
+    <div><p>{t('Everything travels encrypted, and only Full Circle staff can read what you send us. If a breach affects your data, we tell you and the authorities as the law requires.')}</p></div>
   </section>
   <section>
-    <div><span class="mono dim">07</span><h2>What you can ask for</h2></div>
-    <div>
-      <p>A copy of the data we hold about you, a correction, or its deletion (except records we must keep, such as an order's). Ask us by email or WhatsApp; we reply as soon as we can.</p>
-      <p>WhatsApp updates are off unless you tick the box for them. To stop them, tell us on WhatsApp or by email; you will also be able to switch them off on the <a href={ROUTES.track}>tracking page</a>.</p>
-    </div>
-  </section>
-  <section>
-    <div><span class="mono dim">08</span><h2>Cookies</h2></div>
-    <div>
-      <p>The site sets no advertising cookies. Google Analytics' cookies, which count visits, are set only if you accept them in the bar at the bottom of the page; if you decline, none are set and nothing is sent to Google. Your choice is kept in your browser, and you can change it at any time.</p>
-      <p><button class="btn btn-line" id="cookieSettings">Cookie settings</button></p>
-      <p>When you sign in to the tracking page, your browser keeps your session so you stay signed in. The site serves its own fonts and scripts; only the robot check comes from Cloudflare, and Google Analytics' script once you accept it.</p>
-    </div>
-  </section>
-  <section>
-    <div><span class="mono dim">09</span><h2>Security</h2></div>
-    <div>
-      <p>Everything travels encrypted, and only Full Circle staff can read what you send us. If a breach affects your data, we tell you and the authorities as the law requires.</p>
-    </div>
-  </section>
-  <section>
-    <div><span class="mono dim">10</span><h2>Changes</h2></div>
-    <div>
-      <p>Last updated 9 November 2026. Every change is dated here.</p>
-    </div>
+    <div><span class="mono dim">10</span><h2>{t('Changes')}</h2></div>
+    <div><p>{t('Last updated 26 December 2026. Every change is dated here.')}</p></div>
   </section>
 </div>
 </Base>

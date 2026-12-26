@@ -5,6 +5,7 @@ import { navigate } from 'astro:transitions/client';
 import { later, provide } from '../core/lifecycle';
 import { $, byId, pad, rm, toast, vib } from '../core/util';
 import { yo } from '../core/state';
+import { t, to, val } from '../core/i18n';
 import { ARCS, DEMO_GATE, DEMO_PRODUCTS, DEMO_STEPS, ROUTES } from '../../data/site';
 import { paintArcs } from '../core/mark-arcs';
 import { updBar } from '../shell/mbar';
@@ -70,7 +71,7 @@ function yoUnits() {
 /** The gate once the sample is signed: the button done, and when it was signed. */
 function showApproved(doc: Document) {
   const g = byId(doc), b = g<HTMLButtonElement>('yoApprove');
-  b.disabled = true; b.textContent = 'Sample approved'; g('yoAt').textContent = 'Signed ' + yo.at + ' / bulk released';
+  b.disabled = true; b.textContent = t('Sample approved'); g('yoAt').textContent = t('Signed {at} / bulk released', { at: yo.at });
 }
 
 function yoRender(doc: Document) {
@@ -86,17 +87,18 @@ function yoRender(doc: Document) {
   const seg = (row: Element) => [...row.children].forEach((part, p) => [...part.querySelectorAll('i')].forEach((el, k) => { el.className = lit(DEMO_STEPS.findIndex((d) => d.part === p) + k); }));
   seg(g('yoSegs')); seg(g('yoRail'));
   [...g('yoRail').children].forEach((b, p) => { const here = !done && p === step.part; b.classList.toggle('here', here); if (here) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-  g('yoNow').innerHTML = done ? '<b>Full circle</b>' : w ? '<b>Waiting at the sample</b><span class="tail"> / approve to release bulk</span>' : `<b>${pad(step.part + 1)} ${ARCS[step.part].n}</b> / ${step.n}`;
-  g('yoStage').textContent = done ? 'Full circle' : `${ARCS[step.part].n} / ${step.n}${w ? ' (waiting)' : ''}`;
-  g('yoBrief').textContent = (yo.path || 'Path not chosen') + ' / ' + yo.product + ' / ' + yo.fabName;
+  const part = t(ARCS[step.part].n), name = t(step.n);
+  g('yoNow').innerHTML = done ? `<b>${t('Full circle')}</b>` : w ? `<b>${t('Waiting at the sample')}</b><span class="tail"> / ${t('approve to release bulk')}</span>` : `<b>${pad(step.part + 1)} ${part}</b> / ${name}`;
+  g('yoStage').textContent = done ? t('Full circle') : `${part} / ${name}${w ? ` (${t('waiting')})` : ''}`;
+  g('yoBrief').textContent = [t(yo.path || 'Path not chosen'), t(yo.product), t(yo.fabName)].join(' / ');
   let next = yo.here < LAST ? DEMO_STEPS[yo.here].ok : 'Send the request';
   if (!yo.path && yo.here === 0) next = 'Choose your path';
   if (w || (yo.here === DEMO_GATE && !yo.ok)) next = 'Approve sample 03';
-  g('yoNext').textContent = next;
+  g('yoNext').textContent = t(next);
   g('yoGate').hidden = yo.ok;
   const brand = yo.path === 'Starting' ? 'Designed with us' : yo.path === 'Scaling' ? 'Yours' : '—';
-  g('yoReceipt').innerHTML = ([['Order', yo.code], ['Brand', brand], ['Product', yo.product], ['Fabric', yo.fabName], ['Sample 03', yo.ok ? 'Approved ' + yo.at : 'Not approved'], ['Units', yo.ok ? '300' : 'Waiting'], ['Launch', yo.launch.join(' + ') || 'None']] as const)
-    .map(([k, v]) => `<div><span class="dim">${k}</span><span>${v}</span></div>`).join('');
+  g('yoReceipt').innerHTML = ([['Order', yo.code], ['Brand', t(brand)], ['Product', t(yo.product)], ['Fabric', t(yo.fabName)], ['Sample 03', yo.ok ? t('Approved {at}', { at: yo.at }) : t('Not approved')], ['Units', yo.ok ? '300' : t('Waiting')], ['Launch', yo.launch.map((l) => t(l)).join(' + ') || t('None')]] as const)
+    .map(([k, v]) => `<div><span class="dim">${t(k)}</span><span>${v}</span></div>`).join('');
 }
 
 /**
@@ -126,11 +128,11 @@ function dock(doc: Document) {
 function restore(doc: Document) {
   if (!doc.getElementById('yo')) return;
   const g = byId(doc);
-  doc.querySelectorAll('.yoCode').forEach((e) => (e.textContent = yo.code)); g('yoBox').textContent = yo.code + ' / 300 units / Cairo';
+  doc.querySelectorAll('.yoCode').forEach((e) => (e.textContent = yo.code)); g('yoBox').textContent = `${yo.code} / ${t('300 units / Cairo')}`;
   doc.querySelectorAll<HTMLElement>('[data-yopath]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.yopath === yo.path)));
-  if (yo.path) g('yoPathLine').textContent = PATH_LINE[yo.path];
+  if (yo.path) g('yoPathLine').textContent = t(PATH_LINE[yo.path]);
   g('yoKit').classList.toggle('off', yo.path !== 'Starting');
-  [...g('yoProducts').children].forEach((x) => x.setAttribute('aria-pressed', String(x.textContent === yo.product)));
+  [...g('yoProducts').children].forEach((x) => x.setAttribute('aria-pressed', String(val(x) === yo.product)));
   [...g('yoFabrics').children].forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.fab === yo.fab)));
   [...g('yoLaunch').children].forEach((x) => x.setAttribute('aria-pressed', String(yo.launch.includes((x as HTMLElement).dataset.l!))));
   if (yo.ok) showApproved(doc);
@@ -153,13 +155,13 @@ export const demoOrderFeature = provide('demo-order', {
     const pick = (box: HTMLElement, c: Element) => [...box.children].forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
     document.querySelectorAll<HTMLElement>('[data-yopath]').forEach((b) => b.addEventListener('click', () => {
       vib(); yo.path = b.dataset.yopath!; document.querySelectorAll('[data-yopath]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('yoPathLine').textContent = PATH_LINE[yo.path]; $('yoKit').classList.toggle('off', yo.path !== 'Starting');
-      toast('Path set / ' + yo.path); render();
+      $('yoPathLine').textContent = t(PATH_LINE[yo.path]); $('yoKit').classList.toggle('off', yo.path !== 'Starting');
+      toast(t('Path set / {path}', { path: t(yo.path) })); render();
     }, { signal }));
     const setFabric = (c: HTMLElement) => { yo.fab = c.dataset.fab!; yo.fabName = c.dataset.name!; pick($('yoFabrics'), c); };
     // a product starts on its own fabric, which can still be changed at Fabric + trims
     $('yoProducts').addEventListener('click', (e) => {
-      const c = (e.target as Element).closest('.opt'); if (!c) return; vib(); yo.product = c.textContent!; pick($('yoProducts'), c);
+      const c = (e.target as Element).closest('.opt'); if (!c) return; vib(); yo.product = val(c); pick($('yoProducts'), c);
       setFabric(document.querySelector<HTMLElement>(`#yoFabrics [data-fab="${product().fab}"]`)!); render();
     }, { signal });
     $('yoFabrics').addEventListener('click', (e) => { const c = (e.target as Element).closest<HTMLElement>('.yo-sw'); if (!c) return; vib(); setFabric(c); render(); }, { signal });
@@ -168,13 +170,13 @@ export const demoOrderFeature = provide('demo-order', {
       const on = c.getAttribute('aria-pressed') !== 'true'; c.setAttribute('aria-pressed', String(on));
       yo.launch = [...$('yoLaunch').children].filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => (x as HTMLElement).dataset.l!); render();
     }, { signal });
-    const yoApprove = () => { if (yo.ok) return; vib(); yo.ok = true; const d = new Date(); yo.at = pad(d.getHours()) + ':' + pad(d.getMinutes()); showApproved(document); toast(yo.code + ' / sample 03 approved'); render(); };
+    const yoApprove = () => { if (yo.ok) return; vib(); yo.ok = true; const d = new Date(); yo.at = pad(d.getHours()) + ':' + pad(d.getMinutes()); showApproved(document); toast(t('{code} / sample 03 approved', { code: yo.code })); render(); };
     $('yoApprove').addEventListener('click', yoApprove, { signal }); document.querySelectorAll('[data-yoapprove]').forEach((b) => b.addEventListener('click', yoApprove, { signal }));
     $('yoReal').addEventListener('click', () => {
       // question 05: a Starting brand gets its branding, and the launch picks come along (photos, ads)
       const also = [...(yo.path === 'Starting' ? ['Branding'] : []), ...yo.launch];
       const q = new URLSearchParams({ ...(yo.path ? { path: yo.path } : {}), product: product().product, ...(also.length ? { also: also.join(',') } : {}) });
-      navigate(`${ROUTES.start}?${q}`); toast('Your choices are carried over');
+      navigate(`${to(ROUTES.start)}?${q}`); toast(t('Your choices are carried over'));
     }, { signal });
     [...$('yoRail').children].forEach((b, p) => b.addEventListener('click', () => $(`yoPart${p}`).scrollIntoView({ behavior: rm ? 'auto' : 'smooth', block: 'start' }), { signal }));
     const yoSts = [...document.querySelectorAll<HTMLElement>('.yo-st')];
@@ -184,7 +186,7 @@ export const demoOrderFeature = provide('demo-order', {
       $('yoTicket').classList.toggle('show', yo.visible); document.body.classList.toggle('yo-on', yo.visible);
       const line = vh * (innerWidth <= 900 ? 0.66 : 0.5); let here = 0;
       yoSts.forEach((s, i) => { if (s.getBoundingClientRect().top < line) here = i; });
-      if (here !== yo.here) { const prev = yo.here; yo.here = here; if (here > DEMO_GATE && prev <= DEMO_GATE && !yo.ok) toast('Production is waiting on your approval'); render(); }
+      if (here !== yo.here) { const prev = yo.here; yo.here = here; if (here > DEMO_GATE && prev <= DEMO_GATE && !yo.ok) toast(t('Production is waiting on your approval')); render(); }
       updBar(); dock(document);
     }
     addEventListener('scroll', yoMeasure, { passive: true, signal }); addEventListener('resize', yoMeasure, { signal });

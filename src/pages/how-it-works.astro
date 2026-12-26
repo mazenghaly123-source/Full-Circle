@@ -10,26 +10,28 @@ import StageTerms from '../components/StageTerms.astro';
 import Icon from '../components/Icon.astro';
 import sprite from '../components/sprite.svg?raw';
 import { ARCS, DEMO_FABRICS, DEMO_GATE, DEMO_PRODUCTS, DEMO_STEPS, ROUTES, pad } from '../data/site';
+import { useLang } from '../i18n';
 import { ARC_PAD, MARK_ARCS, MARK_C, arcMidRadii, markArcPaths } from '../data/mark';
 import { figureSvg } from '../data/garments';
 
+const { t, to } = useLang(Astro.url);
 const arcPaths = markArcPaths(sprite);
 /** The steps of each part, in order, with their station numbers. */
 const steps = ARCS.map((_, p) => DEMO_STEPS.map((d, i) => ({ ...d, i })).filter((d) => d.part === p));
 /** A station's heading: its part and step. */
-const label = (i: number) => `${ARCS[DEMO_STEPS[i].part].n} / ${DEMO_STEPS[i].n}`;
+const label = (i: number) => `${t(ARCS[DEMO_STEPS[i].part].n)} / ${t(DEMO_STEPS[i].n)}`;
 /** The small mark with one arc lit (the hero, and where each kind of brand enters). */
 const mini = (lit: number) => `<svg class="minimark" viewBox="0 0 256.86 262.3" aria-hidden="true">${arcPaths.map((d, i) => `<path${i === lit ? ' class="on"' : ''} d="${d}"/>`).join('')}</svg>`;
 const firstGarment = DEMO_PRODUCTS[0].garment;
 /** The rail and the ticket's segments give each part room for its steps. */
 const cols = `grid-template-columns:${steps.map((s) => `${s.length}fr`).join(' ')}`;
-const part = (p: number, line: string) => ({ id: `yoPart${p}`, n: pad(p + 1), name: ARCS[p].n, line });
+const part = (p: number, line: string) => ({ id: `yoPart${p}`, n: pad(p + 1), name: t(ARCS[p].n), line: t(line) });
 const parts = [
   part(0, 'Your brand and your product, drawn before anything is cut.'),
   part(1, 'Made in our Cairo factory. Scaling brands enter here.'),
   part(2, 'It reaches you packed, shot and ready to sell.'),
 ];
-/** The three doors (mock, Dec 2026): where a brand stands, and the one page that starts it there. */
+/** The three doors (Dec 2026): where a brand stands, and the one page that starts it there. */
 const doors = [
   { p: 0, t: 'I have an idea.', l: 'No sketch or name yet. We design the brand and the piece with you.', go: 'Design your sample', href: ROUTES.design },
   { p: 1, t: 'I have a sample or a tech pack.', l: 'We make it in our Cairo factory. You approve the sample, and bulk matches it.', go: 'Request a sample', href: ROUTES.start },
@@ -37,119 +39,119 @@ const doors = [
 ];
 ---
 <Base page="how">
-<PageHero crumb="How it works" title="Three parts. One circle." wide lead="Design, build, launch. Find where you are on the circle, or walk a demo order all the way round." light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(50% 60% at 60% 90%,#243E8F,transparent 72%)">
+<PageHero crumb={t('How it works')} title={t('Three parts. One circle.')} wide lead={t('Design, build, launch. Find where you are on the circle, or walk a demo order all the way round.')} light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(50% 60% at 60% 90%,#243E8F,transparent 72%)">
   <Fragment set:html={mini(0)} />
 </PageHero>
 <section class="wrap doors" id="doors" aria-labelledby="doors-h">
-  <h2 class="camp wide" id="doors-h">Where are you on the circle?</h2>
+  <h2 class="camp wide" id="doors-h">{t('Where are you on the circle?')}</h2>
   <div class="door-row">{doors.map((d) => (
-    <a class="door" href={d.href}><Fragment set:html={mini(d.p)} /><span class="mono dim">{pad(d.p + 1)} / {ARCS[d.p].n}</span><b class="camp">{d.t}</b><span class="l">{d.l}</span><span class="go mono">{d.go}<span class="arrow" aria-hidden="true">→</span></span></a>
+    <a class="door" href={to(d.href)}><Fragment set:html={mini(d.p)} /><span class="mono dim">{pad(d.p + 1)} / {t(ARCS[d.p].n)}</span><b class="camp">{t(d.t)}</b><span class="l">{t(d.l)}</span><span class="go mono">{t(d.go)}<span class="arrow" aria-hidden="true">→</span></span></a>
   ))}</div>
-  <p class="door-or mono dim"><a class="linkline" href="#yo">Or walk a demo order all the way round</a></p>
+  <p class="door-or mono dim"><a class="linkline" href="#yo">{t('Or walk a demo order all the way round')}</a></p>
 </section>
 <section class="yo parts" id="yo">
   <div class="yo-stations">
     <div class="yo-part" id={parts[0].id}><span class="n">{parts[0].n}</span><div><h2 class="camp wide">{parts[0].name}</h2><p>{parts[0].line}</p></div></div>
     <div class="yo-st" data-i="0">
-      <div class="yo-top mono"><span>{label(0)}</span><span class="dim">Your order <b class="yoCode">FC-0000</b></span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[0].n}: </span>Where is the brand?</h3>
-      <div class="yo-paths" role="group" aria-label="Brand stage">
-        <button class="yo-pb" data-yopath="Starting" aria-pressed="false"><span class="camp">Starting</span><span>An idea. No name, no logo yet.</span></button>
-        <button class="yo-pb" data-yopath="Scaling" aria-pressed="false"><span class="camp">Scaling</span><span>Already selling. You have the brand.</span></button>
+      <div class="yo-top mono"><span>{label(0)}</span><span class="dim">{t('Your order')} <b class="yoCode">FC-0000</b></span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[0].n)}: </span>{t('Where is the brand?')}</h3>
+      <div class="yo-paths" role="group" aria-label={t('Brand stage')}>
+        <button class="yo-pb" data-yopath="Starting" aria-pressed="false"><span class="camp">{t('Starting')}</span><span>{t('An idea. No name, no logo yet.')}</span></button>
+        <button class="yo-pb" data-yopath="Scaling" aria-pressed="false"><span class="camp">{t('Scaling')}</span><span>{t('Already selling. You have the brand.')}</span></button>
       </div>
-      <p id="yoPathLine">Pick one. We start from wherever the brand is.</p>
+      <p id="yoPathLine">{t('Pick one. We start from wherever the brand is.')}</p>
       <ul class="yo-kit off" id="yoKit">
-        <li><Icon name="design" />Name + logo</li>
-        <li><Icon name="tag" />Labels + tags</li>
-        <li><Icon name="deliver" />Packaging</li>
+        <li><Icon name="design" />{t('Name + logo')}</li>
+        <li><Icon name="tag" />{t('Labels + tags')}</li>
+        <li><Icon name="deliver" />{t('Packaging')}</li>
       </ul>
       <StageTerms i={0} />
     </div>
     <div class="yo-st" data-i="1">
-      <div class="yo-top mono"><span>{label(1)}</span><span class="dim">Sketches</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[1].n}: </span>Pick the product.</h3>
-      <div class="opts" role="group" aria-label="Product" id="yoProducts">{DEMO_PRODUCTS.map((p, i) => <button class="opt" aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>)}</div>
-      <p>We sketch it first, so you see the product before anything is cut.</p>
+      <div class="yo-top mono"><span>{label(1)}</span><span class="dim">{t('Sketches')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[1].n)}: </span>{t('Pick the product.')}</h3>
+      <div class="opts" role="group" aria-label={t('Product')} id="yoProducts">{DEMO_PRODUCTS.map((p, i) => <button class="opt" data-v={p.label} aria-pressed={i === 0 ? 'true' : 'false'}>{t(p.label)}</button>)}</div>
+      <p>{t('We sketch it first, so you see the product before anything is cut.')}</p>
       <StageTerms i={1} />
     </div>
     <div class="yo-st" data-i="2">
-      <div class="yo-top mono"><span>{label(2)}</span><span class="dim">Paper</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[2].n}: </span>On paper.</h3>
-      <p class="yo-big">Measurements, trims and construction notes. The tech pack is what the factory builds from.</p>
-      <StageTerms i={2}><dt>Base size</dt><dd>M</dd></StageTerms>
+      <div class="yo-top mono"><span>{label(2)}</span><span class="dim">{t('Paper')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[2].n)}: </span>{t('On paper.')}</h3>
+      <p class="yo-big">{t('Measurements, trims and construction notes. The tech pack is what the factory builds from.')}</p>
+      <StageTerms i={2}><dt>{t('Base size')}</dt><dd>M</dd></StageTerms>
     </div>
 
     <div class="yo-part" id={parts[1].id}><span class="n">{parts[1].n}</span><div><h2 class="camp wide">{parts[1].name}</h2><p>{parts[1].line}</p></div></div>
     <div class="yo-st" data-i="3">
-      <div class="yo-top mono"><span>{label(3)}</span><span class="dim">Swatches</span></div>
-      <h3 class="camp">Fabric + trims.</h3>
-      <div class="yo-sws" role="group" aria-label="Fabric" id="yoFabrics">{DEMO_FABRICS.map((f, i) => (
-        <button class="yo-sw" data-fab={f.fab} data-name={f.name} aria-pressed={i === 0 ? 'true' : 'false'}><i class={`tx-${f.fab}`}></i>{'imported' in f && <span class="imp">Imported</span>}<span class="mono">{f.short}</span></button>
+      <div class="yo-top mono"><span>{label(3)}</span><span class="dim">{t('Swatches')}</span></div>
+      <h3 class="camp">{t('Fabric + trims.')}</h3>
+      <div class="yo-sws" role="group" aria-label={t('Fabric')} id="yoFabrics">{DEMO_FABRICS.map((f, i) => (
+        <button class="yo-sw" data-fab={f.fab} data-name={f.name} aria-pressed={i === 0 ? 'true' : 'false'}><i class={`tx-${f.fab}`}></i>{'imported' in f && <span class="imp">{t('Imported')}</span>}<span class="mono">{t(f.short)}</span></button>
       ))}</div>
-      <p>Including imported fabrics you will not find in the local market. You approve the swatches before anything is cut.</p>
+      <p>{t('Including imported fabrics you will not find in the local market. You approve the swatches before anything is cut.')}</p>
       <StageTerms i={3} />
     </div>
     <div class="yo-st" data-i="4">
-      <div class="yo-top mono"><span>{label(4)}</span><span class="dim">Cut in paper</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[4].n}: </span>Paper first.</h3>
-      <p class="yo-big">Every piece is drawn, cut in paper and graded before fabric is touched.</p>
-      <StageTerms i={4}><dt>Grade</dt><dd>XS / S / M / L / XL</dd></StageTerms>
+      <div class="yo-top mono"><span>{label(4)}</span><span class="dim">{t('Cut in paper')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[4].n)}: </span>{t('Paper first.')}</h3>
+      <p class="yo-big">{t('Every piece is drawn, cut in paper and graded before fabric is touched.')}</p>
+      <StageTerms i={4}><dt>{t('Grade')}</dt><dd>XS / S / M / L / XL</dd></StageTerms>
     </div>
     <div class="yo-st" data-i={DEMO_GATE}>
-      <div class="yo-top mono"><span class="need">{label(DEMO_GATE)} / the gate</span><span class="dim">Bulk waits for this</span></div>
-      <h3 class="camp">Approve the sample.</h3>
-      <p class="yo-big">The sample you sign is the reference. Bulk is measured against it, piece by piece.</p>
-      <p>Production does not move until you approve. Try scrolling past without approving.</p>
-      <div class="yo-row"><button class="btn btn-red" id="yoApprove">Approve sample 03</button><span class="mono dim" id="yoAt"></span></div>
+      <div class="yo-top mono"><span class="need">{label(DEMO_GATE)} / {t('the gate')}</span><span class="dim">{t('Bulk waits for this')}</span></div>
+      <h3 class="camp">{t('Approve the sample.')}</h3>
+      <p class="yo-big">{t('The sample you sign is the reference. Bulk is measured against it, piece by piece.')}</p>
+      <p>{t('Production does not move until you approve. Try scrolling past without approving.')}</p>
+      <div class="yo-row"><button class="btn btn-red" id="yoApprove">{t('Approve sample 03')}</button><span class="mono dim" id="yoAt"></span></div>
       <StageTerms i={DEMO_GATE} />
     </div>
     <div class="yo-st" data-i="6">
-      <div class="yo-top mono"><span>{label(6)}</span><span class="dim">Bulk</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[6].n}: </span>Then it repeats.</h3>
-      <div class="yo-gate" id="yoGate"><span class="d"></span><span>Your order is waiting at the sample. Approve it to release bulk.</span><button class="btn btn-line" data-yoapprove style="margin-left:auto;padding:9px 12px">Approve</button></div>
-      <div><div class="yo-num"><span id="yoUnits">000</span><small>/ 300 units</small></div><span class="mono dim">Cut and sewn against sample 03 / demo numbers</span></div>
+      <div class="yo-top mono"><span>{label(6)}</span><span class="dim">{t('Bulk')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[6].n)}: </span>{t('Then it repeats.')}</h3>
+      <div class="yo-gate" id="yoGate"><span class="d"></span><span>{t('Your order is waiting at the sample. Approve it to release bulk.')}</span><button class="btn btn-line" data-yoapprove style="margin-inline-start:auto;padding:9px 12px">{t('Approve')}</button></div>
+      <div><div class="yo-num"><span id="yoUnits">000</span><small>{t('/ 300 units')}</small></div><span class="mono dim">{t('Cut and sewn against sample 03 / demo numbers')}</span></div>
       <StageTerms i={6} />
     </div>
     <div class="yo-st" data-i="7">
-      <div class="yo-top mono"><span>{label(7)}</span><span class="dim">Against the sample</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[7].n}: </span>Checked before packed.</h3>
+      <div class="yo-top mono"><span>{label(7)}</span><span class="dim">{t('Against the sample')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[7].n)}: </span>{t('Checked before packed.')}</h3>
       <ul class="yo-checks" id="yoChecks">
-        <li><span class="bx"></span><span>Chest</span><span class="mono">±0.5 cm</span></li>
-        <li><span class="bx"></span><span>Length</span><span class="mono">±1 cm</span></li>
-        <li><span class="bx"></span><span>Sleeve</span><span class="mono">±0.5 cm</span></li>
-        <li><span class="bx"></span><span>Stitch</span><span class="mono">Pass</span></li>
-        <li><span class="bx"></span><span>Colour</span><span class="mono">Match</span></li>
+        <li><span class="bx"></span><span>{t('Chest')}</span><span class="mono">{t('±0.5 cm')}</span></li>
+        <li><span class="bx"></span><span>{t('Length')}</span><span class="mono">{t('±1 cm')}</span></li>
+        <li><span class="bx"></span><span>{t('Sleeve')}</span><span class="mono">{t('±0.5 cm')}</span></li>
+        <li><span class="bx"></span><span>{t('Stitch')}</span><span class="mono">{t('Pass')}</span></li>
+        <li><span class="bx"></span><span>{t('Colour')}</span><span class="mono">{t('Match')}</span></li>
       </ul>
       <StageTerms i={7} />
     </div>
 
     <div class="yo-part" id={parts[2].id}><span class="n">{parts[2].n}</span><div><h2 class="camp wide">{parts[2].name}</h2><p>{parts[2].line}</p></div></div>
     <div class="yo-st" data-i="8">
-      <div class="yo-top mono"><span>{label(8)}</span><span class="dim">Made in Cairo</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[8].n}: </span>Packed and shipped.</h3>
-      <p class="yo-big">Counted, packed and documented, then shipped to you.</p>
-      <p>In Egypt, the Gulf and the Middle East, Turkey or China.</p>
+      <div class="yo-top mono"><span>{label(8)}</span><span class="dim">{t('Made in Cairo')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[8].n)}: </span>{t('Packed and shipped.')}</h3>
+      <p class="yo-big">{t('Counted, packed and documented, then shipped to you.')}</p>
+      <p>{t('In Egypt, the Gulf and the Middle East, Turkey or China.')}</p>
       <StageTerms i={8} />
     </div>
     <div class="yo-st" data-i="9">
-      <div class="yo-top mono"><span>{label(9)}</span><span class="dim">By request</span></div>
-      <h3 class="camp"><span class="vh">{DEMO_STEPS[9].n}: </span>Ready to sell.</h3>
-      <div class="opts" role="group" aria-label="Launch content" id="yoLaunch">
-        <button class="opt" data-l="Product photos" aria-pressed="true"><span class="tk"></span>Product photos</button>
-        <button class="opt" data-l="Ad creatives" aria-pressed="true"><span class="tk"></span>Ad creatives</button>
+      <div class="yo-top mono"><span>{label(9)}</span><span class="dim">{t('By request')}</span></div>
+      <h3 class="camp"><span class="vh">{t(DEMO_STEPS[9].n)}: </span>{t('Ready to sell.')}</h3>
+      <div class="opts" role="group" aria-label={t('Launch content')} id="yoLaunch">
+        <button class="opt" data-l="Product photos" aria-pressed="true"><span class="tk"></span>{t('Product photos')}</button>
+        <button class="opt" data-l="Ad creatives" aria-pressed="true"><span class="tk"></span>{t('Ad creatives')}</button>
       </div>
-      <p>Your product shot, and the ads made from it, so the drop is ready to post. Take both, one, or neither.</p>
+      <p>{t('Your product shot, and the ads made from it, so the drop is ready to post. Take both, one, or neither.')}</p>
       <StageTerms i={9} />
     </div>
     <div class="yo-st" data-i="10">
-      <div class="yo-top mono"><span>Full circle</span><span class="dim">Next drop starts here</span></div>
-      <h3 class="camp">Make it real.</h3>
+      <div class="yo-top mono"><span>{t('Full circle')}</span><span class="dim">{t('Next drop starts here')}</span></div>
+      <h3 class="camp">{t('Make it real.')}</h3>
       <div class="yo-receipt" id="yoReceipt"></div>
-      <div class="yo-row"><button class="btn btn-red" id="yoReal">Turn this into a real request</button><a href={ROUTES.track} class="btn btn-line">See the client portal</a></div>
-      <p>Your picks carry over to the request, so you only add your name and contact.</p>
+      <div class="yo-row"><button class="btn btn-red" id="yoReal">{t('Turn this into a real request')}</button><a href={to(ROUTES.track)} class="btn btn-line">{t('See the client portal')}</a></div>
+      <p>{t('Your picks carry over to the request, so you only add your name and contact.')}</p>
     </div>
   </div>
-  <aside class="yo-viz" aria-label="Your demo order">
+  <aside class="yo-viz" aria-label={t('Your demo order')}>
     <span class="yo-slot" aria-hidden="true"></span>
     <div class="yo-inst" id="yoInst">
       <svg class="yo-mark" id="yoMark" viewBox="0 0 256.86 262.3" aria-hidden="true" data-mid={JSON.stringify(arcMidRadii(arcPaths))}>
@@ -159,7 +161,7 @@ const doors = [
         <g id="yoYou" class="you"><circle class="ping" r="7"/><circle class="dot" r="5.2"/><g class="tag" transform="translate(9 -5.5)"><rect width="38" height="11" rx="2"/><text x="4" y="7.6" class="yoCode">FC-0000</text></g></g>
       </svg>
       <div class="yo-center">
-        <svg class="yo-gar" id="yoGar" data-s="1" viewBox="0 0 300 300" role="img" aria-label="Your garment at the current step">
+        <svg class="yo-gar" id="yoGar" data-s="1" viewBox="0 0 300 300" role="img" aria-label={t('Your garment at the current step')}>
           <defs>
             <pattern id="f-denim" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#24324f"/><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(232,226,216,.25)" stroke-width="1"/></pattern>
             <pattern id="f-fleece" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#3a3a35"/><circle cx="3" cy="3" r="0.9" fill="rgba(232,226,216,.3)"/></pattern>
@@ -167,16 +169,16 @@ const doors = [
             <pattern id="f-twill" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-60)"><rect width="5" height="5" fill="#6f705b"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(17,17,15,.3)" stroke-width="1"/></pattern>
           </defs>
           <g id="yoFig" data-g={firstGarment} set:html={figureSvg(firstGarment)}></g>
-          <g class="brand"><rect x="112" y="250" width="76" height="22" rx="3"/><text x="122" y="264">YOUR BRAND</text></g>
-          <g class="box"><rect x="30" y="34" width="240" height="236" rx="6"/><text x="38" y="290" id="yoBox">FC-0000 / 300 units / Cairo</text></g>
-          <g class="frame"><path d="M30 58V34h24M246 34h24v24M270 246v24h-24M54 270H30v-24"/><circle cx="258" cy="46" r="3"/><text x="30" y="290">Photo 01 / Ad 4:5</text></g>
-          <g class="stampg"><rect x="168" y="196" width="112" height="34" rx="4"/><text x="178" y="218">APPROVED</text></g>
+          <g class="brand"><rect x="112" y="250" width="76" height="22" rx="3"/><text x="122" y="264">{t('YOUR BRAND')}</text></g>
+          <g class="box"><rect x="30" y="34" width="240" height="236" rx="6"/><text x="38" y="290" id="yoBox">FC-0000 / {t('300 units / Cairo')}</text></g>
+          <g class="frame"><path d="M30 58V34h24M246 34h24v24M270 246v24h-24M54 270H30v-24"/><circle cx="258" cy="46" r="3"/><text x="30" y="290">{t('Photo 01 / Ad 4:5')}</text></g>
+          <g class="stampg"><rect x="168" y="196" width="112" height="34" rx="4"/><text x="178" y="218">{t('APPROVED')}</text></g>
         </svg>
       </div>
-      <div class="yo-fc"><span class="mono">01 · 02 · 03</span><b>Full<br>circle</b><span class="mono dim">Next drop starts here</span></div>
+      <div class="yo-fc"><span class="mono">01 · 02 · 03</span><b>{t('Full')}<br>{t('circle')}</b><span class="mono dim">{t('Next drop starts here')}</span></div>
     </div>
-    <div class="yo-rail" id="yoRail" role="group" aria-label="Go to a part" style={cols}>{steps.map((s, p) => (
-      <button><span class="nm"><b>{pad(p + 1)}</b><span class="vh"> </span>{ARCS[p].n}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
+    <div class="yo-rail" id="yoRail" role="group" aria-label={t('Go to a part')} style={cols}>{steps.map((s, p) => (
+      <button><span class="nm"><b>{pad(p + 1)}</b><span class="vh"> </span>{t(ARCS[p].n)}</span><span class="segs">{s.map(() => <i></i>)}</span></button>
     ))}</div>
     <div class="yo-now mono" id="yoNow"></div>
   </aside>
@@ -184,21 +186,21 @@ const doors = [
 <div class="yo-ticket" id="yoTicket">
   <div class="yo-segs" id="yoSegs" style={cols}>{steps.map((s) => <div>{s.map(() => <i></i>)}</div>)}</div>
   <div class="yo-tk">
-    <div class="yo-f"><span class="mono dim">Your order</span><span class="yo-code yoCode">FC-0000</span></div>
-    <div class="yo-f hide-s"><span class="mono dim">Step</span><span id="yoStage">{label(0)}</span></div>
-    <div class="yo-f hide-s"><span class="mono dim">Brief</span><span id="yoBrief">—</span></div>
-    <div class="yo-f"><span class="mono dim">Next decision</span><span class="yo-next" id="yoNext">Choose your path</span></div>
-    <a href={ROUTES.start} class="btn btn-red" id="yoTkGo" style="padding:11px 14px">Request</a>
+    <div class="yo-f"><span class="mono dim">{t('Your order')}</span><span class="yo-code yoCode">FC-0000</span></div>
+    <div class="yo-f hide-s"><span class="mono dim">{t('Step')}</span><span id="yoStage">{label(0)}</span></div>
+    <div class="yo-f hide-s"><span class="mono dim">{t('Brief')}</span><span id="yoBrief">—</span></div>
+    <div class="yo-f"><span class="mono dim">{t('Next decision')}</span><span class="yo-next" id="yoNext">{t('Choose your path')}</span></div>
+    <a href={to(ROUTES.start)} class="btn btn-red" id="yoTkGo" style="padding:11px 14px">{t('Request')}</a>
   </div>
 </div>
 <section class="wrap" style="padding-bottom:clamp(88px,10vw,150px)">
-  <div class="sh"><h2 class="camp wide">Where you enter</h2><p>You do not have to start at the beginning. We start from wherever the brand is.</p></div>
+  <div class="sh"><h2 class="camp wide">{t('Where you enter')}</h2><p>{t('You do not have to start at the beginning. We start from wherever the brand is.')}</p></div>
   <div class="enter">
-    <div><div class="etop"><span class="mono dim">Starting a brand</span><Fragment set:html={mini(0)} /></div><h3 class="camp">From Design</h3><p>From an idea or a mood board. We build the brand, the product and the tech pack with you.</p><a class="btn btn-red" href={`${ROUTES.start}?path=Starting`} style="justify-self:start">Start a brand</a></div>
-    <div><div class="etop"><span class="mono dim">Scaling a brand</span><Fragment set:html={mini(1)} /></div><h3 class="camp">From Build</h3><p>From a garment you already sell. We rebuild the pattern, lock the sample and move to bulk.</p><a class="btn btn-red" href={`${ROUTES.start}?path=Scaling`} style="justify-self:start">Move production to us</a></div>
+    <div><div class="etop"><span class="mono dim">{t('Starting a brand')}</span><Fragment set:html={mini(0)} /></div><h3 class="camp">{t('From Design')}</h3><p>{t('From an idea or a mood board. We build the brand, the product and the tech pack with you.')}</p><a class="btn btn-red" href={`${to(ROUTES.start)}?path=Starting`} style="justify-self:start">{t('Start a brand')}</a></div>
+    <div><div class="etop"><span class="mono dim">{t('Scaling a brand')}</span><Fragment set:html={mini(1)} /></div><h3 class="camp">{t('From Build')}</h3><p>{t('From a garment you already sell. We rebuild the pattern, lock the sample and move to bulk.')}</p><a class="btn btn-red" href={`${to(ROUTES.start)}?path=Scaling`} style="justify-self:start">{t('Move production to us')}</a></div>
   </div>
 </section>
-<CtaBand title="See it on your order." text="Every client gets a tracking page with the stage, the next decision and photos on request."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.track} class="btn btn-line" style="padding:16px 22px">See the portal</a></div></CtaBand>
+<CtaBand title={t('See it on your order.')} text={t('Every client gets a tracking page with the stage, the next decision and photos on request.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.start)} class="btn btn-red" style="padding:16px 22px">{t('Request a sample')}</a><a href={to(ROUTES.track)} class="btn btn-line" style="padding:16px 22px">{t('See the portal')}</a></div></CtaBand>
 {/* this page's own features, split out of the main script (scripts/core/lifecycle.ts): loaded with the
     page, so they are in when it mounts */}
 <script>

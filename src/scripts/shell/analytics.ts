@@ -25,7 +25,7 @@ const enabled = ANALYTICS.hosts.includes(location.hostname) || store.get('fc-ana
 const choice = () => { const v = store.get(KEY); return v === 'granted' || v === 'denied' ? (v as Choice) : null; };
 
 /** Query parameters a page view keeps: ad tags and the site's own links' picks; anything else (a crafted ?phone=…) and the #part are dropped. */
-const KEPT = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'path', 'product'];
+const KEPT = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'path', 'product', 'want', 'piece'];
 const pageLocation = () => {
   const url = new URL(location.href);
   for (const k of [...url.searchParams.keys()]) if (!KEPT.includes(k)) url.searchParams.delete(k);

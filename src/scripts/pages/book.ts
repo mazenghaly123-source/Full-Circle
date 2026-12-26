@@ -8,13 +8,14 @@
 import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { book } from '../core/state';
+import { lang, t } from '../core/i18n';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { updBar, updGo } from '../shell/mbar';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
 import { BOOKING, waSent } from '../../data/site';
-import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
+import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
 /** The free times are fetched again, on the visitor's next tap or key or return to the tab, once older than this. */
@@ -24,7 +25,8 @@ const CHECKED = ['bookKinds', 'bkTimes', 'bName', 'bPhone', 'bEmail', 'bBrand'] 
 const FIELD: Record<string, string> = { slot: 'bkTimes', name: 'bName', phone: 'bPhone', email: 'bEmail', brand: 'bBrand' };
 const FIELDS = [['bName', 'name'], ['bPhone', 'phone'], ['bEmail', 'email'], ['bBrand', 'brand'], ['bNote', 'note']] as const;
 
-const kindName = (k: string) => BOOKING.find((b) => b.kind === k)?.n ?? '';
+const kindName = (k: string) => t(BOOKING.find((b) => b.kind === k)?.n ?? '');
+const dayLabel = (date: string) => dayShort(date, lang);
 const dayOf = (date: string): Day | undefined => book.days.find((d) => d.date === date);
 
 /** Asks the function for the free times, once at a time. False when the calendar cannot be used. */
@@ -63,7 +65,7 @@ function renderKinds(doc: Document) {
   });
   const k = g('bkKind'), w = g('bkWhen');
   k.textContent = kindName(book.kind) || '—'; k.className = book.kind ? '' : 'empty';
-  w.textContent = book.start ? `${dayLabel(book.day)}, ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
+  w.textContent = book.start ? `${dayLabel(book.day)}${lang === 'ar' ? '،' : ','} ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
   // the phone bar counts the picks on the live page
   if (doc === document) updGo();
 }
@@ -101,18 +103,18 @@ function showCalendar(doc: Document) {
 
 /** The error line, without moving the focus (a refresh found the picked time gone while the visitor typed). */
 function say(doc: Document, msg: string, bad: string[]) {
-  book.err = msg; book.bad = bad; doc.getElementById('bErr')!.textContent = msg; markInvalid(doc, CHECKED, bad, 'bErr');
+  book.err = msg; book.bad = bad; doc.getElementById('bErr')!.textContent = t(msg); markInvalid(doc, CHECKED, bad, 'bErr');
 }
 
 function showSending(doc: Document) {
   const b = doc.getElementById('bSend')!;
-  b.textContent = book.sending ? SENDING : SEND; b.setAttribute('aria-disabled', String(book.sending));
+  b.textContent = t(book.sending ? SENDING : SEND); b.setAttribute('aria-disabled', String(book.sending));
 }
 
 function showSent(doc: Document) {
   const g = byId(doc);
-  const where = book.kind === 'visit' ? 'See you at the floor in Gisr El Suez.' : book.kind === 'phone' ? `We call you on ${book.phone.trim()}.` : book.meet ? 'The video link is in the invite.' : 'We send the video link on WhatsApp before the call.';
-  g('bSentLine').textContent = `${book.when}, Cairo time. The invite is on its way to ${book.email.trim().toLowerCase()}. ${where}`;
+  const where = book.kind === 'visit' ? t('See you at the floor in Gisr El Suez.') : book.kind === 'phone' ? t('We call you on {phone}.', { phone: book.phone.trim() }) : t(book.meet ? 'The video link is in the invite.' : 'We send the video link on WhatsApp before the call.');
+  g('bSentLine').textContent = `${t('{when}, Cairo time. The invite is on its way to {email}.', { when: book.when, email: book.email.trim().toLowerCase() })} ${where}`;
   (g('bSentWa') as HTMLAnchorElement).href = waSent(`لسه حاجز ${BOOKING.find((b) => b.kind === book.kind)?.ask ?? 'مكالمة'}: ${book.when}`, book.brand.trim());
   g('bkBox').classList.add('is-sent');
   g('bookKinds').inert = true; doc.querySelector<HTMLElement>('.bk-pick')!.inert = true;
@@ -121,7 +123,7 @@ function showSent(doc: Document) {
 function restore(doc: Document) {
   if (!doc.getElementById('bookCal')) return;
   for (const [id, k] of FIELDS) (doc.getElementById(id) as HTMLInputElement).value = book[k];
-  doc.getElementById('bErr')!.textContent = book.err; markInvalid(doc, CHECKED, book.bad, 'bErr');
+  doc.getElementById('bErr')!.textContent = t(book.err); markInvalid(doc, CHECKED, book.bad, 'bErr');
   showSending(doc);
   // the page's inline script leaves a page whose calendar is known alone
   if (book.calendar !== null) doc.getElementById('book')!.setAttribute('data-known', '');
@@ -133,7 +135,7 @@ function restore(doc: Document) {
 /** The booking as the function takes it. */
 const payload = (turnstile: string): string => JSON.stringify({
   kind: book.kind, start: book.start, name: book.name, phone: book.phone, email: book.email, brand: book.brand, note: book.note,
-  notice: BOOKING_NOTICE.version, source, turnstile,
+  lang, notice: BOOKING_NOTICE.version, source, turnstile,
 } satisfies BookingData);
 
 export const bookFeature = provide('book', {
@@ -187,7 +189,7 @@ export const bookFeature = provide('book', {
     for (const [id, k] of FIELDS) $(id).addEventListener('input', (e) => { book[k] = (e.target as HTMLInputElement).value; }, { signal });
 
     const fail = (msg: string, bad: string[]) => {
-      book.err = msg; book.bad = bad; $('bErr').textContent = msg; markInvalid(document, CHECKED, bad, 'bErr');
+      book.err = msg; book.bad = bad; $('bErr').textContent = t(msg); markInvalid(document, CHECKED, bad, 'bErr');
       const first = bad[0] && $(bad[0]);
       if (!first) return;
       if (first.matches('input, textarea')) { first.focus(); return; }
@@ -228,7 +230,7 @@ export const bookFeature = provide('book', {
       }
       book.sent = true; book.when = out.when; book.meet = out.meet;
       track('generate_lead', { form: 'book_call', kind: book.kind });
-      toast(`Booked / ${out.when}`); updGo();
+      toast(t('Booked / {when}', { when: out.when })); updGo();
       if (!here) return;
       updBar();
       showSent(document);

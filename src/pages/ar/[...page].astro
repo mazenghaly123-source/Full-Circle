@@ -1,0 +1,16 @@
+---
+// The Arabic site: every public page again under /ar, from the same page file. A page reads its language from its
+// address (src/i18n), so its words, its links and its direction follow; its Arabic is in src/i18n/ar.ts.
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+
+export async function getStaticPaths() {
+  const files = Object.keys(import.meta.glob('../*.astro'));
+  // the admin is staff only, in English
+  return files.map((f) => f.slice(3, -6)).filter((n) => n !== 'admin')
+    .map((n) => ({ params: { page: n === 'index' ? undefined : n }, props: { file: n } }));
+}
+
+const pages = import.meta.glob<{ default: AstroComponentFactory }>(['../*.astro', '!../admin.astro'], { eager: true });
+const Page = pages[`../${Astro.props.file}.astro`].default;
+---
+<Page />

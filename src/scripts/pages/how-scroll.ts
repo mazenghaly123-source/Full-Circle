@@ -4,6 +4,7 @@
 // click jumps to a part instead.
 import type { Feature } from '../core/lifecycle';
 import { $, pad, rm } from '../core/util';
+import { t } from '../core/i18n';
 import { ARCS } from '../../data/site';
 import { ARC_PAD, MARK_ARCS } from '../../data/mark';
 
@@ -27,8 +28,8 @@ export const howScrollFeature: Feature = {
     let howI = -1, howDone = false;
     function label() {
       $('arcNum').textContent = howDone ? ARCS.map((_, k) => pad(k + 1)).join(' · ') : `${pad(howI + 1)} / ${pad(N)}`;
-      $('arcLbl').textContent = howDone ? 'Full circle' : ARCS[howI].n;
-      $('arcSub').textContent = howDone ? 'Next drop starts here' : ARCS[howI].sub;
+      $('arcLbl').textContent = t(howDone ? 'Full circle' : ARCS[howI].n);
+      $('arcSub').textContent = t(howDone ? 'Next drop starts here' : ARCS[howI].sub);
     }
     function setStage(i: number) {
       if (i === howI) return;
@@ -36,7 +37,7 @@ export const howScrollFeature: Feature = {
       [...steps!.children].forEach((li, k) => { li.classList.toggle('on', k === i); li.querySelector('button')!.setAttribute('aria-expanded', String(k === i)); });
       bgs.forEach((b, k) => b.classList.toggle('on', k === i));
       label();
-      $('howNext').textContent = i < N - 1 ? `Next / ${pad(i + 2)} ${ARCS[i + 1].n}` : `Next drop / back to 01 ${ARCS[0].n}`;
+      $('howNext').textContent = i < N - 1 ? t('Next / {n} {part}', { n: pad(i + 2), part: t(ARCS[i + 1].n) }) : t('Next drop / back to 01 {part}', { part: t(ARCS[0].n) });
       if (!first && !rm) ['arcNum', 'arcLbl', 'arcSub'].forEach((id) => { const el = $(id); el.classList.remove('flip'); void el.getBoundingClientRect(); el.classList.add('flip'); });
     }
     function drawRing(f: number, done: boolean) {

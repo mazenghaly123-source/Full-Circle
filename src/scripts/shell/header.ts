@@ -1,6 +1,7 @@
 // Header: hides on scroll down, full-screen menu on phones.
 import type { Feature } from '../core/lifecycle';
 import { $, rm } from '../core/util';
+import { t, to } from '../core/i18n';
 import { updBar } from './mbar';
 
 let hdr: HTMLElement | null = null, burger: HTMLElement | null = null;
@@ -8,7 +9,7 @@ let hdr: HTMLElement | null = null, burger: HTMLElement | null = null;
 export function setMenu(o: boolean) {
   if (!hdr || !burger) return;
   hdr.classList.toggle('open', o); hdr.classList.remove('up');
-  burger.setAttribute('aria-expanded', String(o)); burger.setAttribute('aria-label', o ? 'Close menu' : 'Open menu');
+  burger.setAttribute('aria-expanded', String(o)); burger.setAttribute('aria-label', t(o ? 'Close menu' : 'Open menu'));
   document.body.style.overflow = o ? 'hidden' : '';
   // the page behind the open menu is out of reach, as behind a dialog (Tab, screen readers)
   document.querySelectorAll<HTMLElement>('body > main, body > footer, #mbar').forEach((el) => { el.inert = o; });
@@ -41,11 +42,11 @@ addEventListener('scroll', () => {
 document.addEventListener('click', (e) => {
   const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
   if (!a || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  const to = new URL(a.href, location.href);
-  if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash) return;
+  const link = new URL(a.href, location.href);
+  if (link.origin !== location.origin || link.pathname !== location.pathname || link.hash) return;
   e.preventDefault(); setMenu(false);
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-  else if (location.pathname !== '/') return;
+  else if (location.pathname !== to('/')) return;
   scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
 }, true);
 

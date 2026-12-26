@@ -2,50 +2,52 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, pad } from '../data/site';
+import { useLang } from '../i18n';
+import { EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, WHATSAPP, WHATSAPP_URL, pad } from '../data/site';
 import { PRIVACY } from '../data/backend';
 import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
 
 // the floor on Google Maps, once Mazen has the Google Business Profile (placeholders.ts)
 const map = real(GOOGLE_BUSINESS_URL);
+const { t, to } = useLang(Astro.url);
 ---
 <Base page="contact">
-<PageHero crumb="Contact" title="Talk to us." lead="WhatsApp is the fastest way to reach us." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
+<PageHero crumb={t('Contact')} title={t('Talk to us.')} lead={t('WhatsApp is the fastest way to reach us.')} light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
 <section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(64px,8vw,120px)">
   <div class="cgrid">
     <div class="ccards">
-      <div><span class="mono dim"><Icon name="video" />Book a call</span><span><a class="cv" href={ROUTES.book}><b>At the floor, by phone or online</b></a><a class="copy" href={ROUTES.book}>Pick <span aria-hidden="true">→</span></a></span></div>
-      <div><span class="mono dim"><Icon name="chat" />WhatsApp</span><span><a class="cv" href={WHATSAPP_URL} target="_blank" rel="noopener"><b id="cWa">{WHATSAPP}</b></a><button class="copy" data-copy="cWa">Copy</button><a class="copy" href={WHATSAPP_URL} target="_blank" rel="noopener">Open chat <span aria-hidden="true">↗</span></a></span></div>
-      <div><span class="mono dim"><Icon name="phone" />Phone</span><span><a class="cv" href={PHONE_URL}><b id="cTel">{PHONE}</b></a><button class="copy" data-copy="cTel">Copy</button></span></div>
-      <div><span class="mono dim"><Icon name="camera" />Instagram</span><span><a class="cv" href={INSTAGRAM_URL} target="_blank" rel="noopener"><b>{INSTAGRAM}</b></a><a class="copy" href={INSTAGRAM_URL} target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a></span></div>
-      <div><span class="mono dim"><Icon name="mail" />Email</span><span><a class="cv" href={`mailto:${EMAIL}`}><b id="cMail">{EMAIL}</b></a><button class="copy" data-copy="cMail">Copy</button></span></div>
-      <div><span class="mono dim"><Icon name="pin" />Where</span>{map ? <span><b>{SITE.address.street}, Cairo / visits by appointment</b><a class="copy" href={map} target="_blank" rel="noopener">Map <span aria-hidden="true">↗</span></a></span> : <b>{SITE.address.street}, Cairo / visits by appointment</b>}</div>
-      <div><span class="mono dim"><Icon name="clock" />Hours</span><b>Sunday – Thursday / 9:00 – 17:00</b></div>
-      <div><span class="mono dim"><Icon name="globe" />Markets</span><b>Egypt / Gulf + Middle East / Turkey / China</b></div>
-      <div><span class="mono dim"><Icon name="log" />Other</span><span style="color:var(--cotton)">Press, partnerships and careers: email us.</span></div>
+      <div><span class="mono dim"><Icon name="video" />{t('Book a call')}</span><span><a class="cv" href={to(ROUTES.book)}><b>{t('At the floor, by phone or online')}</b></a><a class="copy" href={to(ROUTES.book)}>{t('Pick a time')} <span aria-hidden="true">→</span></a></span></div>
+      <div><span class="mono dim"><Icon name="chat" />{t('WhatsApp')}</span><span><a class="cv" href={WHATSAPP_URL} target="_blank" rel="noopener"><b id="cWa" dir="ltr">{WHATSAPP}</b></a><button class="copy" data-copy="cWa">{t('Copy')}</button><a class="copy" href={WHATSAPP_URL} target="_blank" rel="noopener">{t('Open chat')} <span aria-hidden="true">↗</span></a></span></div>
+      <div><span class="mono dim"><Icon name="phone" />{t('Phone')}</span><span><a class="cv" href={PHONE_URL}><b id="cTel" dir="ltr">{PHONE}</b></a><button class="copy" data-copy="cTel">{t('Copy')}</button></span></div>
+      <div><span class="mono dim"><Icon name="camera" />{t('Instagram')}</span><span><a class="cv" href={INSTAGRAM_URL} target="_blank" rel="noopener"><b dir="ltr">{INSTAGRAM}</b></a><a class="copy" href={INSTAGRAM_URL} target="_blank" rel="noopener">{t('Open')} <span aria-hidden="true">↗</span></a></span></div>
+      <div><span class="mono dim"><Icon name="mail" />{t('Email')}</span><span><a class="cv" href={`mailto:${EMAIL}`}><b id="cMail">{EMAIL}</b></a><button class="copy" data-copy="cMail">{t('Copy')}</button></span></div>
+      <div><span class="mono dim"><Icon name="pin" />{t('Where')}</span>{map ? <span><b>{t('Gisr El Suez, Cairo / visits by appointment')}</b><a class="copy" href={map} target="_blank" rel="noopener">{t('Map')} <span aria-hidden="true">↗</span></a></span> : <b>{t('Gisr El Suez, Cairo / visits by appointment')}</b>}</div>
+      <div><span class="mono dim"><Icon name="clock" />{t('Hours')}</span><b>{t('Sunday – Thursday / 9:00 – 17:00')}</b></div>
+      <div><span class="mono dim"><Icon name="globe" />{t('Markets')}</span><b>{t('Egypt / Gulf + Middle East / Turkey / China')}</b></div>
+      <div><span class="mono dim"><Icon name="log" />{t('Other')}</span><span style="color:var(--cotton)">{t('Press, partnerships and careers: email us.')}</span></div>
     </div>
     <div>
       <form id="cForm" novalidate style="display:grid;gap:14px">
-        <label class="mono dim flabel" for="cName">Your name</label>
-        <input class="field" id="cName" maxlength={LIMITS.name} placeholder="Your name" autocomplete="name" autocapitalize="words">
-        <label class="mono dim flabel" for="cReach">Email or WhatsApp</label>
-        <input class="field" id="cReach" maxlength={LIMITS.contact} placeholder="Email or WhatsApp" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
-        <span class="dim" id="cWaLine" hidden>{NOTICE.whatsappReply}</span>
-        <label class="mono dim flabel" for="cMsg">Message</label>
-        <textarea class="field" id="cMsg" maxlength={LIMITS.message} placeholder="Message"></textarea>
+        <label class="mono dim flabel" for="cName">{t('Your name')}</label>
+        <input class="field" id="cName" maxlength={LIMITS.name} placeholder={t('Your name')} autocomplete="name" autocapitalize="words">
+        <label class="mono dim flabel" for="cReach">{t('Email or WhatsApp')}</label>
+        <input class="field" id="cReach" maxlength={LIMITS.contact} placeholder={t('Email or WhatsApp')} autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <span class="dim" id="cWaLine" hidden>{t(NOTICE.whatsappReply)}</span>
+        <label class="mono dim flabel" for="cMsg">{t('Message')}</label>
+        <textarea class="field" id="cMsg" maxlength={LIMITS.message} placeholder={t('Message')}></textarea>
         <div class="ts" id="cTs"></div>
-        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn btn-red" type="submit">Send message</button><a href={ROUTES.start} class="mono dim">Production enquiry? Request a sample</a></div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn btn-red" type="submit">{t('Send message')}</button><a href={to(ROUTES.start)} class="mono dim">{t('Production enquiry? Request a sample')}</a></div>
         <span class="mono errline" id="cErr" role="alert"></span>
-        <p class="notice">{NOTICE.contact} <a href={PRIVACY}>Privacy notice</a></p>
+        <p class="notice">{t(NOTICE.contact)} <a href={to(PRIVACY)}>{t('Privacy notice')}</a></p>
       </form>
-      <div id="cDone" hidden style="display:grid;gap:10px"><h2 class="camp" id="cDoneH" tabindex="-1" style="font-size:56px">Sent.</h2><p style="margin:0;color:var(--cotton)">We will reply on the contact you gave.</p><p class="book-alt" style="margin:0">Ready to start? <a href={ROUTES.start}>Request a sample</a> or <a href={ROUTES.book}>book a call</a>.</p></div>
+      <div id="cDone" hidden style="display:grid;gap:10px"><h2 class="camp" id="cDoneH" tabindex="-1" style="font-size:56px">{t('Sent.')}</h2><p style="margin:0;color:var(--cotton)">{t('We will reply on the contact you gave.')}</p><p class="book-alt" style="margin:0">{t('Ready to start?')} <a href={to(ROUTES.start)}>{t('Request a sample')}</a> {t('or')} <a href={to(ROUTES.book)}>{t('book a call')}</a>.</p></div>
     </div>
   </div>
 </section>
 <section class="wrap" id="faq" style="padding-bottom:clamp(88px,10vw,150px);scroll-margin-top:80px">
-  <div class="sh"><h2 class="camp wide">Questions</h2></div>
-  <div class="faq" id="faqList">{FAQ.map(([q, a], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{q}</h3><span class="plus"></span></summary><p class="ans">{a}</p></details>)}</div>
+  <div class="sh"><h2 class="camp wide">{t('Questions')}</h2></div>
+  <div class="faq" id="faqList">{FAQ.map(([q, a], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{t(q)}</h3><span class="plus"></span></summary><p class="ans">{t(a)}</p></details>)}</div>
 </section>
 {/* this page's own feature, split out of the main script (see how-it-works.astro) */}
 <script>

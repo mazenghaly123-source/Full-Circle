@@ -5,45 +5,55 @@ import Sprite from '../components/Sprite.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
+import { useLang } from '../i18n';
+import { englishPath, inLang } from '../i18n/lang';
 import { PAGES, waPage, type PageKey } from '../data/site';
 import { structuredData } from '../data/structured-data';
 import { mdFile } from '../md/registry';
-import '../styles/global.css';
+// one stylesheet a page: the site's, or its mirror for Arabic with the Arabic type (scripts/arabic-css.mjs)
+import enCss from '../styles/global.css?url';
+import arCss from '../styles/ar.css?url';
 
 interface Props {
   page: PageKey;
 }
 
 const { page } = Astro.props;
+const { t, to, lang, ar } = useLang(Astro.url);
 const { title, description, summary = description, noindex = false } = PAGES[page];
 // the page's address on the domain, as the site links to it (/about, not /about.html)
-const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'), Astro.site).href;
-const image = new URL('/og.jpg', Astro.site).href;
-// the same page in markdown, for AI agents (src/md/registry.ts); every page but the 404 has one
-const markdown = page !== 'notfound' && new URL(`/${mdFile(new URL(canonical).pathname)}.md`, Astro.site).href;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const canonical = new URL(path, Astro.site).href;
+const image = new URL(ar ? '/og-ar.jpg' : '/og.jpg', Astro.site).href;
+// the same page in the other language, for search engines (every page but the 404)
+const inBoth = (['en', 'ar'] as const).map((l) => [l, new URL(inLang(l, englishPath(path)), Astro.site).href] as const);
+// the same page in markdown, for AI agents (src/md/registry.ts); every English page but the 404 has one
+const markdown = page !== 'notfound' && !ar && new URL(`/${mdFile(new URL(canonical).pathname)}.md`, Astro.site).href;
 // what the page says about itself to search engines (src/data/structured-data.ts): every page but the 404
-const structured = structuredData(page, Astro.site!);
+const structured = structuredData(page, Astro.site!, lang);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang} dir={ar ? 'rtl' : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{title}</title>
-<meta name="description" content={description}>
-<meta name="ai-summary" content={summary}>
+<title>{t(title)}</title>
+<meta name="description" content={t(description)}>
+<meta name="ai-summary" content={ar ? t(description) : summary}>
 {page === 'notfound' ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
+{page !== 'notfound' && [...inBoth, ['x-default', inBoth[0][1]]].map(([l, href]) => <link rel="alternate" hreflang={l} href={href}>)}
 {noindex && <meta name="robots" content="noindex, follow">}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Full Circle">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content={title}>
-<meta property="og:description" content={description}>
+<meta property="og:locale" content={ar ? 'ar_AR' : 'en_US'}>
+<meta property="og:locale:alternate" content={ar ? 'en_US' : 'ar_AR'}>
+<meta property="og:title" content={t(title)}>
+<meta property="og:description" content={t(description)}>
 {page !== 'notfound' && <meta property="og:url" content={canonical}>}
 <meta property="og:image" content={image}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Full Circle: Idea to product. Full circle. Development and manufacturing in Cairo, Egypt.">
+<meta property="og:image:alt" content={t('Full Circle: Idea to product. Full circle. Development and manufacturing in Cairo, Egypt.')}>
 <meta name="twitter:card" content="summary_large_image">
 {markdown && <link rel="alternate" type="text/markdown" href={markdown}>}
 {structured && <script type="application/ld+json" set:html={JSON.stringify(structured)} />}
@@ -56,6 +66,11 @@ const structured = structuredData(page, Astro.site!);
 <Font cssVariable="--font-geist" preload={[{ weight: '400', subset: 'latin' }, { weight: '500', subset: 'latin' }]} />
 <Font cssVariable="--font-plex-mono" preload={[{ weight: '400', subset: 'latin' }]} />
 <Font cssVariable="--font-microgramma" preload={[{ weight: '700' }]} />
+{ar && <Fragment>
+<Font cssVariable="--font-ar-wide" preload={[{ weight: '800', subset: 'arabic' }]} />
+<Font cssVariable="--font-ar" preload={[{ weight: '400', subset: 'arabic' }, { weight: '500', subset: 'arabic' }]} />
+</Fragment>}
+<link rel="stylesheet" href={ar ? arCss : enCss}>
 <script is:inline>
   // Loading a page never smooth-scrolls (the page's smooth scrolling is for in-page links), and a
   // reload starts at the top, as the prototype did, instead of scrolling back down the page.
@@ -87,7 +102,7 @@ const structured = structuredData(page, Astro.site!);
 <ClientRouter fallback="swap" />
 </head>
 <body data-page={page}>
-<a class="skip btn btn-red" href="#main">Skip to content</a>
+<a class="skip btn btn-red" href="#main">{t('Skip to content')}</a>
 <Sprite />
 <Header current={page} />
 
@@ -96,11 +111,11 @@ const structured = structuredData(page, Astro.site!);
 </main>
 
 <Footer current={page} />
-<div class="mbar" id="mbar" role="region" aria-label="Quick actions" transition:persist="mbar"><button class="btn btn-red go" id="mbarGo">Request a sample</button><a href={waPage(page)} id="mbarWa" target="_blank" rel="noopener" class="btn btn-line">WhatsApp</a></div>
+<div class="mbar" id="mbar" role="region" aria-label={t('Quick actions')} transition:persist="mbar"><button class="btn btn-red go" id="mbarGo">{t('Request a sample')}</button><a href={waPage(page)} id="mbarWa" target="_blank" rel="noopener" class="btn btn-line">{t('WhatsApp')}</a></div>
 <div class="wipe" id="wipe" aria-hidden="true" transition:persist="wipe"><svg class="wipe-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" pathLength="100"/></svg><svg class="wipe-mark" viewBox="0 0 256.86 262.30"><use href="#fc-mark"/></svg></div>
 <div class="c-ring" id="cRing" hidden transition:persist="c-ring"></div><div class="c-dot" id="cDot" hidden transition:persist="c-dot"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" transition:persist="toast"></div>
-<div class="consent" id="consent" role="region" aria-label="Cookies" hidden transition:persist="consent"><Icon name="cookie" /><p><b>Every stitch counts.</b><span>So does every visit. Google Analytics cookies help us count them. Only if you accept. <a href="/privacy">Privacy notice</a></span></p><div class="cbtn"><button class="btn btn-line" data-consent="denied">Decline</button><button class="btn btn-line" data-consent="granted">Accept</button></div></div>
+<div class="consent" id="consent" role="region" aria-label={t('Cookies')} hidden transition:persist="consent"><Icon name="cookie" /><p><b>{t('Every stitch counts.')}</b><span>{t('So does every visit. Google Analytics cookies help us count them. Only if you accept.')} <a href={to('/privacy')}>{t('Privacy notice')}</a></span></p><div class="cbtn"><button class="btn btn-line" data-consent="denied">{t('Decline')}</button><button class="btn btn-line" data-consent="granted">{t('Accept')}</button></div></div>
 <script>
   import '../scripts/main';
 </script>

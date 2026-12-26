@@ -7,7 +7,7 @@ const key = (img: HTMLImageElement) => img.getAttribute('src') || '';
 export const isLoaded = (src: string) => loaded.has(src);
 
 const photoCaption = (img: HTMLImageElement, hidden: boolean) =>
-  img.closest('[data-img]')?.querySelectorAll<HTMLElement>('.cap span').forEach((t) => { if (t.textContent?.trim() === 'Photo') t.hidden = hidden; });
+  img.closest('[data-img]')?.querySelectorAll<HTMLElement>('.cap span[data-nosnippet]').forEach((t) => { t.hidden = hidden; });
 
 export function bindPhoto(img: HTMLImageElement) {
   const done = () => { img.classList.add('ok'); loaded.add(key(img)); photoCaption(img, true); };

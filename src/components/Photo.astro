@@ -1,6 +1,7 @@
 ---
 // A photo slot (.ph): the tinted placeholder, the photo on top when one is published, and the caption.
 import { Picture } from 'astro:assets';
+import { useLang } from '../i18n';
 import { PHOTOS, PHOTO_ALT, PHOTO_FOCUS, photoWidths } from '../data/photos';
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
 }
 
 const { img: slot, caption = [], tone, sizes, class: cls, style = '', eager = false, describe = false } = Astro.props;
+const { t } = useLang(Astro.url);
 const photo = PHOTOS[slot];
 const css = [tone ? `--tone:${tone}` : '', style].filter(Boolean).join(';');
 ---
@@ -31,7 +33,7 @@ const css = [tone ? `--tone:${tone}` : '', style].filter(Boolean).join(';');
       formats={['avif', 'webp']}
       widths={photoWidths(photo)}
       sizes={sizes}
-      alt={describe ? (PHOTO_ALT[slot] ?? '') : ''}
+      alt={describe && PHOTO_ALT[slot] ? t(PHOTO_ALT[slot]) : ''}
       class="fill"
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined}
@@ -40,7 +42,7 @@ const css = [tone ? `--tone:${tone}` : '', style].filter(Boolean).join(';');
     />
   )}
   {caption.length > 0 && (
-    <div class="cap mono">{caption.map((t) => t === 'Photo' ? <span aria-hidden="true" data-nosnippet>{t}</span> : <span>{t}</span>)}</div>
+    <div class="cap mono">{caption.map((c) => c === 'Photo' ? <span aria-hidden="true" data-nosnippet>{t(c)}</span> : <span>{c}</span>)}</div>
   )}
   <slot />
 </div>

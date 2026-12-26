@@ -2,9 +2,11 @@
 // A step's "You receive / You approve / Typical time" on How it works, from DEMO_STEPS (the time only
 // where it is known). Rows passed in the slot come first (the tech pack lists its base size, the
 // patterns their grade).
+import { useLang } from '../i18n';
 import { DEMO_STEPS } from '../data/site';
 
 interface Props { i: number }
+const { t } = useLang(Astro.url);
 const g = DEMO_STEPS[Astro.props.i];
 ---
-<dl class="kv2"><slot /><dt>You receive</dt><dd>{g.get}</dd><dt>You approve</dt><dd class="ap">{g.ok}</dd>{g.time && <Fragment><dt>Typical time</dt><dd>{g.time}</dd></Fragment>}</dl>
+<dl class="kv2"><slot /><dt>{t('You receive')}</dt><dd>{t(g.get)}</dd><dt>{t('You approve')}</dt><dd class="ap">{t(g.ok)}</dd>{g.time && <Fragment><dt>{t('Typical time')}</dt><dd>{t(g.time)}</dd></Fragment>}</dl>

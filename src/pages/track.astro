@@ -3,35 +3,37 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Photo from '../components/Photo.astro';
 import sprite from '../components/sprite.svg?raw';
+import { useLang } from '../i18n';
 import { ARCS, ROUTES, STAGES, STAGE_SPLIT, TRACK_HELP, pad } from '../data/site';
 import { ARC_PAD, MARK_ARCS, MARK_C, arcMidRadii, markArcPaths } from '../data/mark';
 import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 
 // the order on the three parts (5 Dec 2026): the mark's arcs drawn as far as the order has gone, its part and step
 // in the middle, and the parts' steps in a rail under it
+const { t, to } = useLang(Astro.url);
 const arcPaths = markArcPaths(sprite);
 const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')}`;
 ---
 <Base page="track">
-<PageHero crumb="Track order" title="Track your order." lead="Sign in with the email or WhatsApp on your order, or the email on your request." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" titleId="tTitle" leadId="tLead" wide />
+<PageHero crumb={t('Track order')} title={t('Track your order.')} lead={t('Sign in with the email or WhatsApp on your order, or the email on your request.')} light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" titleId="tTitle" leadId="tLead" wide />
 <section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(88px,10vw,150px)" id="tSection">
   <!-- login -->
   <div id="tLogin">
     <div class="login">
-      <span class="mono dim" id="tStep">Step 1 of 2</span>
-      <h2 class="camp" id="tLoginH">Sign in</h2>
+      <span class="mono dim" id="tStep">{t('Step 1 of 2')}</span>
+      <h2 class="camp" id="tLoginH">{t('Sign in')}</h2>
       <div id="tA" style="display:grid;gap:12px">
-        <label class="mono dim flabel" for="tId">Email or WhatsApp number</label>
-        <input class="field" id="tId" maxlength={LIMITS.contact} placeholder="Email or WhatsApp number" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-        <button class="btn btn-red" id="tSendCode">Send me a code</button>
-        <p class="t-none">No order yet? <a href={ROUTES.start}>Request a sample</a> or <a href="#tDemo">see a demo order</a></p>
+        <label class="mono dim flabel" for="tId">{t('Email or WhatsApp number')}</label>
+        <input class="field" id="tId" maxlength={LIMITS.contact} placeholder={t('Email or WhatsApp number')} autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+        <button class="btn btn-red" id="tSendCode">{t('Send me a code')}</button>
+        <p class="t-none">{t('No order yet?')} <a href={to(ROUTES.start)}>{t('Request a sample')}</a> {t('or')} <a href="#tDemo">{t('see a demo order')}</a></p>
       </div>
       <div id="tB" hidden style="display:grid;gap:12px">
-        <label class="mono dim flabel" for="tCode">6-digit code</label>
-        <input class="field" id="tCode" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code" style="font-family:var(--f-mono);letter-spacing:0.4em;font-size:22px">
-        <button class="btn btn-red" id="tVerify">Sign in</button>
-        <p class="t-none t-help"><button type="button" class="t-link" id="tResend">Resend code</button><span>Trouble? <a id="tHelp" href={TRACK_HELP('')} target="_blank" rel="noopener">WhatsApp us</a></span></p>
-        <button class="btn" id="tBack" style="padding:6px 0;justify-self:start;text-decoration:underline;text-underline-offset:4px">Use a different email or number</button>
+        <label class="mono dim flabel" for="tCode">{t('6-digit code')}</label>
+        <input class="field" id="tCode" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="6" placeholder={t('6-digit code')} autocomplete="one-time-code" style="font-family:var(--f-mono);letter-spacing:0.4em;font-size:22px">
+        <button class="btn btn-red" id="tVerify">{t('Sign in')}</button>
+        <p class="t-none t-help"><button type="button" class="t-link" id="tResend">{t('Resend code')}</button><span>{t('Trouble?')} <a id="tHelp" href={TRACK_HELP('')} target="_blank" rel="noopener">{t('WhatsApp us')}</a></span></p>
+        <button class="btn" id="tBack" style="padding:6px 0;justify-self:start;text-decoration:underline;text-underline-offset:4px">{t('Use a different email or number')}</button>
       </div>
       <span class="mono errline" id="tErr" role="alert"></span>
       <div class="ts" id="tTs"></div>
@@ -39,14 +41,14 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
   </div>
   <!-- orders -->
   <div id="tOrders" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px"><span class="mono dim" id="tWho">Signed in</span><button class="btn btn-line" id="tOut">Sign out</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px"><span class="mono dim" id="tWho">{t('Signed in')}</span><button class="btn btn-line" id="tOut">{t('Sign out')}</button></div>
     <div class="orders" id="tList"></div>
-    <div class="wa-opt" id="tUpd" hidden><label class="check"><input type="checkbox" id="tUpdates"><span>{NOTICE.whatsappUpdates}</span></label></div>
+    <div class="wa-opt" id="tUpd" hidden><label class="check"><input type="checkbox" id="tUpdates"><span>{t(NOTICE.whatsappUpdates)}</span></label></div>
   </div>
   <!-- order -->
   <div id="tOrder" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px">
-      <button class="btn btn-line" id="tAll">All orders</button>
+      <button class="btn btn-line" id="tAll">{t('All orders')}</button>
       <span class="chipst mono" id="tChip" style="border-color:var(--line)"><i></i><span id="tChipT"></span></span>
     </div>
     <div class="op">
@@ -57,24 +59,24 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
             {arcPaths.map((d) => <path class="trk" d={d}/>)}
             {arcPaths.map((d, i) => <path class="arc" mask={`url(#oM${i})`} d={d}/>)}
             <circle class="dot" id="oDot" r="5.6" transform={`translate(${MARK_C[0]} 20)`}/>
-            <text class="big" id="oNum" x={MARK_C[0]} y="141" text-anchor="middle">Build</text>
-            <text class="sub" id="oSub" x={MARK_C[0]} y="160" text-anchor="middle">Sample</text>
+            <text class="big" id="oNum" x={MARK_C[0]} y="141" text-anchor="middle">{t('Build')}</text>
+            <text class="sub" id="oSub" x={MARK_C[0]} y="160" text-anchor="middle">{t('Sample')}</text>
           </svg>
         </div>
-        <div class="op-rail" id="oRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{a.n}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
+        <div class="op-rail" id="oRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{t(a.n)}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
       </div>
       <div style="display:grid;gap:22px;min-width:0">
-        <div><span class="mono dim" id="oMeta"></span><h2 class="camp" style="font-size:clamp(56px,6vw,96px);margin-top:8px" id="oName">Your order</h2></div>
+        <div><span class="mono dim" id="oMeta"></span><h2 class="camp" style="font-size:clamp(56px,6vw,96px);margin-top:8px" id="oName">{t('Your order')}</h2></div>
         <div class="decision" id="oDecision">
-          <span class="mono need" id="oDecT">Your decision</span>
-          <h3 class="camp" id="oDecH">Your next decision</h3>
+          <span class="mono need" id="oDecT">{t('Your decision')}</span>
+          <h3 class="camp" id="oDecH">{t('Your next decision')}</h3>
           <p style="margin:0;color:var(--cotton)" id="oDecP"></p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap" id="oDecBtns"><button class="btn btn-red" id="oApprove">Approve</button><button class="btn btn-line" id="oChanges">Ask for changes</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" id="oDecBtns"><button class="btn btn-red" id="oApprove">{t('Approve')}</button><button class="btn btn-line" id="oChanges">{t('Ask for changes')}</button></div>
         </div>
-        <div class="tabs2" role="tablist" aria-label="Order details"><button role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="true" data-tab="photos">Photos</button><button role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1" data-tab="specs">Specs</button><button role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1" data-tab="log">Approval log</button></div>
-        <div data-panel="photos" role="tabpanel" id="panel-photos" aria-labelledby="tab-photos"><div class="photos" id="oPhotos"></div><div style="margin-top:12px"><button class="btn btn-line" id="oPhoto">Request a photo of this stage</button></div></div>
+        <div class="tabs2" role="tablist" aria-label={t('Order details')}><button role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="true" data-tab="photos">{t('Photos')}</button><button role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1" data-tab="specs">{t('Specs')}</button><button role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1" data-tab="log">{t('Approval log')}</button></div>
+        <div data-panel="photos" role="tabpanel" id="panel-photos" aria-labelledby="tab-photos"><div class="photos" id="oPhotos"></div><div style="margin-top:12px"><button class="btn btn-line" id="oPhoto">{t('Request a photo of this stage')}</button></div></div>
         <div data-panel="specs" role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" tabindex="0" hidden><table class="spec2" id="oSpecs"></table></div>
-        <div data-panel="log" role="tabpanel" id="panel-log" aria-labelledby="tab-log" tabindex="0" hidden><div style="overflow-x:auto"><table class="log2"><thead><tr><th>Cairo time</th><th>Decision</th><th>By</th></tr></thead><tbody id="oLog"></tbody></table></div></div>
+        <div data-panel="log" role="tabpanel" id="panel-log" aria-labelledby="tab-log" tabindex="0" hidden><div style="overflow-x:auto"><table class="log2"><thead><tr><th>{t('Cairo time')}</th><th>{t('Decision')}</th><th>{t('By')}</th></tr></thead><tbody id="oLog"></tbody></table></div></div>
       </div>
     </div>
   </div>
@@ -82,7 +84,7 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
 {/* a demo order (Dec 2026), so a visitor with no order sees what a client sees: at its sample, on the circle, with
    the stages behind it. Approving it moves it to production (scripts/pages/track-demo.ts); nothing is sent. */}
 <section class="wrap tdemo" id="tDemo" aria-labelledby="tdemo-h">
-  <div class="sh"><h2 class="camp wide" id="tdemo-h">A demo order.</h2><p>Your order on the circle, with a photo at every stage.</p></div>
+  <div class="sh"><h2 class="camp wide" id="tdemo-h">{t('A demo order.')}</h2><p>{t('Your order on the circle, with a photo at every stage.')}</p></div>
   <div class="op td">
     <div class="op-viz">
       <div class="op-ring" aria-hidden="true">
@@ -91,24 +93,24 @@ const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')
           {arcPaths.map((d) => <path class="trk" d={d}/>)}
           {arcPaths.map((d, i) => <path class="arc" mask={`url(#dM${i})`} d={d}/>)}
           <circle class="dot" id="dDot" r="5.6" transform={`translate(${MARK_C[0]} 20)`}/>
-          <text class="big" id="dNum" x={MARK_C[0]} y="141" text-anchor="middle">{ARCS[1].n}</text>
-          <text class="sub" id="dSub" x={MARK_C[0]} y="160" text-anchor="middle">{STAGES[4].step}</text>
+          <text class="big" id="dNum" x={MARK_C[0]} y="141" text-anchor="middle">{t(ARCS[1].n)}</text>
+          <text class="sub" id="dSub" x={MARK_C[0]} y="160" text-anchor="middle">{t(STAGES[4].step)}</text>
         </svg>
       </div>
-      <div class="op-rail" id="dRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{a.n}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
+      <div class="op-rail" id="dRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{t(a.n)}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
     </div>
     <div class="td-main">
       <div class="td-now">
-        <span class="mono dim">FC-2531 / Hoodie / 120 pieces</span>
-        <h3 class="camp" id="dH" tabindex="-1">Your sample is on the table.</h3>
-        <p id="dP" aria-live="polite">Heavyweight fleece, black, oversized. Check it against the spec, then approve it or ask for changes.</p>
-        <div class="td-btns" id="dBtns"><button class="btn btn-red" id="dApprove">Approve the sample</button><button class="btn btn-line" id="dChanges">Ask for changes</button></div>
+        <span class="mono dim">{t('FC-2531 / Hoodie / 120 pieces')}</span>
+        <h3 class="camp" id="dH" tabindex="-1">{t('Your sample is on the table.')}</h3>
+        <p id="dP" aria-live="polite">{t('Heavyweight fleece, black, oversized. Check it against the spec, then approve it or ask for changes.')}</p>
+        <div class="td-btns" id="dBtns"><button class="btn btn-red" id="dApprove">{t('Approve the sample')}</button><button class="btn btn-line" id="dChanges">{t('Ask for changes')}</button></div>
       </div>
       <ol class="td-log" id="dLog">{STAGES.map((g, i) => (
         <li class={i < 4 ? 'done' : i === 4 ? 'now' : ''} data-i={i}>
           <Photo img={`stage-${pad(i + 1)}`} tone={g.tone} sizes="88px" />
-          <div><span class="mono dim td-d">{i < 4 ? 'Done' : i === 4 ? 'Today' : 'Next'}</span><b>{ARCS[g.part].n} / {g.step}</b><span>{g.get}</span></div>
-          <span class="st mono">{i < 4 ? 'Done' : i === 4 ? 'Now' : ''}</span>
+          <div><span class="mono dim td-d">{t(i < 4 ? 'Done' : i === 4 ? 'Today' : 'Next')}</span><b>{t(ARCS[g.part].n)} / {t(g.step)}</b><span>{t(g.get)}</span></div>
+          <span class="st mono">{i < 4 ? t('Done') : i === 4 ? t('Now') : ''}</span>
         </li>
       ))}</ol>
     </div>

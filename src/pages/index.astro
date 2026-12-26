@@ -5,14 +5,17 @@ import BgImg from '../components/BgImg.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import { PIECES, firstOf, flatSvg } from '../data/builder';
+import { useLang } from '../i18n';
 import sprite from '../components/sprite.svg?raw';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
 import { ARCS, MAKE, PLAIN_LINE, ROUTES, pad, ring, sampleLine } from '../data/site';
 
+const { t, to } = useLang(Astro.url);
+
 // hero ring: one label per part of the work (Design, Build, Launch), just outside the ring
 const heroLabels = ARCS.map((a, i) => {
   const [x, y] = ring(200, 200, 186, (i + 0.5) / ARCS.length);
-  return { x, y, cls: 'st' + (x > 300 ? ' sr' : x < 100 ? ' sl' : '') + (i < 1 ? ' on' : ''), t: a.n };
+  return { x, y, cls: 'st' + (x > 300 ? ' sr' : x < 100 ? ' sl' : '') + (i < 1 ? ' on' : ''), t: t(a.n) };
 });
 // the ring is drawn at its first part before any script runs
 const heroStart = +(100 - 100 / ARCS.length).toFixed(3);
@@ -28,10 +31,10 @@ const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) =
   <div class="scrim" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <h1 class="camp wide"><span class="l1">Idea to product.</span> <span class="l2">Full circle.</span></h1>
-      <p class="lead">{PLAIN_LINE} What you approve in sampling is what ships.</p>
-      <div class="cta"><a href={ROUTES.start} class="btn btn-red">Request a sample</a><a href={ROUTES.book} class="btn btn-line">Book a call</a></div>
-      <p class="mono dim note">Free first call / we reply quickly</p>
+      <h1 class="camp wide"><span class="l1">{t('Idea to product.')}</span> <span class="l2">{t('Full circle.')}</span></h1>
+      <p class="lead">{t(PLAIN_LINE)} {t('What you approve in sampling is what ships.')}</p>
+      <div class="cta"><a href={to(ROUTES.start)} class="btn btn-red">{t('Request a sample')}</a><a href={to(ROUTES.book)} class="btn btn-line">{t('Book a call')}</a></div>
+      <p class="mono dim note">{t('Free first call / we reply quickly')}</p>
     </div>
     <div class="ringwrap">
       <svg viewBox="0 0 400 400" aria-hidden="true">
@@ -45,10 +48,10 @@ const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) =
   </div>
   <div class="wrap">
     <div class="facts">
-      <div class="fi"><Icon name="pieces" /><b>From <span data-count="60">60</span> pcs</b></div>
-      <div class="fi"><Icon name="clock" /><b>7–25 day samples</b></div>
-      <div class="fi"><Icon name="denim" /><b>Denim + imports</b></div>
-      <div class="fi"><Icon name="ring" /><b>Live tracking</b></div>
+      <div class="fi"><Icon name="pieces" /><b>{t('From')} <span data-count="60">60</span> {t('pcs')}</b></div>
+      <div class="fi"><Icon name="clock" /><b>{t('7–25 day samples')}</b></div>
+      <div class="fi"><Icon name="denim" /><b>{t('Denim + imports')}</b></div>
+      <div class="fi"><Icon name="ring" /><b>{t('Live tracking')}</b></div>
     </div>
   </div>
 </section>
@@ -72,7 +75,7 @@ const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) =
 </script>
 
 <section class="wrap sec" id="h-how">
-  <div class="sh"><h2 class="camp wide">Eleven jobs. One circle.</h2><p>Design, build, launch. One team does every one of them.</p></div>
+  <div class="sh"><h2 class="camp wide">{t('Eleven jobs. One circle.')}</h2><p>{t('Design, build, launch. One team does every one of them.')}</p></div>
   <div class="howscroll" id="howScroll"><div class="howpin" id="howPin">
   <div class="hbgs" aria-hidden="true">{ARCS.map((a, i) => <BgImg img={a.photo} sizes="100vw" phoneUpTo={860} class={i === 0 ? 'on' : undefined} describe />)}</div>
   <div class="how">
@@ -82,38 +85,38 @@ const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) =
         {arcPaths.map((d) => <path class="trk" d={d}/>)}
         {arcPaths.map((d, i) => <path class="arc" mask={`url(#howM${i})`} d={d}/>)}
       </svg>
-      <div class="ctr"><span class="num" id="arcNum">01 / 03</span><span class="lbl" id="arcLbl">{ARCS[0].n}</span><span class="sub" id="arcSub">{ARCS[0].sub}</span></div>
+      <div class="ctr"><span class="num" id="arcNum">01 / 03</span><span class="lbl" id="arcLbl">{t(ARCS[0].n)}</span><span class="sub" id="arcSub">{t(ARCS[0].sub)}</span></div>
     </div>
     <div><ol class="steps" id="steps">{ARCS.map((a, i) => (
-      <li class="step"><button aria-expanded="false"><span class="n">{pad(i + 1)}</span><span class="t">{a.n}</span><span class="a">{a.steps.length} steps</span></button><div class="body"><div><p>{a.line}</p><ul class="chips">{a.steps.map((st, k) => <li class={k === a.gate ? 'ok' : undefined}>{st}</li>)}</ul></div></div></li>
-    ))}</ol><div class="howfoot"><span class="mono dim hownext" id="howNext"></span><span class="howlinks"><a href={ROUTES.services} class="linkline">All services</a><a href={ROUTES.how} class="linkline">The full process</a></span></div></div>
+      <li class="step"><button aria-expanded="false"><span class="n">{pad(i + 1)}</span><span class="t">{t(a.n)}</span><span class="a">{t('{n} steps', { n: a.steps.length })}</span></button><div class="body"><div><p>{t(a.line)}</p><ul class="chips">{a.steps.map((st, k) => <li class={k === a.gate ? 'ok' : undefined}>{t(st)}</li>)}</ul></div></div></li>
+    ))}</ol><div class="howfoot"><span class="mono dim hownext" id="howNext"></span><span class="howlinks"><a href={to(ROUTES.services)} class="linkline">{t('All services')}</a><a href={to(ROUTES.how)} class="linkline">{t('The full process')}</a></span></div></div>
   </div>
   </div></div>
 </section>
 
 <section class="wrap dysband" id="h-design">
-  <div class="dysband-t"><h2 class="camp wide">Design your sample.</h2><p>Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request.</p><a href={ROUTES.design} class="btn btn-line">Design your sample</a></div>
-  <div class="dysband-pcs">{HOME_PIECES.map((p) => <a href={`${ROUTES.design}?piece=${p.key}`}><svg viewBox="-10 -4 220 220" aria-hidden="true" set:html={flatSvg(p, firstOf(p), 'flat', { plain: true })}></svg><span class="camp">{p.n}</span><span class="mono dim">From {p.min}{p.perColour ? ' / colour' : ' pcs'}</span></a>)}</div>
+  <div class="dysband-t"><h2 class="camp wide">{t('Design your sample.')}</h2><p>{t('Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request.')}</p><a href={to(ROUTES.design)} class="btn btn-line">{t('Design your sample')}</a></div>
+  <div class="dysband-pcs">{HOME_PIECES.map((p) => <a href={`${to(ROUTES.design)}?piece=${p.key}`}><svg viewBox="-10 -4 220 220" aria-hidden="true" set:html={flatSvg(p, firstOf(p), 'flat', { plain: true })}></svg><span class="camp">{t(p.n)}</span><span class="mono dim">{t(p.perColour ? 'From {n} / colour' : 'From {n} pcs', { n: p.min })}</span></a>)}</div>
 </section>
 
 <section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">
-  <div class="sh"><h2 class="camp wide">What we make</h2><p>Denim first. Imported fabrics and trims.</p></div>
+  <div class="sh"><h2 class="camp wide">{t('What we make')}</h2><p>{t('Denim first. Imported fabrics and trims.')}</p></div>
   <div class="make snap acc" id="makeGrid">{MAKE.map((m, i) => (
-    <a class={i === 0 ? 'cat on' : 'cat'} href={`${ROUTES.services}#cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} sizes="(max-width: 760px) 72vw, 480px" describe /><span class="num mono">{i === 0 ? 'Our speciality' : pad(i + 1)}</span><span class="v" aria-hidden="true">{m.n}</span><div class="t"><h3 class="camp">{m.n}</h3><div class="meta"><span><Icon name="pieces" />{m.sub}</span><span><Icon name="clock" />{sampleLine(m.samp)}</span></div><span class="go mono">See details</span></div></a>
+    <a class={i === 0 ? 'cat on' : 'cat'} href={`${to(ROUTES.services)}#cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} sizes="(max-width: 760px) 72vw, 480px" describe /><span class="num mono">{i === 0 ? t('Our speciality') : pad(i + 1)}</span><span class="v" aria-hidden="true">{t(m.n)}</span><div class="t"><h3 class="camp">{t(m.n)}</h3><div class="meta"><span><Icon name="pieces" />{t(m.sub)}</span><span><Icon name="clock" />{t(sampleLine(m.samp))}</span></div><span class="go mono">{t('See details')}</span></div></a>
   ))}</div><div class="dots" data-for="makeGrid"></div>
-  <div class="make-foot"><a href={`${ROUTES.services}#make`} class="btn btn-line">Everything we make</a></div>
+  <div class="make-foot"><a href={`${to(ROUTES.services)}#make`} class="btn btn-line">{t('Everything we make')}</a></div>
 </section>
 
 <section class="wrap sec" id="h-proof" style="padding-top:0">
-  <div class="sh"><h2 class="camp wide">What you approve is what ships.</h2><p>Every bulk piece is checked against your signed sample.</p></div>
+  <div class="sh"><h2 class="camp wide">{t('What you approve is what ships.')}</h2><p>{t('Every bulk piece is checked against your signed sample.')}</p></div>
   <div class="proof">
     <div class="pf-match">
-      <div class="pf-pics"><figure><Photo img="promise-sample" describe sizes="(max-width: 760px) 44vw, (max-width: 1100px) 46vw, 360px" /><figcaption class="mono">Approved sample</figcaption></figure><figure><Photo img="promise-bulk" describe sizes="(max-width: 760px) 44vw, (max-width: 1100px) 46vw, 360px" /><figcaption class="mono">From the bulk</figcaption></figure></div>
-      <ul class="pf-checks" aria-label="Checked against the sample">{(['chest', 'length', 'sleeve', 'stitch', 'colour'] as const).map((k) => <li><span><Icon name={k} />{k}</span><b>Checked</b></li>)}</ul>
-      <a href={ROUTES.how} class="linkline">See how an order runs</a>
+      <div class="pf-pics"><figure><Photo img="promise-sample" describe sizes="(max-width: 760px) 44vw, (max-width: 1100px) 46vw, 360px" /><figcaption class="mono">{t('Approved sample')}</figcaption></figure><figure><Photo img="promise-bulk" describe sizes="(max-width: 760px) 44vw, (max-width: 1100px) 46vw, 360px" /><figcaption class="mono">{t('From the bulk')}</figcaption></figure></div>
+      <ul class="pf-checks" aria-label={t('Checked against the sample')}>{(['chest', 'length', 'sleeve', 'stitch', 'colour'] as const).map((k) => <li><span><Icon name={k} />{t(k)}</span><b>{t('Checked')}</b></li>)}</ul>
+      <a href={to(ROUTES.how)} class="linkline">{t('See how an order runs')}</a>
     </div>
   </div>
 </section>
 
-<CtaBand title="Request a sample." text="Four picks, under a minute. No account needed."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Start the request</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>
+<CtaBand title={t('Request a sample.')} text={t('Four picks, under a minute. No account needed.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.start)} class="btn btn-red" style="padding:16px 22px">{t('Start the request')}</a><a href={to(ROUTES.book)} class="btn btn-line" style="padding:16px 22px">{t('Book a call')}</a></div></CtaBand>
 </Base>

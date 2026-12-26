@@ -7,59 +7,61 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, bookingHref, waPage } from '../data/site';
+import { useLang } from '../i18n';
+import { BOOKING, BOOKING_LENGTH, ROUTES, bookingHref, waPage } from '../data/site';
 import { BOOKING_NOTICE } from '../../supabase/functions/_shared/booking';
 import { BRAND_FIELD, LIMITS } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
 
-const WA_TEXT = 'You pick the time with us on WhatsApp.';
-const CAL_TEXT = 'Pick a time: it is booked on the spot, and the invite comes by email.';
+const { t, to } = useLang(Astro.url);
+const WA_TEXT = t('You pick the time with us on WhatsApp.');
+const CAL_TEXT = t('Pick a time: it is booked on the spot, and the invite comes by email.');
 // the greyed days and times shown while the free times are asked for: a full week and a full day
 const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ length: 16 });
 ---
 <Base page="book">
-<PageHero crumb="Book a call" title="Book a call." lead="Thirty minutes with us, at the floor, on the phone or online. The first call is free." light="radial-gradient(40% 50% at 80% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 20% 90%,#243E8F,transparent 72%)" wide />
+<PageHero crumb={t('Book a call')} title={t('Book a call.')} lead={t('Thirty minutes with us, at the floor, on the phone or online. The first call is free.')} light="radial-gradient(40% 50% at 80% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 20% 90%,#243E8F,transparent 72%)" wide />
 <section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(88px,10vw,150px)">
   <div id="book" data-cal="off">
-    <div class="q-h bk-step"><span class="mono" id="bk-how">01 / How</span><span class="mono dim">Pick one</span></div>
+    <div class="q-h bk-step"><span class="mono" id="bk-how">{t('01 / How')}</span><span class="mono dim">{t('Pick one')}</span></div>
     <div class="book3" id="bookKinds" role="group" aria-labelledby="bk-how">{BOOKING.map((b) => (
       <div data-kind={b.kind}>
         <Icon name={b.icon} />
-        <h2 class="camp">{b.n}</h2>
-        <p>{b.line}</p>
-        <a class="btn btn-red wa-go" href={bookingHref(b)} target="_blank" rel="noopener" data-book={b.kind}>{b.go}</a>
-        <button type="button" class="btn btn-line cal-go" aria-pressed="false" data-pick={b.kind}><span class="tk"></span>Pick<span class="vh"> {b.n}</span></button>
+        <h2 class="camp">{t(b.n)}</h2>
+        <p>{t(b.line)}</p>
+        <a class="btn btn-red wa-go" href={bookingHref(b)} target="_blank" rel="noopener" data-book={b.kind}>{t(b.go)}</a>
+        <button type="button" class="btn btn-line cal-go" aria-pressed="false" data-pick={b.kind}><span class="tk"></span>{t('Pick')}<span class="vh"> {t(b.n)}</span></button>
       </div>
     ))}</div>
     <p class="mono dim book-how" id="bookHow" aria-live="polite" data-cal-text={CAL_TEXT} data-wa-text={WA_TEXT}>{WA_TEXT}</p>
 
     <div class="start bk" id="bookCal" hidden>
       <div class="bk-pick">
-        <div class="q"><div class="q-h"><span class="mono" id="bk-day">02 / Day</span><span class="mono dim">Cairo time</span></div>
+        <div class="q"><div class="q-h"><span class="mono" id="bk-day">{t('02 / Day')}</span><span class="mono dim">{t('Cairo time')}</span></div>
           <div class="opts bk-days" id="bkDays" role="group" aria-labelledby="bk-day">{SKELETON_DAYS.map(() => <span class="opt sk" aria-hidden="true">Sun 16 Nov</span>)}</div></div>
-        <div class="q"><div class="q-h"><span class="mono" id="bk-time">03 / Time</span><span class="mono dim">{BOOKING_LENGTH}</span></div>
+        <div class="q"><div class="q-h"><span class="mono" id="bk-time">{t('03 / Time')}</span><span class="mono dim">{t(BOOKING_LENGTH)}</span></div>
           <div class="opts bk-times" id="bkTimes" role="group" aria-labelledby="bk-time">{SKELETON_TIMES.map(() => <span class="opt sk" aria-hidden="true">10:30</span>)}</div></div>
       </div>
       <aside class="summary bk-box" id="bkBox">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="mono">Your call</span><span class="mono dim" id="bkLen">{BOOKING_LENGTH}</span></div>
-        <div id="bkRows"><div class="srow"><span class="dim">How</span><span class="empty" id="bkKind">—</span></div><div class="srow"><span class="dim">When</span><span class="empty" id="bkWhen">—</span></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="mono">{t('Your call')}</span><span class="mono dim" id="bkLen">{t(BOOKING_LENGTH)}</span></div>
+        <div id="bkRows"><div class="srow"><span class="dim">{t('How')}</span><span class="empty" id="bkKind">—</span></div><div class="srow"><span class="dim">{t('When')}</span><span class="empty" id="bkWhen">—</span></div></div>
         <div class="form-box" style="display:grid;gap:12px">
-          <label class="mono dim flabel" for="bName">Your name</label>
-          <input class="field" id="bName" maxlength={LIMITS.name} placeholder="Your name" autocomplete="name" autocapitalize="words">
-          <label class="mono dim flabel" for="bPhone">WhatsApp</label>
-          <input class="field" id="bPhone" maxlength={LIMITS.contact} type="tel" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">
-          <label class="mono dim flabel" for="bEmail">Email</label>
-          <input class="field" id="bEmail" maxlength={LIMITS.contact} placeholder="Email, for the invite" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
-          <label class="mono dim flabel" for="bBrand">{BRAND_FIELD.label}</label>
-          <input class="field" id="bBrand" maxlength={LIMITS.brand} placeholder={BRAND_FIELD.hint} autocomplete="organization">
-          <label class="mono dim flabel" for="bNote">What it's about (optional)</label>
-          <textarea class="field" id="bNote" maxlength={LIMITS.note} placeholder="The product, the quantity (optional)" style="min-height:64px"></textarea>
+          <label class="mono dim flabel" for="bName">{t('Your name')}</label>
+          <input class="field" id="bName" maxlength={LIMITS.name} placeholder={t('Your name')} autocomplete="name" autocapitalize="words">
+          <label class="mono dim flabel" for="bPhone">{t('WhatsApp')}</label>
+          <input class="field" id="bPhone" maxlength={LIMITS.contact} type="tel" placeholder={t('WhatsApp number')} autocomplete="tel" inputmode="tel">
+          <label class="mono dim flabel" for="bEmail">{t('Email')}</label>
+          <input class="field" id="bEmail" maxlength={LIMITS.contact} placeholder={t('Email, for the invite')} autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <label class="mono dim flabel" for="bBrand">{t(BRAND_FIELD.label)}</label>
+          <input class="field" id="bBrand" maxlength={LIMITS.brand} placeholder={t(BRAND_FIELD.hint)} autocomplete="organization">
+          <label class="mono dim flabel" for="bNote">{t("What it's about (optional)")}</label>
+          <textarea class="field" id="bNote" maxlength={LIMITS.note} placeholder={t('The product, the quantity (optional)')} style="min-height:64px"></textarea>
           <div class="ts" id="bTs"></div>
-          <button class="btn btn-red" id="bSend">Book it</button>
+          <button class="btn btn-red" id="bSend">{t('Book it')}</button>
           <span class="mono errline" id="bErr" role="alert"></span>
-          <p class="notice">{BOOKING_NOTICE.text} <a href={PRIVACY}>Privacy notice</a></p>
+          <p class="notice">{t(BOOKING_NOTICE.text)} <a href={to(PRIVACY)}>{t('Privacy notice')}</a></p>
         </div>
-        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">Booked.</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={waPage('book')} target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">{t('Booked.')}</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={waPage('book')} target="_blank" rel="noopener">{t('Message us on WhatsApp')}</a></div>
       </aside>
     </div>
   </div>
@@ -75,11 +77,11 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
     })();
   </script>
   <dl class="kv2 book-kv">
-    <dt>Length</dt><dd>{BOOKING_LENGTH}</dd>
-    <dt>Hours</dt><dd>{SITE.hours}, Cairo time</dd>
-    <dt>Bring</dt><dd>Sketches, references or a garment you sell</dd>
+    <dt>{t('Length')}</dt><dd>{t(BOOKING_LENGTH)}</dd>
+    <dt>{t('Hours')}</dt><dd>{t('Sunday – Thursday, 9:00 – 17:00, Cairo time')}</dd>
+    <dt>{t('Bring')}</dt><dd>{t('Sketches, references or a garment you sell')}</dd>
   </dl>
-  <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={waPage('book')} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
+  <p class="book-alt">{t('Rather write?')} <a href={to(ROUTES.start)}>{t('Request a sample')}</a> {t('or')} <a href={waPage('book')} target="_blank" rel="noopener">{t('message us on WhatsApp')}</a>.</p>
 </section>
 {/* this page's own feature, split out of the main script (see how-it-works.astro) */}
 <script>

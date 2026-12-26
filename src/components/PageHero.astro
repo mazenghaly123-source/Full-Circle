@@ -1,5 +1,7 @@
 ---
-// The header block of every inner page (.phero): drifting light, crumb, title and lead.
+// The header block of every inner page (.phero): drifting light, crumb, title and lead, their words already in the
+// page's language.
+import { useLang } from '../i18n';
 interface Props {
   crumb: string;
   title: string;
@@ -12,10 +14,11 @@ interface Props {
   leadId?: string;
 }
 
+const { t, to } = useLang(Astro.url);
 const { crumb, title, lead, light, titleId, leadId, wide = false } = Astro.props;
 ---
 <section class="phero grain"><slot name="bg" /><div class="light" style={`--glow:${light}`}></div>
-  <div class="wrap"><div class="crumb mono"><a href="/">Home</a><span>/</span><span>{crumb}</span></div>
+  <div class="wrap"><div class="crumb mono"><a href={to('/')}>{t('Home')}</a><span>/</span><span>{crumb}</span></div>
     <h1 class:list={['camp', { wide }]} id={titleId}>{title}</h1>
     <p class="lead" id={leadId}>{lead}</p>
     <slot />

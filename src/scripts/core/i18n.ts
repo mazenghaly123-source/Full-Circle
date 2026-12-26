@@ -13,6 +13,8 @@ export const loadWords = (): Promise<void> | null => (ar ? import('../../i18n/ar
 
 /** A text in the page's language, its {blanks} filled. */
 export const t = (s: string, vars?: Record<string, string | number>) => fill(ar ? words[s] ?? s : s, vars);
+/** How dates are written: the page's language, with the digits the rest of the site uses. */
+export const dates = ar ? 'ar-EG-u-nu-latn' : 'en-GB';
 /** One of the site's paths in the page's language. */
 export const to = (path: string) => inLang(lang, path);
 /** What an option stands for (its data-v, the word the server knows), whatever language it is shown in. */

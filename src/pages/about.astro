@@ -6,11 +6,13 @@ import BgImg from '../components/BgImg.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import Pending from '../components/Pending.astro';
+import { useLang } from '../i18n';
 import { ABOUT_FLOOR, FLOOR_LINE, PLAIN_LINE, ROUTES, aboutFigureList, aboutFigures, figure } from '../data/site';
 import { SHOW_PENDING, isPending } from '../data/pending';
 
 // The floor (Mazen, 5 Dec 2026): its photos once they are all in, its figures once filled. A preview build shows
 // what is still to come, marked (src/data/pending.ts); everywhere else the section waits, hidden.
+const { t, to } = useLang(Astro.url);
 const figures = aboutFigures();
 const photosIn = ABOUT_FLOOR.every((f) => !isPending(f.img));
 const showPhotos = photosIn || SHOW_PENDING;
@@ -19,42 +21,42 @@ const [lead, ...tiles] = ABOUT_FLOOR;
 const heroWaits = SHOW_PENDING && isPending('about-floor');
 ---
 <Base page="about">
-<PageHero crumb="About" title="Fashion culture leads. Process proves it." lead={PLAIN_LINE} light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(40% 50% at 20% 90%,#A63F3F,transparent 72%)" wide><BgImg img="about-floor" sizes="100vw" eager slot="bg" />{heroWaits && <Pending asset="ABOUT-HERO-01 + -TALL" spec="16:9 + 9:16 photo / real, from Mazen" class="hero-wait" />}</PageHero>
+<PageHero crumb={t('About')} title={t('Fashion culture leads. Process proves it.')} lead={t(PLAIN_LINE)} light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%),radial-gradient(40% 50% at 20% 90%,#A63F3F,transparent 72%)" wide><BgImg img="about-floor" sizes="100vw" eager slot="bg" />{heroWaits && <Pending asset="ABOUT-HERO-01 + -TALL" spec="16:9 + 9:16 photo / real, from Mazen" class="hero-wait" />}</PageHero>
 <section class="wrap sec">
-  <div class="sh"><h2 class="camp wide">Why one partner</h2></div>
+  <div class="sh"><h2 class="camp wide">{t('Why one partner')}</h2></div>
   <div class="chain">
-    <div><span class="mono dim">The usual way</span>
-      <div class="links"><span>Designer</span><i>/ gap /</i><span>Pattern maker</span><i>/ gap /</i><span>Fabric supplier</span><i>/ gap /</i><span>Factory</span></div>
-      <p style="margin:0;color:var(--cotton)">Four suppliers, and a bulk run that does not match the sample.</p></div>
-    <div><span class="mono dim">With Full Circle</span>
-      <div class="onering"><svg viewBox="0 0 256.86 262.30" aria-hidden="true" style="color:var(--bone)"><use href="#fc-mark"/></svg><p style="margin:0">One team. The sample you approve is what ships.</p></div></div>
+    <div><span class="mono dim">{t('The usual way')}</span>
+      <div class="links"><span>{t('Designer')}</span><i>/ {t('gap')} /</i><span>{t('Pattern maker')}</span><i>/ {t('gap')} /</i><span>{t('Fabric supplier')}</span><i>/ {t('gap')} /</i><span>{t('Factory')}</span></div>
+      <p style="margin:0;color:var(--cotton)">{t('Four suppliers, and a bulk run that does not match the sample.')}</p></div>
+    <div><span class="mono dim">{t('With Full Circle')}</span>
+      <div class="onering"><svg viewBox="0 0 256.86 262.30" aria-hidden="true" style="color:var(--bone)"><use href="#fc-mark"/></svg><p style="margin:0">{t('One team. The sample you approve is what ships.')}</p></div></div>
   </div>
 </section>
 {showFloor && (
 <section class="wrap floor" aria-labelledby="floorH">
-  <div class="sh"><h2 class="camp wide" id="floorH">The floor</h2><p>{FLOOR_LINE}</p></div>
+  <div class="sh"><h2 class="camp wide" id="floorH">{t('The floor')}</h2><p>{t(FLOOR_LINE)}</p></div>
   {figures.length > 0
-    ? <div class="facts figs" style={`--n:${figures.length}`}>{figures.map((f) => <div><b data-count={f.value} data-fig>{figure(f.value)}</b><span class="mono dim">{f.label}</span></div>)}</div>
+    ? <div class="facts figs" style={`--n:${figures.length}`}>{figures.map((f) => <div><b data-count={f.value} data-fig>{figure(f.value)}</b><span class="mono dim">{t(f.label)}</span></div>)}</div>
     : SHOW_PENDING && <div class="facts figs figs-wait" style="--n:4" role="img" aria-label="Figures to come: ABOUT_STATS">{aboutFigureList().map((f) => <div><b>—</b><span class="mono dim">{f.label}</span></div>)}<span class="mono">Figures pending / ABOUT_STATS in site.ts, from Mazen</span></div>}
   {showPhotos && <>
-    {isPending(lead.img) ? <Pending asset={lead.asset} spec={lead.spec} class="floor-lead" /> : <Photo img={lead.img} caption={[lead.cap]} sizes="(max-width: 760px) 100vw, min(1200px, 92vw)" class="floor-lead" describe />}
-    <div class="floor-row snap" id="floorRow">{tiles.map((t) => isPending(t.img) ? <Pending asset={t.asset} spec={t.spec} /> : <Photo img={t.img} caption={[t.cap]} sizes="(max-width: 760px) 78vw, 400px" describe />)}</div>
+    {isPending(lead.img) ? <Pending asset={lead.asset} spec={lead.spec} class="floor-lead" /> : <Photo img={lead.img} caption={[t(lead.cap)]} sizes="(max-width: 760px) 100vw, min(1200px, 92vw)" class="floor-lead" describe />}
+    <div class="floor-row snap" id="floorRow">{tiles.map((f) => isPending(f.img) ? <Pending asset={f.asset} spec={f.spec} /> : <Photo img={f.img} caption={[t(f.cap)]} sizes="(max-width: 760px) 78vw, 400px" describe />)}</div>
     <div class="dots" data-for="floorRow"></div>
   </>}
 </section>
 )}
 <section class="wrap" style="padding-bottom:clamp(88px,10vw,150px)">
-  <div class="sh"><h2 class="camp wide">How we work with you</h2></div>
-  <div class="three"><div><Icon name="techpack" /><b>Every stage has an output</b><span>You see it before we move on.</span></div><div><Icon name="qc" /><b>Every decision is yours</b><span>Nothing moves without your approval.</span></div><div><Icon name="camera" /><b>Nothing ships unseen</b><span>Ask for a photo of any stage.</span></div></div>
+  <div class="sh"><h2 class="camp wide">{t('How we work with you')}</h2></div>
+  <div class="three"><div><Icon name="techpack" /><b>{t('Every stage has an output')}</b><span>{t('You see it before we move on.')}</span></div><div><Icon name="qc" /><b>{t('Every decision is yours')}</b><span>{t('Nothing moves without your approval.')}</span></div><div><Icon name="camera" /><b>{t('Nothing ships unseen')}</b><span>{t('Ask for a photo of any stage.')}</span></div></div>
 </section>
 <section class="wrap" style="padding-bottom:clamp(88px,10vw,150px)">
-  <div class="sh"><h2 class="camp wide">Where our brands sell</h2></div>
+  <div class="sh"><h2 class="camp wide">{t('Where our brands sell')}</h2></div>
   <div class="contact" style="border-top:0;margin-top:-12px">
-    <div><Icon name="pin" /><b>Egypt</b></div>
-    <div><Icon name="globe" /><b>Gulf + Middle East</b></div>
-    <div><Icon name="globe" /><b>Turkey</b></div>
-    <div><Icon name="globe" /><b>China</b></div>
+    <div><Icon name="pin" /><b>{t('Egypt')}</b></div>
+    <div><Icon name="globe" /><b>{t('Gulf + Middle East')}</b></div>
+    <div><Icon name="globe" /><b>{t('Turkey')}</b></div>
+    <div><Icon name="globe" /><b>{t('China')}</b></div>
   </div>
 </section>
-<CtaBand title="Come and see." text="A first call, or a visit to the floor in Cairo."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>
+<CtaBand title={t('Come and see.')} text={t('A first call, or a visit to the floor in Cairo.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.start)} class="btn btn-red" style="padding:16px 22px">{t('Request a sample')}</a><a href={to(ROUTES.book)} class="btn btn-line" style="padding:16px 22px">{t('Book a call')}</a></div></CtaBand>
 </Base>
