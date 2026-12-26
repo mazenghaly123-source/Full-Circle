@@ -2,19 +2,21 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { REQUEST_QUESTIONS, ROUTES, WHATSAPP_URL } from '../data/site';
-import { FOLLOW_UP, LIMITS, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
+import { REQUEST_QUESTIONS, ROUTES, waPage } from '../data/site';
+import { BRAND_FIELD, DENIM_NOTE, FOLLOW_UP, LIMITS, NOTICE, REQUEST_ALSO } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
 ---
 <Base page="start">
-<PageHero crumb="Request a sample" title="Request a sample." lead="Four picks and your contact. No commitment." light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%)" wide />
+<PageHero crumb="Request a sample" title="Request a sample." lead="Four picks and your contact. No commitment." light="radial-gradient(40% 50% at 85% 20%,#C96832,transparent 70%)" wide>
+  <a class="linkline phero-alt" href={ROUTES.design}>Not sure yet? Design it first</a>
+</PageHero>
 <section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(88px,10vw,150px)">
   <div class="start">
     <div id="qs">
       {REQUEST_QUESTIONS.map((q) => (
         <div class="q" data-k={q.k}><div class="q-h"><span class="mono" id={`q-${q.k}`}>{q.label}</span><span class="mono dim">{q.hint}</span></div>
           <div class="opts" id={`opts-${q.k}`} role="group" aria-labelledby={`q-${q.k}`}>{q.options.map((o) => <button class="opt" aria-pressed="false">{o}</button>)}</div>
-          {q.k === 'qty' && <div class="warn" id="qtyWarn">Our minimum is 60 pieces per colour for most products and 150 for denim. Send the request anyway: we will suggest the closest option on the call.</div>}
+          {q.k === 'qty' && <div class="warn" id="qtyWarn">{DENIM_NOTE}</div>}
         </div>
       ))}
       <div class="q q-also"><div class="q-h"><span class="mono" id="q-also">{REQUEST_ALSO.label}</span><span class="mono dim">{REQUEST_ALSO.hint}</span></div>
@@ -26,8 +28,8 @@ import { PRIVACY } from '../data/backend';
       <div class="meter" id="meter"><i></i><i></i><i></i><i></i></div>
       <div id="srows">{[...REQUEST_QUESTIONS, REQUEST_ALSO].map((q) => <div class="srow"><span class="dim">{q.summary}</span><span class="empty">—</span></div>)}</div>
       <div class="form-box" style="display:grid;gap:12px">
-        <label class="mono dim flabel" for="fBrand">Brand name</label>
-        <input class="field" id="fBrand" maxlength={LIMITS.brand} placeholder="Brand name" autocomplete="organization">
+        <label class="mono dim flabel" for="fBrand">{BRAND_FIELD.label}</label>
+        <input class="field" id="fBrand" maxlength={LIMITS.brand} placeholder={BRAND_FIELD.hint} autocomplete="organization">
         <label class="mono dim flabel" for="fContact">Email or WhatsApp</label>
         <input class="field" id="fContact" maxlength={LIMITS.contact} placeholder="Email or WhatsApp" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false">
         <div class="wa-opt" id="waOpt" hidden><span class="dim">{NOTICE.whatsappReply}</span><label class="check"><input type="checkbox" id="fWaUpdates"><span>{NOTICE.whatsappUpdates}</span></label></div>
@@ -38,7 +40,7 @@ import { PRIVACY } from '../data/backend';
         <span class="mono errline" id="err" role="alert"></span>
         <p class="notice">{NOTICE.request} <a href={PRIVACY}>Privacy notice</a></p>
       </div>
-      <div class="sent-box"><h2 class="camp" id="sentH" tabindex="-1">Received.</h2><p style="margin:0;color:var(--cotton)">We will message you to book the first call. Your request code is <b id="sentCode"></b>.</p><a class="btn btn-line" id="sentWa" href={WHATSAPP_URL} target="_blank" rel="noopener">Continue on WhatsApp</a><a class="btn btn-line" id="sentBook" href={ROUTES.book}>Book a call</a><a class="sent-track" id="sentTrack" href={ROUTES.track} hidden>Follow it on Track: sign in with this email</a>
+      <div class="sent-box"><h2 class="camp" id="sentH" tabindex="-1">Received.</h2><p style="margin:0;color:var(--cotton)">We will message you to book the first call. Your request code is <b id="sentCode"></b>.</p><a class="btn btn-line" id="sentWa" href={waPage('start')} target="_blank" rel="noopener">Continue on WhatsApp</a><a class="btn btn-line" id="sentBook" href={ROUTES.book}>Book a call</a><a class="sent-track" id="sentTrack" href={ROUTES.track} hidden>Follow it on Track: sign in with this email</a>
         <div class="after" id="after"><span class="mono dim">Two quick questions, if you like</span>{FOLLOW_UP.map((q) => (
           <div class="aq" data-f={q.k}><span id={`af-${q.k}`}>{q.label}</span><div class="opts" role="group" aria-labelledby={`af-${q.k}`}>{q.options.map((o) => <button class="opt" aria-pressed="false">{o}</button>)}</div></div>
         ))}<span class="mono dim" id="afterThanks" hidden>Thank you.</span></div>

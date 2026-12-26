@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { ROUTES, STAGES, TRACK_HELP, ring } from '../data/site';
+import Photo from '../components/Photo.astro';
+import sprite from '../components/sprite.svg?raw';
+import { ARCS, ROUTES, STAGES, STAGE_SPLIT, TRACK_HELP, pad } from '../data/site';
+import { ARC_PAD, MARK_ARCS, MARK_C, arcMidRadii, markArcPaths } from '../data/mark';
 import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 
-// order ring: stage labels just outside the ring
-const oLabels = STAGES.map((g, i) => {
-  const [x, y] = ring(200, 200, 182, i / 8 + 1 / 16);
-  return { x, y, t: g.s };
-});
+// the order on the three parts (5 Dec 2026): the mark's arcs drawn as far as the order has gone, its part and step
+// in the middle, and the parts' steps in a rail under it
+const arcPaths = markArcPaths(sprite);
+const cols = `grid-template-columns:${STAGE_SPLIT.map((n) => `${n}fr`).join(' ')}`;
 ---
 <Base page="track">
 <PageHero crumb="Track order" title="Track your order." lead="Sign in with the email or WhatsApp on your order, or the email on your request." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" titleId="tTitle" leadId="tLead" wide />
@@ -22,7 +24,7 @@ const oLabels = STAGES.map((g, i) => {
         <label class="mono dim flabel" for="tId">Email or WhatsApp number</label>
         <input class="field" id="tId" maxlength={LIMITS.contact} placeholder="Email or WhatsApp number" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
         <button class="btn btn-red" id="tSendCode">Send me a code</button>
-        <p class="t-none">No order yet? <a href={ROUTES.start}>Request a sample</a></p>
+        <p class="t-none">No order yet? <a href={ROUTES.start}>Request a sample</a> or <a href="#tDemo">see a demo order</a></p>
       </div>
       <div id="tB" hidden style="display:grid;gap:12px">
         <label class="mono dim flabel" for="tCode">6-digit code</label>
@@ -48,14 +50,18 @@ const oLabels = STAGES.map((g, i) => {
       <span class="chipst mono" id="tChip" style="border-color:var(--line)"><i></i><span id="tChipT"></span></span>
     </div>
     <div class="op">
-      <div class="op-ring" aria-hidden="true">
-        <svg viewBox="0 0 400 400">
-          <g transform="rotate(-90 200 200)"><circle class="bg" cx="200" cy="200" r="150"/><circle class="fg" id="oArc" cx="200" cy="200" r="150" pathLength="100" stroke-dashoffset="100"/></g>
-          <g id="oLabels">{oLabels.map((l) => <text x={l.x} y={l.y} text-anchor="middle" class="st">{l.t}</text>)}</g>
-          <circle class="dot" id="oDot" r="9" cx="200" cy="50"/>
-          <text class="big" id="oNum" x="200" y="226" text-anchor="middle">05</text>
-          <text class="sub" id="oSub" x="200" y="256" text-anchor="middle">Sampling</text>
-        </svg>
+      <div class="op-viz">
+        <div class="op-ring" aria-hidden="true">
+          <svg viewBox="0 0 256.86 262.3" id="oMark" data-mid={JSON.stringify(arcMidRadii(arcPaths))}>
+            <defs>{MARK_ARCS.map((a, i) => <mask id={`oM${i}`} maskUnits="userSpaceOnUse" x="-30" y="-30" width="320" height="330"><circle cx={MARK_C[0]} cy={MARK_C[1]} r="80" fill="none" stroke="#fff" stroke-width="160" pathLength="360" stroke-dasharray="0 400" transform={`rotate(${a.start - ARC_PAD} ${MARK_C[0]} ${MARK_C[1]})`}/></mask>)}</defs>
+            {arcPaths.map((d) => <path class="trk" d={d}/>)}
+            {arcPaths.map((d, i) => <path class="arc" mask={`url(#oM${i})`} d={d}/>)}
+            <circle class="dot" id="oDot" r="5.6" transform={`translate(${MARK_C[0]} 20)`}/>
+            <text class="big" id="oNum" x={MARK_C[0]} y="141" text-anchor="middle">Build</text>
+            <text class="sub" id="oSub" x={MARK_C[0]} y="160" text-anchor="middle">Sample</text>
+          </svg>
+        </div>
+        <div class="op-rail" id="oRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{a.n}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
       </div>
       <div style="display:grid;gap:22px;min-width:0">
         <div><span class="mono dim" id="oMeta"></span><h2 class="camp" style="font-size:clamp(56px,6vw,96px);margin-top:8px" id="oName">Your order</h2></div>
@@ -73,8 +79,44 @@ const oLabels = STAGES.map((g, i) => {
     </div>
   </div>
 </section>
-{/* this page's own feature, split out of the main script (see how-it-works.astro) */}
+{/* a demo order (Dec 2026), so a visitor with no order sees what a client sees: at its sample, on the circle, with
+   the stages behind it. Approving it moves it to production (scripts/pages/track-demo.ts); nothing is sent. */}
+<section class="wrap tdemo" id="tDemo" aria-labelledby="tdemo-h">
+  <div class="sh"><h2 class="camp wide" id="tdemo-h">A demo order.</h2><p>Your order on the circle, with a photo at every stage.</p></div>
+  <div class="op td">
+    <div class="op-viz">
+      <div class="op-ring" aria-hidden="true">
+        <svg viewBox="0 0 256.86 262.3" id="dMark" data-mid={JSON.stringify(arcMidRadii(arcPaths))}>
+          <defs>{MARK_ARCS.map((a, i) => <mask id={`dM${i}`} maskUnits="userSpaceOnUse" x="-30" y="-30" width="320" height="330"><circle cx={MARK_C[0]} cy={MARK_C[1]} r="80" fill="none" stroke="#fff" stroke-width="160" pathLength="360" stroke-dasharray="0 400" transform={`rotate(${a.start - ARC_PAD} ${MARK_C[0]} ${MARK_C[1]})`}/></mask>)}</defs>
+          {arcPaths.map((d) => <path class="trk" d={d}/>)}
+          {arcPaths.map((d, i) => <path class="arc" mask={`url(#dM${i})`} d={d}/>)}
+          <circle class="dot" id="dDot" r="5.6" transform={`translate(${MARK_C[0]} 20)`}/>
+          <text class="big" id="dNum" x={MARK_C[0]} y="141" text-anchor="middle">{ARCS[1].n}</text>
+          <text class="sub" id="dSub" x={MARK_C[0]} y="160" text-anchor="middle">{STAGES[4].step}</text>
+        </svg>
+      </div>
+      <div class="op-rail" id="dRail" style={cols} aria-hidden="true">{ARCS.map((a, p) => <div><span class="nm">{a.n}</span><span class="segs">{STAGES.filter((g) => g.part === p).map(() => <i></i>)}</span></div>)}</div>
+    </div>
+    <div class="td-main">
+      <div class="td-now">
+        <span class="mono dim">FC-2531 / Hoodie / 120 pieces</span>
+        <h3 class="camp" id="dH" tabindex="-1">Your sample is on the table.</h3>
+        <p id="dP" aria-live="polite">Fleece 380 gsm, black, oversized. Check it against the spec, then approve it or ask for changes.</p>
+        <div class="td-btns" id="dBtns"><button class="btn btn-red" id="dApprove">Approve the sample</button><button class="btn btn-line" id="dChanges">Ask for changes</button></div>
+      </div>
+      <ol class="td-log" id="dLog">{STAGES.map((g, i) => (
+        <li class={i < 4 ? 'done' : i === 4 ? 'now' : ''} data-i={i}>
+          <Photo img={`stage-${pad(i + 1)}`} tone={g.tone} sizes="88px" />
+          <div><span class="mono dim td-d">{i < 4 ? 'Done' : i === 4 ? 'Today' : 'Next'}</span><b>{ARCS[g.part].n} / {g.step}</b><span>{g.get}</span></div>
+          <span class="st mono">{i < 4 ? 'Done' : i === 4 ? 'Now' : ''}</span>
+        </li>
+      ))}</ol>
+    </div>
+  </div>
+</section>
+{/* this page's own features, split out of the main script (see how-it-works.astro) */}
 <script>
   import '../scripts/pages/track';
+  import '../scripts/pages/track-demo';
 </script>
 </Base>

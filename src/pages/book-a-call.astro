@@ -7,10 +7,10 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, WHATSAPP_URL, bookingHref } from '../data/site';
+import { BOOKING, BOOKING_LENGTH, ROUTES, SITE, bookingHref, waPage } from '../data/site';
 import { BOOKING_NOTICE } from '../../supabase/functions/_shared/booking';
+import { BRAND_FIELD, LIMITS } from '../../supabase/functions/_shared/forms';
 import { PRIVACY } from '../data/backend';
-import { LIMITS } from '../../supabase/functions/_shared/forms';
 
 const WA_TEXT = 'You pick the time with us on WhatsApp.';
 const CAL_TEXT = 'Pick a time: it is booked on the spot, and the invite comes by email.';
@@ -50,8 +50,8 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
           <input class="field" id="bPhone" maxlength={LIMITS.contact} type="tel" placeholder="WhatsApp number" autocomplete="tel" inputmode="tel">
           <label class="mono dim flabel" for="bEmail">Email</label>
           <input class="field" id="bEmail" maxlength={LIMITS.contact} placeholder="Email, for the invite" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
-          <label class="mono dim flabel" for="bBrand">Brand name</label>
-          <input class="field" id="bBrand" maxlength={LIMITS.brand} placeholder="Brand name" autocomplete="organization">
+          <label class="mono dim flabel" for="bBrand">{BRAND_FIELD.label}</label>
+          <input class="field" id="bBrand" maxlength={LIMITS.brand} placeholder={BRAND_FIELD.hint} autocomplete="organization">
           <label class="mono dim flabel" for="bNote">What it's about (optional)</label>
           <textarea class="field" id="bNote" maxlength={LIMITS.note} placeholder="The product, the quantity (optional)" style="min-height:64px"></textarea>
           <div class="ts" id="bTs"></div>
@@ -59,7 +59,7 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
           <span class="mono errline" id="bErr" role="alert"></span>
           <p class="notice">{BOOKING_NOTICE.text} <a href={PRIVACY}>Privacy notice</a></p>
         </div>
-        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">Booked.</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={WHATSAPP_URL} target="_blank" rel="noopener">Message us on WhatsApp</a></div>
+        <div class="sent-box bk-sent"><h2 class="camp" id="bSentH" tabindex="-1">Booked.</h2><p style="margin:0;color:var(--cotton)" id="bSentLine"></p><a class="btn btn-line" id="bSentWa" href={waPage('book')} target="_blank" rel="noopener">Message us on WhatsApp</a></div>
       </aside>
     </div>
   </div>
@@ -79,7 +79,7 @@ const SKELETON_DAYS = Array.from({ length: 5 }), SKELETON_TIMES = Array.from({ l
     <dt>Hours</dt><dd>{SITE.hours}, Cairo time</dd>
     <dt>Bring</dt><dd>Sketches, references or a garment you sell</dd>
   </dl>
-  <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={WHATSAPP_URL} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
+  <p class="book-alt">Rather write? <a href={ROUTES.start}>Request a sample</a> or <a href={waPage('book')} target="_blank" rel="noopener">message us on WhatsApp</a>.</p>
 </section>
 {/* this page's own feature, split out of the main script (see how-it-works.astro) */}
 <script>

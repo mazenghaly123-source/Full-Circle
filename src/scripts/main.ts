@@ -10,7 +10,6 @@ import './shell/wipe';
 import { heroRingFeature } from './pages/hero-ring';
 import { heroMarkFeature } from './pages/hero-mark';
 import { howScrollFeature } from './pages/how-scroll';
-import { portalDemoFeature } from './pages/portal-demo';
 import { faqFeature } from './pages/faq';
 import { makeFeature } from './pages/make';
 import { makeRowFeature } from './pages/make-row';
@@ -38,7 +37,6 @@ const warm = start([
   heroRingFeature,
   heroMarkFeature,
   howScrollFeature,
-  portalDemoFeature,
   faqFeature,
   lazy('demo-order', ['how'], () => import('./pages/demo-order')),
   lazy('garment', ['how'], () => import('./pages/garment')),
@@ -48,6 +46,8 @@ const warm = start([
   lazy('track', ['track'], () => import('./pages/track')),
   lazy('contact', ['contact'], () => import('./pages/contact')),
   lazy('book', ['book'], () => import('./pages/book')),
+  lazy('builder', ['design'], () => import('./pages/builder')),
+  lazy('track-demo', ['track'], () => import('./pages/track-demo')),
   revealFeature,
   dotsFeature,
   imagesFeature,

@@ -31,7 +31,11 @@ test('a request is checked the same way on both sides', () => {
   expect(good.ok && good.value.brand).toBe('Acme');
   expect(checkRequest({ ...ok, product: 'Socks' })).toMatchObject({ ok: false, error: ERRORS.picks, field: 'picks' });
   expect(checkRequest({ ...ok, qty: '7' })).toMatchObject({ ok: false, field: 'picks' });
-  expect(checkRequest({ ...ok, brand: '   ' })).toMatchObject({ ok: false, error: ERRORS.brand, field: 'brand' });
+  // the brand name is optional (5 Dec 2026): none is fine, too long is not
+  const unnamed = checkRequest({ ...ok, brand: '   ' });
+  expect(unnamed.ok && unnamed.value.brand).toBe('');
+  expect(checkRequest({ ...ok, brand: undefined })).toMatchObject({ ok: true });
+  expect(checkRequest({ ...ok, brand: 'x'.repeat(201) })).toMatchObject({ ok: false, error: ERRORS.brand, field: 'brand' });
   expect(checkRequest({ ...ok, contact: 'nobody' })).toMatchObject({ ok: false, error: ERRORS.contact, field: 'contact' });
   // the WhatsApp opt-in only counts with a WhatsApp number
   const email = checkRequest({ ...ok, whatsappUpdates: true });
@@ -50,6 +54,9 @@ test('question 05 keeps known extras in order, and the answers after sending nee
   expect(none.ok && none.value.also).toEqual([]);
   const some = checkRequest({ ...ok, also: ['Ad creatives', 'Logo', 'Branding', 'Branding'] });
   expect(some.ok && some.value.also).toEqual(['Branding', 'Ad creatives']);
+  // the services' own (5 Dec 2026) are kept too, so they reach the request, the staff email and the admin
+  const services = checkRequest({ ...ok, also: ['Online store (Shopify)', 'Patterns', 'Shopify', 'Tech pack'] });
+  expect(services.ok && services.value.also).toEqual(['Tech pack', 'Patterns', 'Online store (Shopify)']);
   const key = '0e1a8f2c-5b7d-4c3e-9a61-2f4b8d0c7e15';
   expect(checkFollowUp({ code: 'FC-2501', key, heard: 'Instagram' })).toEqual({ ok: true, value: { code: 'FC-2501', key, heard: 'Instagram' } });
   expect(checkFollowUp({ code: 'FC-2501', key, sells: 'Mars' })).toMatchObject({ ok: false });
@@ -73,7 +80,7 @@ test('emails escape what brands type, and link back to them', () => {
   });
   expect(mail.subject).toBe('FC-2501 / New sample request: Acme <script> (Denim, Scaling)');
   expect(mail.html).not.toContain('<script>');
-  expect(mail.text).toContain('Branding, Product photos');
+  expect(mail.text).toContain('Also wants: Branding, Product photos');
   expect(mail.html).toContain('Acme &lt;script&gt;');
   expect(mail.html).toContain('Line one<br>Line &quot;two&quot;');
   expect(mail.html).toContain('href="https://wa.me/201011435406"');
@@ -87,6 +94,16 @@ test('emails escape what brands type, and link back to them', () => {
   expect(receipt.subject).toBe('Your sample request FC-2501 / Full Circle');
   expect(receipt.text).toContain('Your request code is FC-2501');
   expect(receipt.replyTo).toBe('fullcircleworks.co@gmail.com');
+
+  // a brand with no name yet
+  const unnamed = staffRequestEmail({
+    code: 'FC-2502', at, brand: '', picks: { path: 'Starting', product: 'Hoodies', qty: null, have: null }, belowMinimum: false,
+    typed: 'new@brand.test', reach: { channel: 'email', email: 'new@brand.test' }, note: '', source: {},
+  });
+  expect(unnamed.subject).toBe('FC-2502 / New sample request: no name yet (Hoodies, Starting)');
+  expect(unnamed.text).toContain('Brand: No name yet');
+  expect(unnamed.text).toContain('A brand with no name yet asked for a sample.');
+  expect(clientReceiptEmail({ code: 'FC-2502', brand: '' }).text).toContain('Thank you. Your request code is FC-2502');
 
   const msg = staffMessageEmail({ at, name: 'Sara', typed: '050 123 4567', reach: { channel: 'whatsapp', whatsapp: null }, text: 'Hi', source: {} });
   expect(msg.text).toContain('Contact: 050 123 4567 (WhatsApp; check the country code)');

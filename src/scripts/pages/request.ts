@@ -1,6 +1,7 @@
-// Request a sample: four picks, an optional fifth (the rest of the circle: branding, photos, ads), a live
-// summary and contact details. Other pages send picks along in the URL
-// (/request-a-sample?path=Scaling&product=Denim&also=Branding,Product%20photos).
+// Request a sample: four picks, an optional fifth (the rest of the circle: branding, a tech pack, patterns,
+// photos, ads, an online store), a live summary and contact details. Other pages send picks along in the URL
+// (/request-a-sample?path=Scaling&product=Denim&also=Branding,Product%20photos), and a service's button its key
+// (?want=techpack), which picks what that service gives (WANT_PICKS in site.ts).
 //
 // Sending posts the request to the submit-request Edge Function, which saves it, issues its code
 // (FC-####) and tells the team. The form checks the same rules first (supabase/functions/_shared/forms.ts).
@@ -13,8 +14,8 @@ import { arrival } from '../core/nav';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { isProblem, sendFollowUp, submit } from '../core/send';
-import { REQUEST_QUESTIONS, belowMinimum, whatsappLink, type RequestKey } from '../../data/site';
-import { ERRORS, NOTICE, REQUEST_ALSO, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
+import { REQUEST_QUESTIONS, WANT_PICKS, waSent, type RequestKey } from '../../data/site';
+import { ERRORS, LIMITS, NOTICE, REQUEST_ALSO, belowMinimum, cleanAlso, isOption, readContact, type RequestData } from '../../../supabase/functions/_shared/forms';
 import { updGo } from '../shell/mbar';
 
 const SEND = 'Request a sample', SENDING = 'Sending…';
@@ -37,7 +38,7 @@ const onWhatsApp = () => readContact(request.contact)?.channel === 'whatsapp';
 function showSent(doc: Document) {
   const g = byId(doc);
   g('sentCode').textContent = request.code; g('reqCode').textContent = request.code; g('summary').classList.add('is-sent');
-  (g('sentWa') as HTMLAnchorElement).href = whatsappLink(`Hi Full Circle, I just sent sample request ${request.code} (${request.brand.trim()}).`);
+  (g('sentWa') as HTMLAnchorElement).href = waSent(`لسه باعتلكم طلب عينة ${request.code}`, request.brand.trim());
   // the server opened a sign-in for the email, so it can be followed on Track from today
   g('sentTrack').hidden = !request.track;
   // the questions after sending, once the server has given the key that goes with them
@@ -59,7 +60,9 @@ function renderSummary(doc: Document) {
   doc.getElementById('srows')!.replaceChildren(...rows);
   const n = picked();
   [...doc.getElementById('meter')!.children].forEach((m, i) => m.classList.toggle('on', i < n));
-  doc.getElementById('qtyWarn')!.classList.toggle('show', belowMinimum(request.sel.qty, request.sel.product));
+  // Denim starts at 150 per colour: "60–150" is off while it is picked, with the note under the options
+  doc.querySelectorAll<HTMLButtonElement>('.q[data-k="qty"] .opt').forEach((o) => { o.disabled = belowMinimum(o.textContent!, request.sel.product); });
+  doc.getElementById('qtyWarn')!.classList.toggle('show', request.sel.product === 'Denim');
 }
 
 /** The send button while the request is on its way. */
@@ -85,6 +88,11 @@ function restore(doc: Document) {
 
 function choose(k: RequestKey, v: string) {
   request.sel[k] = v;
+  // a quantity under the new product's minimum is dropped (denim at 60–150)
+  if (k === 'product' && request.sel.qty && belowMinimum(request.sel.qty, v)) {
+    request.sel.qty = null;
+    document.querySelectorAll('.q[data-k="qty"] .opt').forEach((o) => o.setAttribute('aria-pressed', 'false'));
+  }
   document.querySelectorAll(`.q[data-k="${k}"] .opt`).forEach((o) => o.setAttribute('aria-pressed', String(o.textContent === v)));
   renderSummary(document); updGo();
 }
@@ -112,7 +120,12 @@ export const requestFeature = provide('request', {
     if (arrival !== 'traverse' && !request.sent) {
       const params = new URLSearchParams(location.search);
       for (const k of ['path', 'product'] as const) { const v = params.get(k); if (v && isOption(k, v)) request.sel[k] = v; }
+      if (belowMinimum(request.sel.qty, request.sel.product)) request.sel.qty = null;
       const also = params.get('also'); if (also) request.also = cleanAlso(also.split(','));
+      const want = Object.hasOwn(WANT_PICKS, params.get('want') ?? '') ? WANT_PICKS[params.get('want')!] : null;
+      if (want?.path) request.sel.path = want.path;
+      if (want?.have) request.sel.have = want.have;
+      if (want?.also) request.also = cleanAlso([...request.also, want.also]);
     }
     restore(document);
     document.querySelectorAll<HTMLElement>('.q[data-k]').forEach((q) => q.addEventListener('click', (e) => { const o = (e.target as Element).closest('.opt'); if (o) { vib(); choose(q.dataset.k as RequestKey, o.textContent!); } }, { signal }));
@@ -160,7 +173,7 @@ export const requestFeature = provide('request', {
       if (request.sending || request.sent) return;
       vib();
       if (!request.sel.path || !request.sel.product) return fail(ERRORS.picks, missingPicks());
-      if (!request.brand.trim()) return fail(ERRORS.brand, ['fBrand']);
+      if (request.brand.trim().length > LIMITS.brand) return fail(ERRORS.brand, ['fBrand']);
       if (!readContact(request.contact)) return fail(ERRORS.contact, ['fContact']);
       request.sending = true; request.err = ''; request.bad = []; $('err').textContent = ''; markInvalid(document, CHECKED, [], 'err'); showSending(document);
       const out = await submit<{ code: string; track?: boolean; followUp?: string }>('submit-request', $('rTs'), payload);

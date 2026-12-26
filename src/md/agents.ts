@@ -15,9 +15,10 @@ const summaryOf = (k: PageKey) => PAGES[k].summary ?? PAGES[k].description;
 const facts = () => [
   `Based in ${SITE.address.street}, Cairo, Egypt.`,
   `Makes ${MAKE.map((m) => m.n.replace(' + ', ' and ').toLowerCase()).join(', ')}.`,
+  'Services: brand identity, product design, tech packs, fabric and trims, pattern making, sampling, bulk production and QC, delivery, product photos, ad creatives and online stores on Shopify, each on its own or as part of a full production run.',
   `Minimum orders: ${MAKE.map((m) => `${m.n.replace(' + ', ' and ').toLowerCase()} ${m.sub.replace(/^From /, 'from ').replace(' pcs', ' pieces').replace(' / ', ' per ').toLowerCase()}`).join('; ')}.`,
   'Samples take 7 to 25 days (cotton fastest, denim longest).',
-  'Works with brands in the Gulf and the Middle East, Turkey and China.',
+  'Works with brands in Egypt, the Gulf and the Middle East, Turkey and China.',
   `A first call is free: at the floor, by phone or online, ${BOOKING_LENGTH}.`,
   'No prices are published: a first call gives a sample price and a bulk range.',
   `Contact: WhatsApp ${WHATSAPP}, phone ${PHONE}, email ${EMAIL}; hours ${SITE.hours} (Cairo).`,

@@ -67,7 +67,7 @@ ${history.length ? `<div class="scroll-x"><table class="tbl"><thead><tr><th>Answ
 <span class="hint">Each answer is in the order's approval log, word for word, and is never edited.</span></div></section>
 <section class="card" aria-labelledby="g-h"><div class="ch"><span><span class="kick">04 — Sample gate</span><h2 id="g-h" class="sc ct" style="margin-top:6px">First try</h2></span><span class="cm">All orders</span></div>
 <div class="cb">${samples.length ? `<div class="facts">
-<div class="fc"><span class="kick">Samples approved</span><span class="sc tn" style="font-size:30px;line-height:30px">${samples.length}</span><span class="fs">at 05 Sampling</span></div>
+<div class="fc"><span class="kick">Samples approved</span><span class="sc tn" style="font-size:30px;line-height:30px">${samples.length}</span><span class="fs">at ${stageName(5)}</span></div>
 <div class="fc"><span class="kick">First try</span><span class="sc tn" style="font-size:30px;line-height:30px">${Math.round((first / samples.length) * 100)}%</span><span class="fs">${first} of ${samples.length} without a second round</span></div>
 <div class="fc"><span class="kick">Rounds per sample</span><span class="sc tn" style="font-size:30px;line-height:30px">${rounds.toFixed(1)}</span><span class="fs">samples sent before the approval</span></div></div>`
     : '<div class="empty">No sample has been approved yet.</div>'}</div></section>`;

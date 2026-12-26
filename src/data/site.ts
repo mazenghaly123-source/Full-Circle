@@ -8,17 +8,39 @@ import type { IconName } from './icons';
 
 /** A WhatsApp chat with Full Circle, opened with a message ready to send. */
 export const whatsappLink = (text: string) => `https://wa.me/201011435406?text=${encodeURIComponent(text)}`;
-export const WHATSAPP_URL = whatsappLink('Hi Full Circle, I found you through your website.');
+
+/**
+ * WhatsApp opens in Arabic, with where the visitor came from and what about (Mazen, 5 Dec 2026), so the reply can
+ * start from there: "أهلاً Full Circle، وصلتلكم من الموقع وعايز أعرف عن خدمة التك باك." Every link goes through waLink.
+ */
+export const WA_HELLO = 'أهلاً Full Circle، وصلتلكم من الموقع';
+export const waLink = (about?: string) => whatsappLink(about ? `${WA_HELLO} وعايز أعرف عن ${about}.` : `${WA_HELLO}.`);
+/** What a page's WhatsApp links ask about; a page left out sends the plain hello. */
+export const WA_ABOUT: Partial<Record<PageKey, string>> = {
+  how: 'طريقة الشغل',
+  make: 'التصنيع',
+  start: 'طلب عينة',
+  book: 'حجز مكالمة',
+  track: 'متابعة طلبي',
+  services: 'الخدمات',
+  egypt: 'التصنيع',
+  jeans: 'تصنيع الجينز',
+  privatelabel: 'البرايفت ليبل',
+  hoodies: 'تصنيع الهوديز',
+};
+/** A page's own WhatsApp link. */
+export const waPage = (p: PageKey) => waLink(WA_ABOUT[p]);
+export const WHATSAPP_URL = waLink();
 export const WHATSAPP = '+20 101 143 5406';
 /** Track's sign-in, for someone whose code does not come: a WhatsApp message with the email or number they typed. */
-export const TRACK_HELP = (id: string) => whatsappLink(`Hi Full Circle, I can't sign in to Track${id.trim() ? ` (${id.trim()})` : ''}.`);
+export const TRACK_HELP = (id: string) => whatsappLink(`أهلاً Full Circle، مش عارف أدخل على صفحة متابعة الطلب${id.trim() ? ` (${id.trim()})` : ''}.`);
 export const PHONE = '+20 2 2698 7277';
 export const PHONE_URL = 'tel:+20226987277';
 export const EMAIL = 'fullcircleworks.co@gmail.com';
 export const INSTAGRAM = '@fullcircle_eg';
 export const INSTAGRAM_URL = 'https://www.instagram.com/fullcircle_eg/';
 
-export type PageKey = 'home' | 'how' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'privacy' | 'notfound' | LandingKey;
+export type PageKey = 'home' | 'how' | 'services' | 'make' | 'about' | 'start' | 'track' | 'contact' | 'book' | 'design' | 'fabrics' | 'privacy' | 'notfound' | LandingKey;
 
 /** The search pages (Mazen, 9 Nov 2026): one per search a brand makes, built from LANDINGS below. */
 export type LandingKey = 'egypt' | 'jeans' | 'privatelabel' | 'hoodies';
@@ -27,12 +49,15 @@ export type LandingKey = 'egypt' | 'jeans' | 'privatelabel' | 'hoodies';
 export const ROUTES = {
   home: '/',
   how: '/how-it-works',
+  services: '/services',
   make: '/what-we-make',
   about: '/about',
   start: '/request-a-sample',
   track: '/track',
   contact: '/contact',
   book: '/book-a-call',
+  design: '/design-your-sample',
+  fabrics: '/fabrics',
 } as const;
 
 /** What Full Circle is, in one plain line under the headline (Mazen, 9 Nov 2026): Home, What we make, About. */
@@ -43,7 +68,7 @@ export const SITE = {
   name: 'Full Circle',
   description: 'Clothing development and manufacturing in Cairo, for brands that are starting or scaling.',
   /** Who Full Circle is in a few sentences, for agents and search (llms.txt, ai.txt, the Organization). */
-  summary: 'Full Circle is a clothing development and manufacturing partner in Cairo, Egypt, for brands that are starting or scaling. One team takes a brand full circle in three parts: design (brand identity, product design, tech packs), build (fabric, patterns, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives). What the brand approves in sampling is what ships, and every order can be followed on a tracking page.',
+  summary: 'Full Circle is a clothing development and manufacturing partner in Cairo, Egypt, for brands that are starting or scaling. One team takes a brand full circle in three parts: design (brand identity, product design, tech packs), build (fabric, patterns, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives, online stores on Shopify). Each service can be requested on its own or as part of a full production run. What the brand approves in sampling is what ships, and every order can be followed on a tracking page.',
   address: { street: 'Gisr El Suez', city: 'Cairo', country: 'EG' },
   hours: 'Sunday – Thursday, 9:00 – 17:00',
   /** The same hours for machines (schema.org openingHoursSpecification), Cairo time. */
@@ -57,14 +82,17 @@ export const SITE = {
  * request ready if the calendar cannot be reached.
  */
 export const BOOKING = [
-  { kind: 'visit', n: 'At the floor', icon: 'pin', line: 'Come to Gisr El Suez, Cairo. See the cutting room, the fabrics and real samples.', go: 'Book a visit', ask: 'a visit to the floor' },
-  { kind: 'phone', n: 'Phone call', icon: 'phone', line: 'We call you at the time you pick.', go: 'Book a call', ask: 'a phone call' },
-  { kind: 'online', n: 'Online meeting', icon: 'video', line: 'A video call, wherever you are. We send the link on WhatsApp before the call.', go: 'Book a meeting', ask: 'an online meeting' },
-] as const satisfies readonly { kind: BookingKind; n: string; icon: IconName; line: string; go: string; ask: string }[];
+  { kind: 'visit', n: 'At the floor', icon: 'pin', line: 'Come to Gisr El Suez, Cairo. See the cutting room, the fabrics and real samples.', go: 'Book a visit', ask: 'زيارة للمصنع' },
+  { kind: 'phone', n: 'Phone call', icon: 'phone', line: 'We call you at the time you pick.', go: 'Book a call', ask: 'مكالمة تليفون' },
+  { kind: 'online', n: 'Online meeting', icon: 'video', line: 'A video call, wherever you are. We send the link on WhatsApp before the call.', go: 'Book a meeting', ask: 'ميتينج أونلاين' },
+] as const satisfies readonly { kind: BookingKind; n: string; icon: IconName; line: string; go: string; /** the kind, in the WhatsApp message (Arabic) */ ask: string }[];
 export const BOOKING_LENGTH = '30 minutes';
 
 /** A kind's WhatsApp booking, with the request ready, for when the calendar cannot be reached. */
-export const bookingHref = (b: { ask: string }) => whatsappLink(`Hi Full Circle, I'd like to book ${b.ask} (${BOOKING_LENGTH}). My brand: `);
+export const bookingHref = (b: { ask: string }) => whatsappLink(`${WA_HELLO} وعايز أحجز ${b.ask} (نص ساعة). البراند: `);
+
+/** The WhatsApp message after a request is sent or a call booked: what it was, and its code or time. */
+export const waSent = (what: string, brand: string) => whatsappLink(`أهلاً Full Circle، ${what}${brand ? ` (${brand})` : ''}.`);
 
 /** Paths kept out of search and AI crawlers: robots.txt disallows them and ai.txt excludes them. */
 export const PRIVATE_PATHS = ['/admin'];
@@ -74,6 +102,14 @@ export const PRIVATE_PATHS = ['/admin'];
  * agents (the `ai-summary` tag; elsewhere the description stands in).
  */
 export const PAGES: Record<PageKey, { title: string; description: string; summary?: string; /** kept out of search (the portal's sign-in) */ noindex?: boolean }> = {
+  design: {
+    title: 'Design your sample / Full Circle',
+    description: 'Build your piece from the fabric up: fit, fabric, colour, trims, details and your label. Get its spec sheet and send it as your sample request.',
+  },
+  fabrics: {
+    title: 'Fabrics / Imported fabrics and denim / Full Circle',
+    description: 'The fabrics we make with, close up: imported fabrics you will not find in the local market, and our denim. See them at the floor.',
+  },
   home: {
     title: 'Full Circle / Clothing manufacturer in Cairo, Egypt',
     description: 'Branding, design, denim and bulk production in Cairo, then product photos and ads, for clothing brands starting or scaling. From 60 pieces per colour.',
@@ -83,6 +119,11 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
     title: 'How it works / Design, build, launch / Full Circle',
     description: 'One partner for the whole circle: design, build, launch. Follow a demo order from brand identity to product photos, with the sample gate in the middle.',
     summary: 'How Full Circle works, in three parts: design (brand identity, product design, tech pack), build (fabric and trims, patterns, sample, production, QC) and launch (delivery, product photos, ad creatives), with what the client receives and approves at each step, shown as a demo order.',
+  },
+  services: {
+    title: 'Services / Brand, design, production, launch / Full Circle',
+    description: 'Brand identity, tech packs, patterns, samples and bulk production in Cairo, then product photos, ads and a Shopify store. One service, or the whole circle.',
+    summary: 'The services Full Circle offers clothing brands, in three parts: design (brand identity, product design, tech pack), build (fabric and trims, pattern making, sampling, bulk production and QC) and launch (delivery, product photos, ad creatives, an online store on Shopify). Each can be requested on its own or as part of a full production run.',
   },
   make: {
     title: 'Denim, tees, hoodies and more, made in Cairo / Full Circle',
@@ -139,6 +180,8 @@ export const PAGES: Record<PageKey, { title: string; description: string; summar
 
 export type Stage = {
   n: string; s: string; line: string; get: string; ok: string; tone: string;
+  /** The part of the work the stage is in (ARCS) and its step there, as the site shows it (5 Dec 2026). */
+  part: number; step: string;
   /** Typical time for the stage, where it is known (How it works shows it only then). */
   time?: string;
   /** How it works words some of these its own way, as the prototype did. */
@@ -146,14 +189,14 @@ export type Stage = {
 };
 
 export const STAGES: Stage[] = [
-  { n: 'Research', s: 'Research', line: 'We study the brand, the customer and the market the product is going into.', get: 'Brief, category, target price', ok: 'The brief', tone: '#6b5644' },
-  { n: 'Design support', s: 'Design', line: 'Sketches become technical drawings with measurements, trims and construction notes.', get: 'Tech pack', ok: 'Tech pack sign-off', tone: '#8a7f6c' },
-  { n: 'Sourcing', s: 'Source', line: 'Fabric and trims are sourced against the brief, with swatches sent to you.', get: 'Swatches and trim cards', ok: 'Fabric selection', tone: '#3d3d38', demo: { get: 'Swatches + trim cards' } },
-  { n: 'Development', s: 'Develop', line: 'Patterns are cut and graded, and construction questions are answered.', get: 'Base-size pattern, fit notes', ok: 'Pattern sign-off', tone: '#7a6450', demo: { get: 'Base-size pattern + fit notes' } },
-  { n: 'Sampling', s: 'Sample', line: 'Samples are made, fitted and revised until you sign one off. The signed sample becomes the reference for bulk.', get: 'A physical sample', ok: 'Sample approval', tone: '#3b4f7a', time: '7–25 days, denim longest', demo: { get: 'A physical sample, fitted' } },
-  { n: 'Production', s: 'Produce', line: 'Bulk runs against the approved sample, checked along the line.', get: 'Progress at each checkpoint', ok: 'Quantity and delivery date', tone: '#55554d', demo: { ok: 'Quantity + delivery date' } },
-  { n: 'QC', s: 'QC', line: 'Measurements, seams, colour, labels and packing count are inspected before anything is packed.', get: 'Inspection record', ok: 'QC result', tone: '#5b4a3c' },
-  { n: 'Delivery', s: 'Deliver', line: 'Finished goods are packed, documented and shipped to you.', get: 'Goods and documents', ok: 'Receipt, next run', tone: '#7a5a44' },
+  { n: 'Research', part: 0, step: 'Product design', s: 'Research', line: 'We study the brand, the customer and the market the product is going into.', get: 'Brief, category, target price', ok: 'The brief', tone: '#6b5644' },
+  { n: 'Design support', part: 0, step: 'Tech pack', s: 'Design', line: 'Sketches become technical drawings with measurements, trims and construction notes.', get: 'Tech pack', ok: 'Tech pack sign-off', tone: '#8a7f6c' },
+  { n: 'Sourcing', part: 1, step: 'Fabric + trims', s: 'Source', line: 'Fabric and trims are sourced against the brief, with swatches sent to you.', get: 'Swatches and trim cards', ok: 'Fabric selection', tone: '#3d3d38', demo: { get: 'Swatches + trim cards' } },
+  { n: 'Development', part: 1, step: 'Patterns', s: 'Develop', line: 'Patterns are cut and graded, and construction questions are answered.', get: 'Base-size pattern, fit notes', ok: 'Pattern sign-off', tone: '#7a6450', demo: { get: 'Base-size pattern + fit notes' } },
+  { n: 'Sampling', part: 1, step: 'Sample', s: 'Sample', line: 'Samples are made, fitted and revised until you sign one off. The signed sample becomes the reference for bulk.', get: 'A physical sample', ok: 'Sample approval', tone: '#3b4f7a', time: '7–25 days, denim longest', demo: { get: 'A physical sample, fitted' } },
+  { n: 'Production', part: 1, step: 'Production', s: 'Produce', line: 'Bulk runs against the approved sample, checked along the line.', get: 'Progress at each checkpoint', ok: 'Quantity and delivery date', tone: '#55554d', demo: { ok: 'Quantity + delivery date' } },
+  { n: 'QC', part: 1, step: 'QC', s: 'QC', line: 'Measurements, seams, colour, labels and packing count are inspected before anything is packed.', get: 'Inspection record', ok: 'QC result', tone: '#5b4a3c' },
+  { n: 'Delivery', part: 2, step: 'Delivery', s: 'Deliver', line: 'Finished goods are packed, documented and shipped to you.', get: 'Goods and documents', ok: 'Receipt, next run', tone: '#7a5a44' },
 ];
 
 /**
@@ -168,6 +211,52 @@ export const ARCS: Arc[] = [
   { n: 'Build', sub: 'Our Cairo factory', line: 'Made in our Cairo factory. You approve the sample, and bulk matches it.', steps: ['Fabric + trims', 'Patterns', 'Sample: you approve', 'Production', 'QC'], photo: 'stage-05', gate: 2 },
   { n: 'Launch', sub: 'Ready to sell', line: 'It reaches you packed, shot and ready to sell.', steps: ['Delivery', 'Product photos', 'Ad creatives'], photo: 'stage-08' },
 ];
+
+/**
+ * One process model (5 Dec 2026): an order still moves through the eight stages above, stored as 1–8, and the site
+ * shows each on the three parts: Design holds 01–02, Build 03–07, Launch 08 ("Build / Sample").
+ */
+export const stageAt = (n: number) => STAGES[Math.min(Math.max(n, 1), 8) - 1];
+export const stageLabel = (n: number) => `${ARCS[stageAt(n).part].n} / ${stageAt(n).step}`;
+/** How many of the eight stages each part holds. */
+export const STAGE_SPLIT = ARCS.map((_, p) => STAGES.filter((s) => s.part === p).length);
+/** How much of each arc is drawn for an order at stage n: the parts behind it, and half of the stage it is at. */
+export const stageShares = (n: number) => {
+  const g = stageAt(n), k = STAGES.slice(0, STAGES.indexOf(g)).filter((s) => s.part === g.part).length;
+  return ARCS.map((_, p) => (p < g.part ? 1 : p > g.part ? 0 : (k + 0.5) / STAGE_SPLIT[p]));
+};
+
+/**
+ * The services (Mazen, 5 Dec 2026): the whole circle of a clothing brand, on the three parts. Each can be requested
+ * on its own or as part of a full production run. The words are the site's own (How it works, the path cards, the
+ * FAQ). `cta` is its button, which opens the request form with `?want=<key>`: the form picks the brand stage, what
+ * the brand has and the "Also want" option the service gives (WANT_PICKS). `img` is its photo slot (photos.ts); one
+ * Mazen has not sent yet is named by `asset`, the ID in his asset request. `wa` is what its WhatsApp message asks about.
+ */
+export type Service = {
+  key: string; part: number; n: string; get: string; who: string; cta: string;
+  path?: OptionOf<'path'>; have?: OptionOf<'have'>; also?: AlsoOption;
+  img: string; asset?: string; wa: string;
+};
+
+export const SERVICES: Service[] = [
+  { key: 'brand', part: 0, n: 'Brand identity', get: 'Name, logo, labels, tags and packaging, built with you.', who: 'An idea, with no name or logo yet.', cta: 'Start a brand', path: 'Starting', also: 'Branding', img: 'svc-brand', asset: 'SVC-BRAND-01', wa: 'خدمة البراندينج' },
+  { key: 'design', part: 0, n: 'Product design', get: 'Sketches first, so you see the product before anything is cut.', who: 'An idea, a reference garment or a mood board.', cta: 'Design a product', have: 'An idea', img: 'stage-02', wa: 'خدمة تصميم المنتج' },
+  { key: 'techpack', part: 0, n: 'Tech pack', get: 'Measurements, trims and construction notes. The tech pack is what the factory builds from.', who: 'A sketch or a reference garment.', cta: 'Request a tech pack', also: 'Tech pack', img: 'svc-techpack', asset: 'SVC-TECHPACK-01', wa: 'خدمة التك باك' },
+  { key: 'fabric', part: 1, n: 'Fabric + trims', get: 'Swatches and trim cards, including imported fabrics you will not find in the local market.', who: 'Every product, before its sample.', cta: 'Source your fabric', img: 'stage-03', wa: 'توفير الخامات والإكسسوارات' },
+  { key: 'patterns', part: 1, n: 'Pattern making', get: 'Every piece drawn, cut in paper and graded before fabric is touched.', who: 'A tech pack, or a garment you already sell.', cta: 'Request patterns', also: 'Patterns', img: 'stage-04', wa: 'خدمة الباترون' },
+  { key: 'sample', part: 1, n: 'Sampling', get: 'A physical sample, fitted, in 7–25 days. The one you sign is the reference for bulk.', who: 'Every product, before bulk.', cta: 'Request a sample', img: 'stage-05', wa: 'عمل عينة' },
+  { key: 'production', part: 1, n: 'Bulk production + QC', get: 'Bulk made against your signed sample, then checked: chest, length, sleeve, stitch, colour.', who: 'A brand selling already. Bulk must match.', cta: 'Move production to us', path: 'Scaling', img: 'stage-06', wa: 'التصنيع' },
+  { key: 'delivery', part: 2, n: 'Delivery', get: 'Counted, packed and documented, then shipped to you.', who: 'Brands in Egypt, the Gulf and the Middle East, Turkey or China.', cta: 'Start an order', img: 'stage-08', wa: 'التغليف والشحن' },
+  { key: 'photos', part: 2, n: 'Product photos', get: 'Your product shot, ready to post.', who: 'A drop that is ready to launch.', cta: 'Request photos', also: 'Product photos', img: 'svc-photos', asset: 'SVC-PHOTOS-01', wa: 'تصوير المنتجات' },
+  { key: 'ads', part: 2, n: 'Ad creatives', get: 'The ads made from your product shots, ready to post.', who: 'A brand ready to advertise.', cta: 'Request ad creatives', also: 'Ad creatives', img: 'svc-ads', asset: 'SVC-ADS-01', wa: 'تصميم الإعلانات' },
+  { key: 'store', part: 2, n: 'Online store', get: 'Your online store, built on Shopify.', who: 'A brand ready to sell online.', cta: 'Request a store', also: 'Online store (Shopify)', img: 'svc-store', asset: 'SVC-STORE-01', wa: 'عمل متجر أونلاين على Shopify' },
+];
+
+/** A service's button: the request form, opened with what the service picks. */
+export const serviceHref = (s: Service) => `${ROUTES.start}?want=${s.key}`;
+/** What `?want=<key>` picks on the request form, by the service's key. */
+export const WANT_PICKS = Object.fromEntries(SERVICES.map((s) => [s.key, { path: s.path, have: s.have, also: s.also }]));
 
 export type Category = {
   id: string; n: string; sub: string; line: string; items: string;
@@ -189,12 +278,55 @@ export const MAKE: Category[] = [
 
 export const FAQ: [string, string][] = [
   ['Do I need a tech pack to start?', 'No. Bring a sketch, a reference garment or a mood board. We turn it into a tech pack.'],
+  // the services (5 Dec 2026)
+  ['Do you only make the clothes?', 'No. We also do brand identity, product design and tech packs before production, and product photos, ad creatives and online stores on Shopify after it.'],
+  ['Can I take just one service?', 'Yes. Each service can be requested on its own, or as part of a full production run.'],
   ['What is the minimum order?', 'From 60 pieces per colour for most products, and 150 per colour for denim. Knitwear is quoted per order.'],
   ['Who owns my designs and patterns?', 'You do. Your patterns and tech packs are never reused for anyone else.'],
   ['How long does a sample take?', 'Between 7 and 25 days. Cotton is the fastest, denim takes the longest.'],
-  ['Do you work with brands outside Egypt?', 'Yes. We work with brands in the Gulf and the Middle East, Turkey and China, and you follow every stage on the tracking page.'],
+  ['Do you work with brands outside Egypt?', 'Yes. Egypt is our main market, and we also work with brands in the Gulf and the Middle East, Turkey and China. You follow every stage on the tracking page.'],
   ['Can I visit the floor?', 'Yes. Book a visit to the floor in Gisr El Suez, Sunday to Thursday.'],
 ];
+
+/** The questions on the Services page: the two about the services, then the two every brand asks first. */
+export const SERVICE_FAQ = ['Do you only make the clothes?', 'Can I take just one service?', 'Do I need a tech pack to start?', 'Who owns my designs and patterns?']
+  .map((q) => FAQ.find(([x]) => x === q)!);
+
+/**
+ * About's "The floor" (Mazen, 5 Dec 2026): the real floor, so visitors see the place. Real photos only, his to
+ * shoot (`asset` is the ID in his asset request): the wide one first, then the three tall ones. The section shows
+ * once they are all in, or once a figure below is filled.
+ */
+export const ABOUT_FLOOR = [
+  { img: 'about-line', asset: 'ABOUT-FLOOR-01', cap: 'Production', spec: '3:2 photo / real, from Mazen' },
+  { img: 'about-cutting', asset: 'ABOUT-FLOOR-02', cap: 'Cutting', spec: '4:5 photo / real, from Mazen' },
+  { img: 'about-sampling', asset: 'ABOUT-FLOOR-03', cap: 'Sampling', spec: '4:5 photo / real, from Mazen' },
+  { img: 'about-qc', asset: 'ABOUT-FLOOR-04', cap: 'QC', spec: '4:5 photo / real, from Mazen' },
+];
+export const FLOOR_LINE = 'Our floor in Cairo.';
+
+/**
+ * About's figures, for Mazen to fill with true, current numbers. One left empty (null) is not shown, and the block
+ * is hidden while all are. `since` is the year Full Circle started: the page shows the years since, so it never
+ * goes stale.
+ */
+export const ABOUT_STATS = {
+  machines: null as number | null,
+  piecesPerMonth: null as number | null,
+  since: null as number | null,
+  team: null as number | null,
+};
+/** Every figure About can show, with its value (null while empty), in order. */
+export const aboutFigureList = (year = new Date().getFullYear()) => [
+  { label: 'Machines on the floor', value: ABOUT_STATS.machines },
+  { label: 'Pieces a month', value: ABOUT_STATS.piecesPerMonth },
+  { label: 'Years making clothes', value: ABOUT_STATS.since ? year - ABOUT_STATS.since : null },
+  { label: 'People on the team', value: ABOUT_STATS.team },
+];
+/** The figures About shows: the filled ones. */
+export const aboutFigures = () => aboutFigureList().filter((f): f is { label: string; value: number } => f.value != null && f.value > 0);
+/** A figure as the page writes it, thousands grouped (the count-up runs in the same form: data-fig). */
+export const figure = (n: number) => n.toLocaleString('en-US');
 
 /**
  * The search pages (Mazen chose four, 9 Nov 2026), each one search a brand makes. Every fact is one the site

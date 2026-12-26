@@ -10,9 +10,10 @@ import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util
 import { book } from '../core/state';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
+import { updBar, updGo } from '../shell/mbar';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
-import { BOOKING, whatsappLink } from '../../data/site';
+import { BOOKING, waSent } from '../../data/site';
 import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort as dayLabel, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
@@ -63,6 +64,8 @@ function renderKinds(doc: Document) {
   const k = g('bkKind'), w = g('bkWhen');
   k.textContent = kindName(book.kind) || '—'; k.className = book.kind ? '' : 'empty';
   w.textContent = book.start ? `${dayLabel(book.day)}, ${timeLabel(book.start)}` : '—'; w.className = book.start ? '' : 'empty';
+  // the phone bar counts the picks on the live page
+  if (doc === document) updGo();
 }
 
 /** Days, times and the summary rows, from the state. */
@@ -110,7 +113,7 @@ function showSent(doc: Document) {
   const g = byId(doc);
   const where = book.kind === 'visit' ? 'See you at the floor in Gisr El Suez.' : book.kind === 'phone' ? `We call you on ${book.phone.trim()}.` : book.meet ? 'The video link is in the invite.' : 'We send the video link on WhatsApp before the call.';
   g('bSentLine').textContent = `${book.when}, Cairo time. The invite is on its way to ${book.email.trim().toLowerCase()}. ${where}`;
-  (g('bSentWa') as HTMLAnchorElement).href = whatsappLink(`Hi Full Circle, I just booked ${kindName(book.kind).toLowerCase()} for ${book.when} (${book.brand.trim()}).`);
+  (g('bSentWa') as HTMLAnchorElement).href = waSent(`لسه حاجز ${BOOKING.find((b) => b.kind === book.kind)?.ask ?? 'مكالمة'}: ${book.when}`, book.brand.trim());
   g('bkBox').classList.add('is-sent');
   g('bookKinds').inert = true; doc.querySelector<HTMLElement>('.bk-pick')!.inert = true;
 }
@@ -149,7 +152,7 @@ export const bookFeature = provide('book', {
         // a later ask that fails keeps the times on screen: sending says what is wrong, if anything
         if (first) book.calendar = ok; else if (!ok) return;
         if (signal.aborted) return;
-        if (!ok) { showMode(document, 'off'); return; }
+        if (!ok) { showMode(document, 'off'); updGo(); return; }
         showCalendar(document);
         // the picked time has gone meanwhile: said why, the focus left where it is
         if (gone && !book.sending) say(document, tooSoon(gone, new Date()) ? BOOK_ERRORS.soon : BOOK_ERRORS.taken, ['bkTimes']);
@@ -225,8 +228,9 @@ export const bookFeature = provide('book', {
       }
       book.sent = true; book.when = out.when; book.meet = out.meet;
       track('generate_lead', { form: 'book_call', kind: book.kind });
-      toast(`Booked / ${out.when}`);
+      toast(`Booked / ${out.when}`); updGo();
       if (!here) return;
+      updBar();
       showSent(document);
       focusHeading($('bSentH'));
     }, { signal });

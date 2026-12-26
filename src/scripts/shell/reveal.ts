@@ -42,8 +42,10 @@ export const revealFeature: Feature = {
       const said = document.createElement('span');
       said.className = 'vh'; said.textContent = el.textContent; el.after(said); el.setAttribute('aria-hidden', 'true');
       const t0 = performance.now();
+      // a figure (About's, data-fig) counts as the page writes it, thousands grouped (site.ts figure()); a number pads
+      const show = (n: number) => ('fig' in el.dataset ? n.toLocaleString('en-US') : pad(n));
       const tick = (now: number) => {
-        const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = pad(Math.round(to * e));
+        const q = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - q, 3); el.textContent = show(Math.round(to * e));
         if (q < 1) requestAnimationFrame(tick); else { el.removeAttribute('aria-hidden'); said.remove(); }
       };
       requestAnimationFrame(tick);

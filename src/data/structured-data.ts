@@ -1,10 +1,11 @@
 // What a page tells search engines and AI agents about itself as schema.org data (Base.astro writes it
 // as JSON-LD). Every page: the business, the site, the page itself (an AboutPage, a ContactPage or a
-// WebPage) and, below Home, its breadcrumb (SEO audit, 9 Nov 2026). Home and the search pages add the FAQ
-// they show; What we make and the search pages add the making as a service, with the minimums the page
-// shows. Every value comes from site.ts, in the words the pages show, or from placeholders.ts once it is
+// WebPage) and, below Home, its breadcrumb (SEO audit, 9 Nov 2026). The business carries every service, a
+// catalog per part of the mark (5 Dec 2026). Contact and the search pages add the FAQ they show; Services the
+// whole circle as a service; What we make and the search pages the making as a service, with the minimums the
+// page shows. Every value comes from site.ts, in the words the pages show, or from placeholders.ts once it is
 // real (a value still starting with `[PLACEHOLDER` is left out).
-import { ARCS, EMAIL, FAQ, INSTAGRAM_URL, MAKE, PAGES, PHONE, ROUTES, SITE, WHATSAPP, landing, type LandingKey, type PageKey } from './site';
+import { ARCS, EMAIL, FAQ, INSTAGRAM_URL, MAKE, PAGES, PHONE, ROUTES, SERVICES, SITE, WHATSAPP, landing, type LandingKey, type PageKey } from './site';
 import { listMarkdownRoutes, updated } from '../md/registry';
 import { FACEBOOK_URL, FLOOR_GEO, FOUNDING_YEAR, GOOGLE_BUSINESS_URL, LINKEDIN_URL, POSTAL_CODE, STREET_LINE, TEAM_SIZE, real } from './placeholders';
 
@@ -40,9 +41,6 @@ const AREA_SERVED = [
 /** The fewest pieces a category's card names ("From 150 pcs / colour"), when it names one. */
 const fewest = (sub: string) => Number(sub.match(/From (\d+)/)?.[1]) || undefined;
 
-/** A part's steps as plain names ("Sample: you approve" → "Sample"). */
-const stepNames = (steps: string[]) => steps.map((s) => s.replace(/:.*$/, ''));
-
 /** The page types schema.org has for some of the pages. */
 const PAGE_TYPE: Partial<Record<PageKey, string>> = { about: 'AboutPage', contact: 'ContactPage' };
 
@@ -50,7 +48,7 @@ const PAGE_TYPE: Partial<Record<PageKey, string>> = { about: 'AboutPage', contac
 function pathAndName(page: PageKey): [string, string] {
   if (page === 'privacy') return ['/privacy', 'Privacy notice'];
   if (page in ROUTES) {
-    const names: Record<keyof typeof ROUTES, string> = { home: 'Home', how: 'How it works', make: 'What we make', about: 'About', start: 'Request a sample', track: 'Track order', contact: 'Contact', book: 'Book a call' };
+    const names: Record<keyof typeof ROUTES, string> = { home: 'Home', how: 'How it works', services: 'Services', make: 'What we make', about: 'About', start: 'Request a sample', track: 'Track order', design: 'Design your sample', fabrics: 'Fabrics', contact: 'Contact', book: 'Book a call' };
     return [ROUTES[page as keyof typeof ROUTES], names[page as keyof typeof ROUTES]];
   }
   const l = landing(page as LandingKey);
@@ -78,6 +76,23 @@ function makingService(id: string, url: string, name: string, description: strin
   };
 }
 
+/**
+ * Every service as an offer, a catalog per part of the mark (Services, 5 Dec 2026): what the brand gets and who it is
+ * for, in the page's words, each linked to its card. No prices: they are by request.
+ */
+function serviceCatalog(org: object, url: string) {
+  return {
+    '@type': 'OfferCatalog', name: 'Design, Build, Launch', url,
+    itemListElement: ARCS.map((a, p) => ({
+      '@type': 'OfferCatalog', name: a.n, description: a.line,
+      itemListElement: SERVICES.filter((s) => s.part === p).map((s) => ({
+        '@type': 'Offer', url: `${url}#svc-${s.key}`,
+        itemOffered: { '@type': 'Service', name: s.n, description: `${s.get} For: ${s.who}`, provider: org, areaServed: AREA_SERVED },
+      })),
+    })),
+  };
+}
+
 export function structuredData(page: PageKey, site: URL) {
   if (page === 'notfound') return null;
   const home = new URL('/', site).href;
@@ -99,13 +114,8 @@ export function structuredData(page: PageKey, site: URL) {
     areaServed: AREA_SERVED,
     knowsAbout: ['Clothing manufacturing', 'Denim', 'Private label clothing', 'Tech packs', 'Pattern making', 'Garment sampling', 'Quality control'],
     sameAs: [INSTAGRAM_URL, ...more.sameAs],
-    // the whole circle: one service per arc of the mark
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog', name: 'Design, Build, Launch',
-      itemListElement: ARCS.map((a) => ({
-        '@type': 'Offer', itemOffered: { '@type': 'Service', name: a.n, description: `${a.line} ${stepNames(a.steps).join(', ')}.`, provider: org },
-      })),
-    },
+    // the whole circle: a catalog per arc of the mark, of the services on it (the Services page)
+    hasOfferCatalog: serviceCatalog(org, new URL(ROUTES.services, site).href),
   };
   const website = { '@type': 'WebSite', '@id': `${home}#website`, name: SITE.name, url: home, inLanguage: 'en', publisher: org };
   // the date the page's words last changed (git, as in the sitemap and its markdown), where git can tell
@@ -129,7 +139,14 @@ export function structuredData(page: PageKey, site: URL) {
     '@type': 'FAQPage', '@id': `${at}#faq`, url: at, inLanguage: 'en',
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   });
-  if (page === 'home') extra.push(faqPage(home, FAQ));
+  // the questions are on Contact since the simpler site (7 Dec 2026)
+  if (page === 'contact') extra.push(faqPage(url, FAQ));
+  // Services: the whole circle as one service, with every service on its catalog
+  if (page === 'services') extra.push({
+    '@type': 'Service', '@id': `${url}#service`, url, name: 'Clothing brand services in Cairo',
+    serviceType: 'Clothing development and manufacturing', description: PAGES.services.summary, provider: org, areaServed: AREA_SERVED,
+    hasOfferCatalog: serviceCatalog(org, url),
+  });
   if (page === 'make') extra.push(makingService('What we make', url, 'Clothing manufacturing in Cairo', 'Six categories, made in Cairo, with imported fabrics and trims. Samples in 7 to 25 days.', MAKE, org));
   const cats: Partial<Record<LandingKey, string[]>> = { egypt: MAKE.map((m) => m.id), jeans: ['denim'], privatelabel: MAKE.map((m) => m.id), hoodies: ['hoodies'] };
   if (page in cats) {

@@ -16,7 +16,8 @@ export const manages = (role: Role) => role !== 'staff';
 export const roleName = (role: Role) => ({ owner: 'Owner', developer: 'Developer', staff: 'Staff' })[role];
 export type Staff = { user_id: string; name: string; role: Role; created_at: string };
 export type Request = {
-  id: number; code: string; path: string; product: string; qty: string | null; have: string | null; brand: string;
+  /** null when the brand has no name yet (optional since 5 Dec 2026) */
+  id: number; code: string; path: string; product: string; qty: string | null; have: string | null; brand: string | null;
   /** question 05, and the answers after sending (8 Nov 2026); absent on rows read before then */
   also?: string[]; heard?: string | null; sells?: string | null;
   contact: string; contact_channel: 'email' | 'whatsapp'; email: string | null; whatsapp: string | null; note: string | null;
@@ -32,7 +33,8 @@ export type Message = {
 /** A call booked on the site (supabase/functions/book-call); the bookings are the site's calendar. */
 export type Booking = {
   id: number; kind: 'visit' | 'phone' | 'online'; starts_at: string; ends_at: string; name: string; phone: string; whatsapp: string | null;
-  email: string; brand: string; note: string | null; meet_url: string | null; status: 'new' | 'replied' | 'closed'; source: Record<string, string>; created_at: string;
+  /** null when the brand has no name yet */
+  email: string; brand: string | null; note: string | null; meet_url: string | null; status: 'new' | 'replied' | 'closed'; source: Record<string, string>; created_at: string;
 };
 export type Member = { id: number; name: string; email: string; whatsapp: string | null; created_at: string };
 export type Client = { id: number; brand: string; notes: string | null; created_at: string; client_members: Member[]; orders: { id: number; code: string; name: string; stage: number; status: string }[] };
@@ -53,6 +55,8 @@ export type OrderRow = {
 export type Order = Omit<OrderRow, 'clients' | 'order_decisions' | 'photo_requests' | 'order_events'> & {
   request_id: number | null; fabric: string | null; qty: number | null;
   clients: { id: number; brand: string; client_members: Member[] } | null;
+  /** The request it was opened from, and what else the brand asked for there (question 05: services such as a tech pack). */
+  requests?: { code: string; also: string[] | null } | null;
   order_specs: { id: number; key: string; value: string; position: number }[];
   order_decisions: Decision[]; stage_photos: Photo[]; photo_requests: PhotoRequest[]; order_events: LogEntry[]; order_notifications: Note[];
 };
@@ -105,7 +109,7 @@ export const setStatus = (table: 'requests' | 'messages' | 'bookings', id: numbe
 export const orders = () => get<OrderRow[]>('orders?select=id,code,name,product,summary,qty,stage,status,due_on,created_at,client_id,clients(brand),'
   + 'order_decisions(id,stage,title,status),photo_requests(stage,answered_at),order_events(id,kind,decision_id)&order=created_at.desc');
 export async function order(id: number): Promise<Order | null> {
-  const rows = await get<Order[]>(`orders?id=eq.${id}&select=*,clients(id,brand,client_members(id,name,email,whatsapp,created_at)),order_specs(id,key,value,position),`
+  const rows = await get<Order[]>(`orders?id=eq.${id}&select=*,clients(id,brand,client_members(id,name,email,whatsapp,created_at)),requests(code,also),order_specs(id,key,value,position),`
     + 'order_decisions(*),stage_photos(id,stage,object_path,caption,created_at),photo_requests(id,stage,note,asked_label,created_at,answered_at),'
     + 'order_events(id,kind,side,actor_id,actor_label,stage,to_stage,decision_id,title,note,created_at),order_notifications(id,event,audience,channel,recipient,status,detail,created_at,delivered_at,read_at)');
   return rows[0] ?? null;

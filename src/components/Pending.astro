@@ -1,0 +1,14 @@
+---
+// A photo slot still waiting for Mazen's asset, marked with the asset's ID so the layout can be approved before
+// the photo exists. Only a preview build shows one (src/data/pending.ts); every other build leaves the slot out.
+interface Props {
+  /** The asset's ID in Mazen's asset request, e.g. SVC-BRAND-01. */
+  asset: string;
+  /** What the photo is: its shape and who makes it. */
+  spec: string;
+  class?: string;
+}
+
+const { asset, spec, class: cls } = Astro.props;
+---
+<div class:list={['ph', 'wait', cls]} role="img" aria-label={`Photo to come: ${asset}`}><span class="mono">Asset pending</span><b class="mono">{asset}</b><span class="mono">{spec}</span></div>

@@ -1,0 +1,44 @@
+---
+// Services (mock, simpler site, Dec 2026): one page for everything we do and everything we make. The three parts of
+// the mark, each with its photo and its services as rows that open the request form with that service picked
+// (?want=), then the six categories, what sets us apart, and one call to action.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import sprite from '../components/sprite.svg?raw';
+import { ARCS, MAKE, ROUTES, SERVICES, pad, sampleLine, serviceHref } from '../data/site';
+import { markArcPaths, minimark } from '../data/mark';
+
+const paths = markArcPaths(sprite);
+const PART_IDS = ['design', 'build', 'launch'];
+const parts = ARCS.map((a, p) => ({ a, p, id: PART_IDS[p], list: SERVICES.filter((s) => s.part === p) }));
+---
+<Base page="services">
+<PageHero crumb="Services" title="Services." wide lead="Everything a clothing brand needs, from the name to the ads. Take one service, or the whole circle." light="radial-gradient(40% 50% at 15% 25%,#C96832,transparent 70%),radial-gradient(45% 55% at 85% 85%,#243E8F,transparent 72%)">
+  <nav class="catnav svc-nav" aria-label="On this page">{parts.map(({ a, p, id }) => <a class="opt" href={`#${id}`}><b>{pad(p + 1)}</b>{a.n}</a>)}<a class="opt" href="#make"><b>{pad(4)}</b>What we make</a></nav>
+</PageHero>
+{parts.map(({ a, p, id, list }) => (
+  <section class="wrap svc-part" id={id} aria-labelledby={`${id}-h`}>
+    <div class="svc-head">
+      <Fragment set:html={minimark(paths, p)} />
+      <span class="n mono">{pad(p + 1)} / {pad(ARCS.length)}</span>
+      <h2 class="camp wide" id={`${id}-h`}>{a.n}</h2>
+      <p>{a.line}</p>
+      <Photo img={a.photo} sizes="(max-width: 1100px) calc(100vw - 38px), 380px" describe />
+    </div>
+    <ul class="svc-list">{list.map((s) => (
+      <li><a class="svc-row" id={`svc-${s.key}`} href={serviceHref(s)}><span class="t"><b class="camp">{s.n}</b><span>{s.get}</span></span><span class="go mono">{s.cta}<span class="arrow" aria-hidden="true">→</span></span></a></li>
+    ))}</ul>
+  </section>
+))}
+<section class="wrap svc-make" id="make" aria-labelledby="make-h">
+  <div class="sh"><h2 class="camp wide" id="make-h">What we make</h2><p>Denim first. Imported fabrics and trims.</p></div>
+  <div class="mcats snap" id="svcMake">{MAKE.map((m, i) => (
+    <article class="mcat" id={`cat-${m.id}`}><Photo img={`cat-${m.id}`} tone={m.tone} caption={[i === 0 ? 'Our speciality' : pad(i + 1)]} sizes="(max-width: 760px) 80vw, (max-width: 1100px) 45vw, 400px" describe /><div class="body"><h3 class="camp">{m.n}</h3><div class="mfacts"><span><Icon name="pieces" />{m.sub}</span><span><Icon name="clock" />{sampleLine(m.samp)}</span></div><p class="items">{m.items}</p><div class="mfoot"><a class="linkline" href={`${ROUTES.start}?product=${encodeURIComponent(m.product)}`}>Request a sample</a></div></div></article>
+  ))}</div><div class="dots" data-for="svcMake"></div>
+  <div class="three svc-why"><div><Icon name="denim" /><b>Denim speciality</b><span>Pattern to wash, from 150 pcs / colour.</span></div><div><Icon name="source" /><b>Imported fabrics + leather</b><span>Fabrics not sold in Cairo, and leather, at a competitive price.</span></div><div><Icon name="trims" /><b>Imported trims</b><span>Buttons, rivets, zips and labels from abroad.</span></div></div>
+</section>
+<CtaBand title="Not sure what you need?" text="Book a call. The first call is free, with no commitment."><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={ROUTES.start} class="btn btn-red" style="padding:16px 22px">Request a sample</a><a href={ROUTES.book} class="btn btn-line" style="padding:16px 22px">Book a call</a></div></CtaBand>
+</Base>

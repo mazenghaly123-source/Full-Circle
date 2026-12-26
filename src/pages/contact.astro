@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { EMAIL, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL } from '../data/site';
+import { EMAIL, FAQ, INSTAGRAM, INSTAGRAM_URL, PHONE, PHONE_URL, ROUTES, SITE, WHATSAPP, WHATSAPP_URL, pad } from '../data/site';
 import { PRIVACY } from '../data/backend';
 import { LIMITS, NOTICE } from '../../supabase/functions/_shared/forms';
 import { GOOGLE_BUSINESS_URL, real } from '../data/placeholders';
@@ -12,7 +12,7 @@ const map = real(GOOGLE_BUSINESS_URL);
 ---
 <Base page="contact">
 <PageHero crumb="Contact" title="Talk to us." lead="WhatsApp is the fastest way to reach us." light="radial-gradient(40% 50% at 85% 25%,#243E8F,transparent 70%)" wide />
-<section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(88px,10vw,150px)">
+<section class="wrap" style="padding-block:clamp(48px,6vw,88px) clamp(64px,8vw,120px)">
   <div class="cgrid">
     <div class="ccards">
       <div><span class="mono dim"><Icon name="video" />Book a call</span><span><a class="cv" href={ROUTES.book}><b>At the floor, by phone or online</b></a><a class="copy" href={ROUTES.book}>Pick <span aria-hidden="true">→</span></a></span></div>
@@ -22,7 +22,7 @@ const map = real(GOOGLE_BUSINESS_URL);
       <div><span class="mono dim"><Icon name="mail" />Email</span><span><a class="cv" href={`mailto:${EMAIL}`}><b id="cMail">{EMAIL}</b></a><button class="copy" data-copy="cMail">Copy</button></span></div>
       <div><span class="mono dim"><Icon name="pin" />Where</span>{map ? <span><b>{SITE.address.street}, Cairo / visits by appointment</b><a class="copy" href={map} target="_blank" rel="noopener">Map <span aria-hidden="true">↗</span></a></span> : <b>{SITE.address.street}, Cairo / visits by appointment</b>}</div>
       <div><span class="mono dim"><Icon name="clock" />Hours</span><b>Sunday – Thursday / 9:00 – 17:00</b></div>
-      <div><span class="mono dim"><Icon name="globe" />Markets</span><b>Gulf + Middle East / Turkey / China</b></div>
+      <div><span class="mono dim"><Icon name="globe" />Markets</span><b>Egypt / Gulf + Middle East / Turkey / China</b></div>
       <div><span class="mono dim"><Icon name="log" />Other</span><span style="color:var(--cotton)">Press, partnerships and careers: email us.</span></div>
     </div>
     <div>
@@ -42,6 +42,10 @@ const map = real(GOOGLE_BUSINESS_URL);
       <div id="cDone" hidden style="display:grid;gap:10px"><h2 class="camp" id="cDoneH" tabindex="-1" style="font-size:56px">Sent.</h2><p style="margin:0;color:var(--cotton)">We will reply on the contact you gave.</p><p class="book-alt" style="margin:0">Ready to start? <a href={ROUTES.start}>Request a sample</a> or <a href={ROUTES.book}>book a call</a>.</p></div>
     </div>
   </div>
+</section>
+<section class="wrap" id="faq" style="padding-bottom:clamp(88px,10vw,150px);scroll-margin-top:80px">
+  <div class="sh"><h2 class="camp wide">Questions</h2></div>
+  <div class="faq" id="faqList">{FAQ.map(([q, a], i) => <details><summary><span class="mono dim">{pad(i + 1)}</span><h3>{q}</h3><span class="plus"></span></summary><p class="ans">{a}</p></details>)}</div>
 </section>
 {/* this page's own feature, split out of the main script (see how-it-works.astro) */}
 <script>

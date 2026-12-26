@@ -7,7 +7,7 @@ import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, p
 import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
 import { REST, figurePaths } from '../src/data/garments';
-import { LANDINGS } from '../src/data/site';
+import { ARCS, LANDINGS, SERVICES, WA_HELLO } from '../src/data/site';
 
 // Software WebGL in headless Chromium needs seconds to draw the 3D hero mark and blocks the page
 // meanwhile, so tests that are not about it get the flat-mark fallback (three.js refuses to load).
@@ -452,6 +452,35 @@ test('how it works: the order goes full circle and the arcs close into the mark'
   await expect(page.locator('#yoReceipt')).not.toContainText('Ad creatives');
 });
 
+test('how it works on a phone: the ring shrinks into a slim strip, never over the steps', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'phones only');
+  await page.goto('/how-it-works');
+  const at = () => page.evaluate(() => {
+    const ring = document.getElementById('yoInst')!.getBoundingClientRect(), strip = document.querySelector('.yo-viz')!.getBoundingClientRect();
+    const first = document.querySelector('.yo-stations')!.firstElementChild!.getBoundingClientRect();
+    return { ring, strip, first: first.top, vh: innerHeight };
+  });
+  const top = await page.evaluate(() => document.getElementById('yo')!.getBoundingClientRect().top + scrollY);
+  // big under the strip as the section comes in, then smaller step by step as the first step comes up
+  const widths: number[] = [];
+  for (let y = top - 200; y <= top + 700; y += 25) {
+    await scrollToY(page, y);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const m = await at();
+    expect(m.ring.bottom).toBeLessThanOrEqual(Math.max(m.first, m.strip.bottom) + 1);
+    widths.push(m.ring.width);
+  }
+  expect(widths[0]).toBeGreaterThan(200);
+  expect(widths.every((w, i) => i === 0 || w <= widths[i - 1] + 0.5)).toBe(true);
+  // in its place: inside the strip, a quarter of the screen at most, beside the current step
+  const m = await at();
+  expect(m.strip.height).toBeLessThanOrEqual(m.vh * 0.25);
+  expect(m.ring.top).toBeGreaterThanOrEqual(m.strip.top);
+  expect(m.ring.bottom).toBeLessThanOrEqual(m.strip.bottom);
+  await expect(page.locator('#yoNow')).toBeVisible();
+  await expect(page.locator('#yoNow')).toContainText('Design');
+});
+
 test('how it works: the garment is the product picked, and it turns toward the pointer (a finger drags it)', async ({ page }, info) => {
   await page.goto('/how-it-works');
   const fig = page.locator('#yoFig'), outline = fig.locator('.pcB [data-d]').last();
@@ -534,12 +563,22 @@ test('request a sample: checks, counts picks, and confirms with a code', async (
   if (isPhone(info)) await expect(page.locator('#mbarGo')).toHaveText('Continue / 0 of 4 picked');
   await page.locator('#send').click();
   await expect(page.locator('#err')).toHaveText('Pick the brand stage and a product');
-  for (const [k, v] of [['path', 'Starting'], ['product', 'Denim'], ['qty', '60–150'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+  // denim starts at 150 per colour: a quantity of 60–150 picked first is dropped, and the option is off with a note
+  await clickStill(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' }));
+  await clickStill(page.locator('.q[data-k="product"] .opt', { hasText: 'Denim' }));
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toBeDisabled();
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#qtyWarn')).toHaveText('Denim starts at 150 pieces per colour.');
   await expect(page.locator('#qtyWarn')).toBeVisible();
+  await clickStill(page.locator('.q[data-k="product"] .opt', { hasText: 'Tees' }));
+  await expect(page.locator('.q[data-k="qty"] .opt', { hasText: '60–150' })).toBeEnabled();
+  await expect(page.locator('#qtyWarn')).toBeHidden();
+  for (const [k, v] of [['path', 'Starting'], ['product', 'Denim'], ['qty', '150–500'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
   await expect(page.locator('#meter i.on')).toHaveCount(4);
   if (isPhone(info)) await expect(page.locator('#mbarGo')).toHaveText('Add your details');
   await page.locator('#send').click();
-  await expect(page.locator('#err')).toHaveText('Add the brand name');
+  // the brand name is optional: what is missing is the contact
+  await expect(page.locator('#err')).toHaveText(ERRORS.contact);
   await page.locator('#fBrand').fill('Acme Studio');
   await page.locator('#fContact').fill('hello@acme.test');
   // clicked once still: a scroll after sending hides the phone bar
@@ -639,7 +678,8 @@ test('track: sign-in by code, order view and approval', async ({ page }) => {
   expect(calls.find((c) => c.fn === 'approve_decision')!.body).toEqual({ p_decision: 11 });
   await expect(page.locator('#oDecT')).toHaveText('Approved');
   // approving does not move the stage: staff do (docs/adr/0005)
-  await expect(page.locator('#oNum')).toHaveText('05');
+  await expect(page.locator('#oNum')).toHaveText('Build');
+  await expect(page.locator('#oSub')).toHaveText('Sample');
   await page.locator('.tabs2 [data-tab="log"]').click();
   await expect(page.locator('#oLog tr').first()).toContainText('Approve sample 03 / approved');
   await expect(page.locator('#oLog tr').first()).toContainText('You');
@@ -832,6 +872,35 @@ test('contact: copy, and the form checks before sending', async ({ page }) => {
   await expect(page.locator('#cForm')).toBeHidden();
 });
 
+test('phone bar: Book a call counts its own picks, and a form on the screen sends the bar aside', async ({ page }, info) => {
+  test.skip(!isPhone(info), 'the bar is the phone layout');
+  await mockCalendar(page);
+  const go = page.locator('#mbarGo'), bar = page.locator('#mbar');
+  await page.goto('/book-a-call');
+  // the first free day comes picked: how and the time are left
+  await expect(go).toHaveText('Book it / 1 of 3 picked');
+  await expect(bar).toHaveClass(/show/);
+  await go.click();
+  await expect(page.locator('#bookKinds')).toBeInViewport();
+  await page.locator('#bookKinds [data-kind="phone"] .cal-go').click();
+  await expect(go).toHaveText('Book it / 2 of 3 picked');
+  await page.locator('#bkTimes .opt').nth(1).click();
+  await expect(go).toHaveText('Add your details');
+  // the bar takes you to the details, then steps aside while they are on the screen
+  await go.click();
+  await expect(page.locator('#bName')).toBeFocused();
+  await expect(bar).not.toHaveClass(/show/);
+  // Contact and Track: the same for their forms
+  for (const [route, form] of [['/contact', '#cForm'], ['/track', '#tLogin']]) {
+    await page.goto(route);
+    await page.locator(form).scrollIntoViewIfNeeded();
+    await scrollBy(page, 10, 1);
+    await expect(bar).not.toHaveClass(/show/);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    await expect(bar).toHaveClass(/show/);
+  }
+});
+
 test('book a call: at the floor, by phone or online, from the Home hero, the header and Contact', async ({ page }, info) => {
   // the calendar is not linked yet: each kind books on WhatsApp
   await mockCalendar(page, { calendar: false });
@@ -842,10 +911,10 @@ test('book a call: at the floor, by phone or online, from the Home hero, the hea
   if (!isPhone(info)) await expect(page.locator('header a.book-link')).toHaveClass(/on/);
   const kinds = page.locator('#bookKinds a[data-book]');
   await expect(kinds).toHaveText(['Book a visit', 'Book a call', 'Book a meeting']);
-  for (const [i, ask] of [[0, 'a visit to the floor'], [1, 'a phone call'], [2, 'an online meeting']] as const) {
+  for (const [i, ask] of [[0, 'زيارة للمصنع'], [1, 'مكالمة تليفون'], [2, 'ميتينج أونلاين']] as const) {
     const href = (await kinds.nth(i).getAttribute('href'))!;
     expect(href.startsWith('https://wa.me/201011435406?text=')).toBe(true);
-    expect(decodeURIComponent(href.split('text=')[1])).toBe(`Hi Full Circle, I'd like to book ${ask} (30 minutes). My brand: `);
+    expect(decodeURIComponent(href.split('text=')[1])).toBe(`${WA_HELLO} وعايز أحجز ${ask} (نص ساعة). البراند: `);
     await expect(kinds.nth(i)).toHaveAttribute('target', '_blank');
   }
   await expect(page.locator('.book-how')).toHaveText('You pick the time with us on WhatsApp.');
@@ -902,8 +971,22 @@ test('book a call on the page: how, the day, a free time and the details go into
   await expect(page.locator('#bSentH')).toBeVisible();
   await expect(page.locator('#bSentLine')).toHaveText('Monday 16 November, 10:30, Cairo time. The invite is on its way to sara@kind.studio. We send the video link on WhatsApp before the call.');
   expect(postedData(sent[0])).toMatchObject({ kind: 'online', start: days[1].slots[3], name: 'Sara', phone: '0101 143 5406', email: 'Sara@Kind.Studio', brand: 'Kind', notice: BOOKING_NOTICE.version, turnstile: 'XXXX.DUMMY.TOKEN.XXXX' });
-  await expect(page.locator('#bSentWa')).toHaveAttribute('href', /wa\.me\/201011435406\?text=/);
+  // WhatsApp carries on in Arabic, with the booking ready to send
+  await expect(page.locator('#bSentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه حاجز ميتينج أونلاين: Monday 16 November, 10:30 (Kind).')}`);
   expect(errors).toEqual([]);
+});
+
+test('WhatsApp opens in Arabic, saying where the visitor came from and what about', async ({ page }) => {
+  const text = async (sel: string) => decodeURIComponent((await page.locator(sel).first().getAttribute('href'))!.split('text=')[1]);
+  await page.goto('/jeans-manufacturer-egypt');
+  expect(await text('#mbarWa')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  expect(await text('footer a[href^="https://wa.me/"]')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  expect(await text('#hdr .mfoot a[href^="https://wa.me/"]')).toBe(`${WA_HELLO} وعايز أعرف عن تصنيع الجينز.`);
+  // the phone bar stays from page to page: its message follows the page
+  await page.locator('footer a', { hasText: 'Contact' }).click();
+  await page.waitForURL('**/contact');
+  await expect(page.locator('#mbarWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent(`${WA_HELLO}.`)}`);
+  expect(await text('.cv[href^="https://wa.me/"]')).toBe(`${WA_HELLO}.`);
 });
 
 test('a time taken meanwhile is said so, and the free times come again without it', async ({ page }) => {
@@ -1156,7 +1239,7 @@ test('request and track: errors and a pending photo survive a trip to another pa
   // still on the order, and the photo is still on its way (staff answer it from the admin)
   await expect(page.locator('#tTitle')).toHaveText('FC-2418.');
   await expect(page.locator('#oPhoto')).toBeDisabled();
-  await expect(page.locator('#oLog tr').first()).toContainText('Photo requested / Sampling');
+  await expect(page.locator('#oLog tr').first()).toContainText('Photo requested / Build / Sample');
 });
 
 test('links back to the page you are on: from an anchor, and on Home, go to the top', async ({ page }, info) => {
@@ -1267,15 +1350,16 @@ test.describe('accessibility', () => {
     await clickStill(page.locator('#opts-path .opt', { hasText: 'Starting' }));
     await clickStill(page.locator('#opts-product .opt', { hasText: 'Tees' }));
     await clickStill(page.locator('#send'));
-    await expect(page.locator('#fBrand')).toBeFocused();
-    await expect(page.locator('#fBrand')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator('#fBrand')).toHaveAttribute('aria-describedby', 'err');
+    // the brand name is optional (5 Dec 2026): the field missing next is the contact
+    await expect(page.locator('#fContact')).toBeFocused();
+    await expect(page.locator('#fContact')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#fContact')).toHaveAttribute('aria-describedby', 'err');
+    await expect(page.locator('#fBrand')).not.toHaveAttribute('aria-invalid');
     await expect(page.locator('#opts-path')).not.toHaveAttribute('aria-describedby');
-    await page.locator('#fBrand').fill('Acme Studio');
     await page.locator('#fContact').fill('hello@acme.test');
     await clickStill(page.locator('#send'));
     await expect(page.locator('#sentH')).toBeFocused();
-    await expect(page.locator('#fBrand')).not.toHaveAttribute('aria-invalid');
+    await expect(page.locator('#fContact')).not.toHaveAttribute('aria-invalid');
   });
 
   test('contact: every missing field is marked, focus goes to the first, then to "Sent."', async ({ page }) => {
@@ -1398,7 +1482,7 @@ test.describe('approved changes', () => {
 
   test('every field has a visible label above it', async ({ page }) => {
     for (const [route, names] of [
-      ['/request-a-sample', ['Brand name', 'Email or WhatsApp', 'Notes (optional)']],
+      ['/request-a-sample', ['Brand name (optional)', 'Email or WhatsApp', 'Notes (optional)']],
       ['/contact', ['Your name', 'Email or WhatsApp', 'Message']],
       ['/track', ['Email or WhatsApp number']],
     ] as const) {
@@ -1453,11 +1537,15 @@ test.describe('approved changes', () => {
     await expect(page.locator('#oDecT')).not.toHaveClass(/\bneed\b/);
   });
 
-  test('search titles, and product photos described where no link names them', async ({ page }) => {
+  test('search titles, and every photo on Home described', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle('Full Circle / Clothing manufacturer in Cairo, Egypt');
     await expect(page.locator('.promise .ph img').first()).toHaveAttribute('alt', /black hoodie sample/);
-    await expect(page.locator('#makeGrid img').first()).toHaveAttribute('alt', '');
+    // the hero, Starting and Scaling, and the six categories (5 Dec 2026)
+    await expect(page.locator('.hero .bgimg img')).toHaveAttribute('alt', /FULL CIRCLE sign/);
+    for (const img of await page.locator('.who-card .bgimg img').all()) await expect(img).toHaveAttribute('alt', /cutting table/);
+    await expect(page.locator('#makeGrid img')).toHaveCount(6);
+    for (const img of await page.locator('#makeGrid img').all()) expect((await img.getAttribute('alt'))!.length).toBeGreaterThan(20);
     await page.goto('/what-we-make');
     await expect(page.locator('#cat-denim img')).toHaveAttribute('alt', /washed wide-leg jeans/);
   });
@@ -1483,7 +1571,10 @@ test.describe('approved changes', () => {
     const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
     expect(org).toMatchObject({ '@type': ['Organization', 'LocalBusiness'], name: 'Full Circle', url: 'https://fullcircle-co.com/', logo: 'https://fullcircle-co.com/logo.png', telephone: '+20226987277', address: { streetAddress: 'Gisr El Suez', addressLocality: 'Cairo', addressCountry: 'EG' } });
     expect(org.openingHoursSpecification[0]).toMatchObject({ dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '09:00', closes: '17:00' });
-    expect(org.hasOfferCatalog.itemListElement.map((o: any) => o.itemOffered.name)).toEqual(['Design', 'Build', 'Launch']);
+    // its services (5 Dec 2026): one catalog per part of the mark, each service an offer with its own address on /services
+    expect(org.hasOfferCatalog.itemListElement.map((c: any) => c.name)).toEqual(['Design', 'Build', 'Launch']);
+    expect(org.hasOfferCatalog.itemListElement.flatMap((c: any) => c.itemListElement.map((o: any) => o.itemOffered.name))).toEqual(SERVICES.map((s) => s.n));
+    expect(org.hasOfferCatalog.itemListElement[2].itemListElement[3].url).toBe('https://fullcircle-co.com/services#svc-store');
     // the FAQ, as the page shows it
     const faq = graph.find((n: any) => n['@type'] === 'FAQPage');
     const shown = await page.locator('#faqList details').evaluateAll((ds) => ds.map((d) => [d.querySelector('h3')!.textContent, d.querySelector('.ans')!.textContent]));
@@ -1507,7 +1598,7 @@ test.describe('approved changes', () => {
     await expect(page.locator('head link[rel=canonical]')).toHaveCount(0);
     // every page in the menu is in the sitemap; the admin is kept out of search
     const sitemap = await (await request.get('/sitemap.xml')).text();
-    for (const p of ['/', '/how-it-works', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
+    for (const p of ['/', '/how-it-works', '/services', '/what-we-make', '/about', '/request-a-sample', '/contact', '/book-a-call', '/privacy', ...LANDINGS.map((l) => l.path)]) expect(sitemap).toContain(`<loc>https://fullcircle-co.com${p}</loc>`);
     expect(sitemap).not.toContain('admin');
     // the portal's sign-in is kept out of search (9 Nov 2026), and out of the sitemap
     expect(sitemap).not.toContain('/track<');
@@ -1549,10 +1640,26 @@ test.describe('the search pages (9 Nov 2026)', () => {
 test.describe('the forms send to the backend', () => {
   /** Fills the request form: four picks, the brand and a contact. */
   async function fillRequest(page: Page, contact: string) {
-    for (const [k, v] of [['path', 'Scaling'], ['product', 'Denim'], ['qty', '60–150'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    for (const [k, v] of [['path', 'Scaling'], ['product', 'Denim'], ['qty', '150–500'], ['have', 'A sketch']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
     await page.locator('#fBrand').fill('Acme Studio');
     await page.locator('#fContact').fill(contact);
   }
+
+  test('request and booking: a brand with no name yet sends without one', async ({ page }) => {
+    const sent = await mockBackend(page);
+    await page.goto('/request-a-sample');
+    await expect(page.locator('label[for="fBrand"]')).toHaveText('Brand name (optional)');
+    await expect(page.locator('#fBrand')).toHaveAttribute('placeholder', 'No name yet? Leave it empty.');
+    for (const [k, v] of [['path', 'Starting'], ['product', 'Hoodies']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    await page.locator('#fContact').fill('hello@acme.test');
+    await clickStill(page.locator('#send'));
+    await expect(page.locator('#sentCode')).toHaveText('FC-2501');
+    expect(postedData(sent[0])).toMatchObject({ path: 'Starting', product: 'Hoodies', brand: '' });
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501.')}`);
+    await page.goto('/book-a-call');
+    await expect(page.locator('label[for="bBrand"]')).toHaveText('Brand name (optional)');
+    await expect(page.locator('#bBrand')).toHaveAttribute('placeholder', 'No name yet? Leave it empty.');
+  });
 
   test('request: the picks, contact, opt-in and source go to the function, its code shows, and WhatsApp opens with it', async ({ page }) => {
     const sent = await mockBackend(page);
@@ -1575,7 +1682,7 @@ test.describe('the forms send to the backend', () => {
     expect(sent).toHaveLength(1);
     const data = postedData(sent[0]);
     expect(data).toMatchObject({
-      path: 'Scaling', product: 'Denim', qty: '60–150', have: 'A sketch', brand: 'Acme Studio', contact: '0101 143 5406', note: 'Raw selvedge',
+      path: 'Scaling', product: 'Denim', qty: '150–500', have: 'A sketch', brand: 'Acme Studio', contact: '0101 143 5406', note: 'Raw selvedge',
       whatsappUpdates: true, notice: NOTICE.version, turnstile: 'XXXX.DUMMY.TOKEN.XXXX',
     });
     // where the visitor came from: here, straight to the form
@@ -1583,7 +1690,7 @@ test.describe('the forms send to the backend', () => {
     // once sent, the conversation carries on on WhatsApp, with the code ready to send
     await expect(page.locator('#sentWa')).toBeVisible();
     await expect(page.locator('#sentWa')).toHaveText('Continue on WhatsApp');
-    await expect(page.locator('#sentWa')).toHaveAttribute('href', 'https://wa.me/201011435406?text=Hi%20Full%20Circle%2C%20I%20just%20sent%20sample%20request%20FC-2501%20(Acme%20Studio).');
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501 (Acme Studio).')}`);
     await expect(page.locator('#sentWa')).toHaveAttribute('target', '_blank');
     await expect(page.locator('#sentBook')).toBeVisible();
     await expect(page.locator('#sentBook')).toHaveAttribute('href', '/book-a-call');
@@ -1682,7 +1789,7 @@ test.describe('the forms send to the backend', () => {
     await page.waitForURL((u) => u.pathname === '/request-a-sample');
     await expect(page.locator('#sentCode')).toHaveText('FC-2501');
     await expect(page.locator('.sent-box')).toBeVisible();
-    await expect(page.locator('#sentWa')).toHaveAttribute('href', 'https://wa.me/201011435406?text=Hi%20Full%20Circle%2C%20I%20just%20sent%20sample%20request%20FC-2501%20(Acme%20Studio).');
+    await expect(page.locator('#sentWa')).toHaveAttribute('href', `https://wa.me/201011435406?text=${encodeURIComponent('أهلاً Full Circle، لسه باعتلكم طلب عينة FC-2501 (Acme Studio).')}`);
   });
 
   test('contact: the message goes to the function, with a WhatsApp line for a number', async ({ page }) => {
@@ -1744,3 +1851,86 @@ test.describe('the forms send to the backend', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('the services (5 Dec 2026)', () => {
+  test('/services: every service on its part, with what you get, who it is for, its button and WhatsApp', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/services');
+    await expect(page.locator('h1')).toHaveText('Services.');
+    await expect(page.locator('.svc-part h2')).toHaveText(ARCS.map((a) => a.n));
+    for (const [p, id] of ['design', 'build', 'launch'].entries()) {
+      await expect(page.locator(`#${id} .svc h3`)).toHaveText(SERVICES.filter((s) => s.part === p).map((s) => s.n));
+    }
+    for (const s of SERVICES) {
+      const card = page.locator(`#svc-${s.key}`);
+      await expect(card.locator('.line')).toHaveText(s.get);
+      await expect(card.locator('.for')).toHaveText(`For${s.who}`);
+      await expect(card.locator('.btn-red')).toHaveText(s.cta);
+      await expect(card.locator('.btn-red')).toHaveAttribute('href', `/request-a-sample?want=${s.key}`);
+      // WhatsApp opens in Arabic, asking about this service
+      expect(decodeURIComponent((await card.locator('.btn-line').getAttribute('href'))!)).toBe(`https://wa.me/201011435406?text=${WA_HELLO} وعايز أعرف عن ${s.wa}.`);
+    }
+    // a photo still to come is never shown marked outside a preview build: the card goes without it
+    await expect(page.locator('.wait')).toHaveCount(0);
+    await expect(page.locator('.svc.bare')).toHaveCount(SERVICES.filter((s) => s.asset).length);
+    // the page in the header, and every service on the business's catalog for search engines
+    await expect(page.locator('.nav a[aria-current="page"]')).toHaveText('Services');
+    const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)['@graph'];
+    const catalog = graph.find((n: any) => n['@type'] === 'Service').hasOfferCatalog;
+    expect(catalog.itemListElement.map((c: any) => c.name)).toEqual(ARCS.map((a) => a.n));
+    expect(catalog.itemListElement.flatMap((c: any) => c.itemListElement.map((o: any) => o.itemOffered.name))).toEqual(SERVICES.map((s) => s.n));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('a service\'s button opens the request with what it picks, and it goes with the request', async ({ page }) => {
+    const sent = await mockBackend(page);
+    await page.goto('/services');
+    await clickStill(page.locator('#svc-brand .btn-red'));
+    await expect(page).toHaveURL(/\/request-a-sample\?want=brand$/);
+    await expect(page.locator('#opts-path .opt[aria-pressed="true"]')).toHaveText('Starting');
+    await expect(page.locator('#opts-also .opt[aria-pressed="true"]')).toHaveText(['Branding']);
+    await page.goto('/request-a-sample?want=design');
+    await expect(page.locator('#opts-have .opt[aria-pressed="true"]')).toHaveText('An idea');
+    await page.goto('/request-a-sample?want=production');
+    await expect(page.locator('#opts-path .opt[aria-pressed="true"]')).toHaveText('Scaling');
+    // the new options of question 05, sent as the form shows them
+    await page.goto('/request-a-sample?want=store');
+    await expect(page.locator('#opts-also .opt')).toHaveText(['Branding', 'Tech pack', 'Patterns', 'Product photos', 'Ad creatives', 'Online store (Shopify)']);
+    await clickStill(page.locator('#opts-also .opt', { hasText: 'Tech pack' }));
+    await expect(page.locator('#srows .srow').last()).toHaveText(/Also\s*Tech pack \+ Online store \(Shopify\)/);
+    for (const [k, v] of [['path', 'Starting'], ['product', 'Tees']]) await clickStill(page.locator(`.q[data-k="${k}"] .opt`, { hasText: v }));
+    await page.locator('#fContact').fill('hello@acme.test');
+    await clickStill(page.locator('#send'));
+    await expect(page.locator('#sentCode')).toHaveText('FC-2501');
+    expect(postedData(sent[0]).also).toEqual(['Tech pack', 'Online store (Shopify)']);
+    // an unknown service picks nothing
+    await page.goto('/services');
+    await page.goto('/request-a-sample?want=__proto__');
+    await expect(page.locator('#qs .opt[aria-pressed="true"]')).toHaveCount(0);
+  });
+
+  test('Home: under the two paths, every service on its part, each a link to its card', async ({ page }) => {
+    await page.goto('/');
+    const strip = page.locator('.svc-strip');
+    await expect(strip.locator('b')).toHaveText(ARCS.map((a) => a.n));
+    await expect(strip.locator('li a')).toHaveText(SERVICES.map((s) => s.n));
+    await expect(strip.locator('.linkline')).toHaveAttribute('href', '/services');
+    await expect(page.locator('#whoRow .who-card').first().locator('.btn-red')).toHaveText('Start a brand');
+    await strip.locator('li a', { hasText: 'Online store' }).click();
+    await expect(page).toHaveURL(/\/services#svc-store$/);
+    await expect(page.locator('#svc-store')).toBeInViewport();
+  });
+});
+
+test('About: the floor waits, hidden, until its real photos are in or a figure is filled (5 Dec 2026)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('/about');
+  // a build that is not a Cloudflare preview shows nothing that is still to come
+  await expect(page.locator('.floor')).toHaveCount(0);
+  await expect(page.locator('.wait, .figs-wait')).toHaveCount(0);
+  await expect(page.locator('.phero .bgimg img')).toHaveCount(0);
+  expect(await (await page.request.get('/about.md')).text()).not.toContain('The floor');
+  expect(errors).toEqual([]);
+});
+

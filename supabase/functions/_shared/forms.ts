@@ -14,9 +14,11 @@ export type RequestKey = (typeof REQUEST_QUESTIONS)[number]['k'];
 
 /**
  * Question 05 (Mazen, 8 Nov 2026): the rest of the circle, optional and any number of them. Branding is the
- * Design arc's brand identity; the photos and the ads are the Launch arc's. By request, no prices.
+ * Design arc's brand identity; the photos and the ads are the Launch arc's. By request, no prices. The tech pack,
+ * the patterns and an online store joined them with the services (5 Dec 2026), each one a service a brand can ask
+ * for on its own; they are in the circle's order.
  */
-export const REQUEST_ALSO = { label: '05 / Also want', hint: 'Optional, pick any', summary: 'Also', options: ['Branding', 'Product photos', 'Ad creatives'] } as const;
+export const REQUEST_ALSO = { label: '05 / Also want', hint: 'Optional, pick any', summary: 'Also', options: ['Branding', 'Tech pack', 'Patterns', 'Product photos', 'Ad creatives', 'Online store (Shopify)'] } as const;
 export type AlsoOption = (typeof REQUEST_ALSO.options)[number];
 
 /** Keeps the known extras, once each, in the form's order. */
@@ -38,10 +40,16 @@ export type OptionOf<K extends RequestKey> = Extract<(typeof REQUEST_QUESTIONS)[
 
 /**
  * The quantity is under the product's minimum: under 150 per colour for denim. The form offers nothing under 60
- * (Mazen, 27 Oct 2026); for denim at 60–150 it shows a quiet note, and the staff alert notes it.
+ * (Mazen, 27 Oct 2026) and turns 60–150 off for denim; the staff alert notes a request that still has both.
  */
 export const belowMinimum = (qty: string | null, product: string | null) =>
   qty === ('60–150' satisfies OptionOf<'qty'>) && product === ('Denim' satisfies OptionOf<'product'>);
+
+/**
+ * Denim starts at 150 pieces per colour (5 Dec 2026): with Denim picked, the form turns "60–150" off (belowMinimum) and
+ * says why in a quiet note. A request that still arrives with both (an old page) is taken, and the staff alert notes it.
+ */
+export const DENIM_NOTE = 'Denim starts at 150 pieces per colour.';
 
 /** A pick counts only if it is one of that question's own options. */
 export const isOption = (k: RequestKey, v: unknown): v is string =>
@@ -49,6 +57,13 @@ export const isOption = (k: RequestKey, v: unknown): v is string =>
 
 /** Longest text each field takes. */
 export const LIMITS = { brand: 200, name: 200, contact: 200, note: 4000, message: 4000 } as const;
+
+/**
+ * The brand name is optional on both forms (Mazen, 5 Dec 2026): a new brand may have no name yet. An empty one is
+ * stored as null, and staff see this in its place.
+ */
+export const NO_BRAND = 'No name yet';
+export const BRAND_FIELD = { label: 'Brand name (optional)', hint: 'No name yet? Leave it empty.' } as const;
 
 /** How someone can be reached: an email, or a WhatsApp number (null when its country cannot be told). */
 export type Contact = { channel: 'email'; email: string } | { channel: 'whatsapp'; whatsapp: string | null };
@@ -109,6 +124,7 @@ export type RequestData = {
   path: string; product: string; qty: string | null; have: string | null;
   /** question 05: what else the brand wants (absent from forms sent before it existed) */
   also?: string[];
+  /** empty when the brand has no name yet */
   brand: string; contact: string; note: string;
   /** the opt-in box under a WhatsApp number (absent when it was not shown) */
   whatsappUpdates?: boolean;
@@ -124,7 +140,7 @@ export type Problem = { error: string; field?: string };
 /** The error lines, the same on both sides. */
 export const ERRORS = {
   picks: 'Pick the brand stage and a product',
-  brand: 'Add the brand name',
+  brand: 'Keep the brand name under 200 characters',
   contact: 'Add an email or WhatsApp number',
   message: 'Fill in your name, contact and message',
   robot: 'We could not check that you are not a robot. Try again',
@@ -139,8 +155,9 @@ export function checkRequest(d: Partial<RequestData>): Checked<RequestData & { r
   if (!isOption('path', d.path) || !isOption('product', d.product)) return { ok: false, error: ERRORS.picks, field: 'picks' };
   if (d.qty != null && !isOption('qty', d.qty)) return { ok: false, error: ERRORS.picks, field: 'picks' };
   if (d.have != null && !isOption('have', d.have)) return { ok: false, error: ERRORS.picks, field: 'picks' };
+  // optional: empty when the brand has no name yet
   const brand = typeof d.brand === 'string' ? d.brand.trim() : '';
-  if (!brand || brand.length > LIMITS.brand) return { ok: false, error: ERRORS.brand, field: 'brand' };
+  if (brand.length > LIMITS.brand) return { ok: false, error: ERRORS.brand, field: 'brand' };
   const reach = typeof d.contact === 'string' ? readContact(d.contact) : null;
   if (!reach) return { ok: false, error: ERRORS.contact, field: 'contact' };
   const note = typeof d.note === 'string' ? d.note.trim().slice(0, LIMITS.note) : '';
