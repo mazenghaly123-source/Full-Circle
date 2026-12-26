@@ -4,7 +4,7 @@ import Photo from '../components/Photo.astro';
 import BgImg from '../components/BgImg.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
-import { PIECES, firstOf, flatSvg } from '../data/builder';
+import { PIECES, stillOf } from '../data/builder';
 import { useLang } from '../i18n';
 import sprite from '../components/sprite.svg?raw';
 import { ARC_PAD, MARK_ARCS, MARK_C, markArcPaths } from '../data/mark';
@@ -96,7 +96,7 @@ const HOME_PIECES = ['jeans', 'hoodie', 'tee', 'sweatpants', 'jacket'].map((k) =
 
 <section class="wrap dysband" id="h-design">
   <div class="dysband-t"><h2 class="camp wide">{t('Design your sample.')}</h2><p>{t('Pick a piece and build it from the fabric up: fit, fabric, colour, trims, your label. It goes to us as your request.')}</p><a href={to(ROUTES.design)} class="btn btn-line">{t('Design your sample')}</a></div>
-  <div class="dysband-pcs">{HOME_PIECES.map((p) => <a href={`${to(ROUTES.design)}?piece=${p.key}`}><svg viewBox="-10 -4 220 220" aria-hidden="true" set:html={flatSvg(p, firstOf(p), 'flat', { plain: true })}></svg><span class="camp">{t(p.n)}</span><span class="mono dim">{t(p.perColour ? 'From {n} / colour' : 'From {n} pcs', { n: p.min })}</span></a>)}</div>
+  <div class="dysband-pcs">{HOME_PIECES.map((p) => <a href={`${to(ROUTES.design)}?piece=${p.key}`}><img src={stillOf(p.key)} width="200" height="240" alt="" loading="lazy" decoding="async"><span class="camp">{t(p.n)}</span><span class="mono dim">{t(p.perColour ? 'From {n} / colour' : 'From {n} pcs', { n: p.min })}</span></a>)}</div>
 </section>
 
 <section class="wrap" id="h-make" style="padding-bottom:clamp(88px,10vw,150px)">

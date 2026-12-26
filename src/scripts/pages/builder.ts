@@ -1,20 +1,20 @@
-// Design your sample: one step at a time on the three parts of the circle. Each answer fills its part's arc; the
-// piece in the middle grows from a sketch to a flat with its measurements, to 3D in its fabric, to a launch photo.
-// At the end the circle closes and the spec sheet is ready: it goes with the sample request (core/design.ts keeps
-// it in this browser until then), to WhatsApp, or on paper. The options are in _shared/sample.ts, the drawings in
-// data/builder.ts, the 3D in builder-3d.ts, loaded the first time 3D is shown.
+// Design your sample: one step at a time on the three parts of the circle. Each answer fills its part's arc and
+// changes the piece in the middle: a real garment, photographed from every side (turntable.ts), dyed, trimmed and
+// branded as it is picked. At the end the circle closes and the spec sheet is ready: it goes with the sample request
+// (core/design.ts keeps it in this browser until then), to WhatsApp, or on paper. The options are in
+// _shared/sample.ts, and what each does to the piece in data/builder.ts.
 import { provide } from '../core/lifecycle';
 import { focusHeading, rm, vib } from '../core/util';
 import { t, to } from '../core/i18n';
 import { keepDesign, keptDesign } from '../core/design';
 import { ARCS, ROUTES, WA_HELLO, pad, ring, whatsappLink } from '../../data/site';
-import { PIECES, STEPS, STYLE_CLOSING, firstOf, flatSvg, hexOf, isLight, onBack, piecesHtml, plainSides, samplePiece, side, stepHead, weaveOf, type Picks, type View } from '../../data/builder';
+import { PIECES, STEPS, STYLE_CLOSING, clothOf, firstOf, hexOf, labelAt, photoOf, piecesHtml, placeAt, samplePiece, shownIn, stepHead, stillOf, type Picks } from '../../data/builder';
 import {
-  IMPORTED, PACKING, SAMPLE_LIMITS, SHIP_TO, isAsked, questionsOf, sampleLineOf, sampleMinOk, sampleRows, sampleTotal,
+  IMPORTED, OWN_COLOUR, PACKING, SAMPLE_LIMITS, SHIP_TO, isAsked, questionsOf, sampleLineOf, sampleMinOk, sampleRows, sampleTotal,
   type Question, type SamplePiece, type SampleSpec,
 } from '../../../supabase/functions/_shared/sample';
 import { REQUEST_ALSO, type AlsoOption } from '../../../supabase/functions/_shared/forms';
-import type { Look } from './builder-3d';
+import type { Turntable } from './turntable';
 
 /** A piece on the page: its answers, its colours in the order picked, and the quantities typed (the rest follow the minimum). */
 type Sel = { p: SamplePiece; picks: Picks; colours: string[]; qty: Record<string, number> };
@@ -24,7 +24,7 @@ const ALSO = REQUEST_ALSO.options.filter((o) => o !== 'Tech pack' && o !== 'Patt
 const GAP = 7;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const fresh = (p: SamplePiece): Sel => ({ p, picks: firstOf(p), colours: [p.colours.opts[0]], qty: {} });
+const fresh = (p: SamplePiece): Sel => ({ p, picks: firstOf(p), colours: [shownIn(p)], qty: {} });
 const qtyOf = (s: Sel, c: string) => s.qty[c] ?? (s.p.perColour ? s.p.min : Math.ceil(s.p.min / s.colours.length / 10) * 10);
 const specOf = (s: Sel): SampleSpec => ({ piece: s.p.n, picks: s.picks, colours: s.colours.map((n) => ({ n, qty: qtyOf(s, n) })) });
 /** A kept piece, back on the page: a question it has no answer for takes its first option again. */
@@ -44,12 +44,21 @@ function answer(s: Sel, k: string, v: string) {
 }
 
 const minText = (p: SamplePiece) => t(p.perColour ? '{n} per colour' : '{n} pieces', { n: p.min });
-const look = (s: Sel): Look => ({ key: s.p.key, picks: s.picks, front: side(s.p, s.picks), back: side(s.p, s.picks, true), plain: plainSides(s.p, s.picks), weave: weaveOf(s.p, s.picks.fabric), colour: hexOf(s.colours[0]), wash: s.p.colours.q === 'Wash' ? s.colours[0] : s.picks.finish ?? '', pants: !!s.picks.rise || ['sweatpants', 'shorts'].includes(s.p.key) });
+/** A design's cloth; the logo and the label go on from their own step. */
+const wear = (s: Sel, brand = true) => clothOf(s.p, s.picks, s.colours[0], brand);
 
-const opt = (k: string, v: string, on: boolean, extra = '') => `<button type="button" class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"><span class="tk"></span>${esc(t(v))}${extra}</button>`;
+const opt = (k: string, v: string, on: boolean, extra = '') => {
+  const photo = photoOf(k, v);
+  return `<button type="button" class="opt" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}">${photo ? `<img src="${photo}" width="120" height="120" alt="" loading="lazy" decoding="async">` : ''}<span class="tk"></span><span>${esc(t(v))}${extra}</span></button>`;
+};
 const group = (q: Question, now: string | string[] | undefined) => {
-  const id = `dq-${q.k}`, on = (v: string) => (Array.isArray(now) ? now.includes(v) : now === v);
-  return `<p class="dys-q mono" id="${id}">${esc(t(q.q))}</p><div class="opts" role="group" aria-labelledby="${id}">${q.opts.map((v) => opt(q.k, v, on(v), IMPORTED.includes(v) ? `<span class="imp">${esc(t('Imported'))}</span>` : '')).join('')}</div>`;
+  const id = `dq-${q.k}`, on = (v: string) => (Array.isArray(now) ? now.includes(v) : now === v), pics = q.opts.some((v) => photoOf(q.k, v));
+  return `<p class="dys-q mono" id="${id}">${esc(t(q.q))}</p><div class="opts${pics ? ' pics' : ''}" role="group" aria-labelledby="${id}">${q.opts.map((v) => opt(q.k, v, on(v), IMPORTED.includes(v) ? ` <span class="imp">${esc(t('Imported'))}</span>` : '')).join('')}</div>`;
+};
+/** A colour's chip: a denim's wash as its photo, a colour as itself. */
+const chip = (p: SamplePiece, c: string) => {
+  const photo = p.colours.q === 'Wash' ? photoOf('wash', c) : '';
+  return `<i style="${photo ? `background-image:url(${photo})` : `background:${c === OWN_COLOUR ? 'conic-gradient(#c5322b,#c96832,#5d5f45,#243e8f,#5a1f2a,#c5322b)' : hexOf(c)}`}"></i>`;
 };
 const ans = (html: string) => `<p class="dys-ans"><span class="rd"></span><span>${html}</span></p>`;
 const link = (href: string, words: string, blank = false) => `<a class="linkline" href="${href}"${blank ? ' target="_blank" rel="noopener"' : ''}>${esc(t(words))}</a>`;
@@ -60,7 +69,7 @@ const NOTES: Record<string, () => string> = {
   logo: () => esc(t('No logo yet? Pick Branding at the end, and we design it with you.')),
   fabric: () => `${esc(t('You see and touch the swatches before the sample.'))} ${link(to(ROUTES.fabrics), 'See the fabrics')}`,
   trims: () => esc(t('Trim cards come with the swatches. Imported trims too.')),
-  details: () => esc(t('Every detail is checked on the sample before bulk.')),
+  details: () => esc(t('The small details go on the spec sheet, and every one is checked on the sample before bulk.')),
   ship: () => esc(t('Made in Cairo, shipped to you wherever you sell.')),
   also: () => esc(t('By request. Pick any, or none.')),
 };
@@ -78,12 +87,12 @@ function stepHtml(i: number, s: Sel, o: Order, seen: boolean): string {
     case 'fabric': {
       const full = s.colours.length >= SAMPLE_LIMITS.colours;
       return head + groups[0]
-        + `<p class="dys-q mono" id="dq-colour">${esc(t(p.colours.q))} <span class="dim">/ ${esc(t('up to {n}', { n: SAMPLE_LIMITS.colours }))}</span></p><div class="dys-sw" role="group" aria-labelledby="dq-colour">${p.colours.opts.map((c) => { const on = s.colours.includes(c); return `<button type="button" class="sw" data-colour="${esc(c)}" aria-pressed="${on}"${full && !on ? ' disabled' : ''}><i style="background:${c === 'Your Pantone' ? 'conic-gradient(#c5322b,#c96832,#5d5f45,#243e8f,#5a1f2a,#c5322b)' : hexOf(c)}"></i><span>${esc(t(c))}</span></button>`; }).join('')}</div>`
+        + `<p class="dys-q mono" id="dq-colour">${esc(t(p.colours.q))} <span class="dim">/ ${esc(t('up to {n}', { n: SAMPLE_LIMITS.colours }))}</span></p><div class="dys-sw" role="group" aria-labelledby="dq-colour">${p.colours.opts.map((c) => { const on = s.colours.includes(c); return `<button type="button" class="sw" data-colour="${esc(c)}" aria-pressed="${on}"${full && !on ? ' disabled' : ''}>${chip(p, c)}<span>${esc(t(c))}</span></button>`; }).join('')}</div>`
         + groups.slice(1).join('') + note;
     }
     case 'qty': {
       const spec = specOf(s), ok = sampleMinOk(p, spec);
-      return head + `<div class="dys-qty">${s.colours.map((c) => `<div class="qrow"><i style="background:${hexOf(c)}"></i><span>${esc(t(c))}</span><div class="step" dir="ltr"><button type="button" data-qty="${esc(c)}" data-d="-10" aria-label="${esc(t('Ten fewer'))}">−</button><input inputmode="numeric" data-qin="${esc(c)}" value="${qtyOf(s, c)}" aria-label="${esc(t('Pieces in {c}', { c: t(c) }))}"><button type="button" data-qty="${esc(c)}" data-d="10" aria-label="${esc(t('Ten more'))}">+</button></div></div>`).join('')}
+      return head + `<div class="dys-qty">${s.colours.map((c) => `<div class="qrow">${chip(p, c)}<span>${esc(t(c))}</span><div class="step" dir="ltr"><button type="button" data-qty="${esc(c)}" data-d="-10" aria-label="${esc(t('Ten fewer'))}">−</button><input inputmode="numeric" data-qin="${esc(c)}" value="${qtyOf(s, c)}" aria-label="${esc(t('Pieces in {c}', { c: t(c) }))}"><button type="button" data-qty="${esc(c)}" data-d="10" aria-label="${esc(t('Ten more'))}">+</button></div></div>`).join('')}
         <div class="qtot"><span class="mono dim">${esc(t('Total'))}</span><b>${esc(t('{n} pcs', { n: sampleTotal(spec) }))}</b></div></div>`
         + `<p class="dys-min${ok ? '' : ' low'}" role="status">${ok ? esc(t('Meets the minimum: {min}.', { min: minText(p) })) : `${esc(t('The minimum here is {min}.', { min: minText(p) }))} ${link(to(ROUTES.book), 'Fewer? Book a call')}`}</p>`
         + groups.join('') + ans(`${esc(t('Sample'))}: ${esc(t(p.samp))}. ${esc(t('Bulk is made against the sample you approve.'))}`);
@@ -97,15 +106,16 @@ function stepHtml(i: number, s: Sel, o: Order, seen: boolean): string {
   }
 }
 
-/** A flat for the sheet, front or back, in the piece's first colour. */
-const sheetFlat = (s: Sel, back: boolean) => { const hex = hexOf(s.colours[0]); return `<svg viewBox="-14 -10 236 245" aria-hidden="true" class="${isLight(hex) ? 'lt' : ''}" style="--pc:${hex}">${flatSvg(s.p, s.picks, 'flat', { back, brand: true, t })}</svg>`; };
+/** A piece's photo on the sheet, front or back: the piece as it is, until its own is taken (photograph). */
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const sheetPhoto = (s: Sel, n: number, back: boolean) => `<img src="${back ? BLANK : stillOf(s.p.key, 'large')}" data-still="${n}" data-back="${back ? 1 : ''}" width="400" height="480" alt="${esc(t(back ? 'Your {piece}, from behind' : 'Your {piece}, from the front', { piece: t(s.p.n) }))}">`;
 
 function sheetHtml(list: Sel[], o: Order): string {
   const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }), many = list.length > 1;
   const rows = list.map((s, n) => {
     const spec = specOf(s), ok = sampleMinOk(s.p, spec);
     const dl: [string, string][] = [...sampleRows(spec, t), [t('Total'), `${t('{n} pcs', { n: sampleTotal(spec) })} (${ok ? t('meets the minimum') : t('the minimum is {min}', { min: minText(s.p) })})`], [t('Sample'), t(s.p.samp)]];
-    return `<article class="sh-pc"><div class="sh-fig"><span class="mono">${pad(n + 1)}</span>${sheetFlat(s, false)}${sheetFlat(s, true)}</div>
+    return `<article class="sh-pc"><div class="sh-fig"><span class="mono">${pad(n + 1)}</span>${sheetPhoto(s, n, false)}${sheetPhoto(s, n, true)}</div>
       <div><div class="sh-h"><h3 class="camp">${esc(t(s.p.n))}</h3><span class="sh-ed"><button type="button" class="linkline" data-edit="${n}">${esc(t('Change'))}</button>${many ? `<button type="button" class="linkline" data-del="${n}">${esc(t('Remove'))}</button>` : ''}</span></div>
       <dl>${dl.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div></article>`;
   }).join('');
@@ -123,8 +133,8 @@ export const builderFeature = provide('builder', {
   mount(signal) {
     const root = document.getElementById('dys');
     if (!root) return;
-    const stage = document.getElementById('dysStage')!, body = document.getElementById('dysBody')!, flatG = document.getElementById('dysFlatG')!;
-    const flatSvgEl = document.getElementById('dysFlat')!, cv = document.getElementById('dys3d') as HTMLCanvasElement;
+    const stage = document.getElementById('dysStage')!, body = document.getElementById('dysBody')!;
+    const cv = document.getElementById('dys3d') as HTMLCanvasElement, still = document.getElementById('dysStill') as HTMLImageElement;
     const next = document.getElementById('dysNext') as HTMLButtonElement, back = document.getElementById('dysBack') as HTMLButtonElement;
     const sheet = document.getElementById('dysSheet')!, card = document.getElementById('dysSheetCard')!;
     const o = { signal }, smooth: ScrollBehavior = rm ? 'auto' : 'smooth';
@@ -136,7 +146,7 @@ export const builderFeature = provide('builder', {
     const resumed = !!kept && !(want && !kept.order.pieces.some((x) => x.piece === want.n));
     const order: Order = resumed ? { pack: kept!.order.pack || PACKING.opts[0], ship: kept!.order.ship, also: kept!.also } : { pack: PACKING.opts[0], ship: [], also: [] };
     let cur = want ? Math.max(0, list.findIndex((s) => s.p === want)) : list.length - 1;
-    let step = resumed ? Math.min(kept!.step, STEPS.length - 1) : 0, done = resumed && kept!.done, view: View | null = null;
+    let step = resumed ? Math.min(kept!.step, STEPS.length - 1) : 0, done = resumed && kept!.done;
     /** Every step has been answered once: a change goes straight back to the sheet. */
     let seen = done;
     const s = () => list[cur];
@@ -144,23 +154,41 @@ export const builderFeature = provide('builder', {
     const lastStep = () => (seen ? STEPS.findIndex((x) => x.k === 'qty') : STEPS.length - 1);
     const keep = () => keepDesign({ order: { pieces: list.map(specOf), pack: order.pack, ship: order.ship }, also: order.also, step, done });
 
-    let three: Awaited<ReturnType<typeof import('./builder-3d').create3d>> | null = null, loading = false, failed = false;
-    const facing = () => !done && STEPS[step].k === 'logo' && onBack(s().p, s().picks);
-    const ensure3d = async () => {
-      if (three || loading || failed) return;
-      loading = true;
-      try {
-        const { create3d } = await import('./builder-3d'); if (signal.aborted) return;
-        // the drawing stays on the stage until the 3D is ready to take its place
-        three = await create3d(cv, () => stage.classList.add('has3d')); if (signal.aborted) { three.dispose(); return; }
-        dress();
-      } catch { failed = true; }
-      loading = false;
+    // ---- the piece ----
+    let table: Turntable | null = null, opening = false, worn = '';
+    /** The side the step is about: where the logo is while it is picked, the front for the rest. */
+    const facing = () => (!done && STEPS[step].k === 'logo' ? placeAt(s().picks.place) : placeAt());
+    const sides = () => root.querySelectorAll<HTMLButtonElement>('.dys-views button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'back') === !!table?.behind())));
+    /** Puts the design on the piece; another piece shows as its still photo until its own are here. */
+    const dress = async () => {
+      if (!table) return;
+      const p = s().p.key;
+      if (worn !== p) stage.classList.remove('has3d');
+      try { if (await table.show(wear(s(), step >= 2 || done || seen))) { worn = p; stage.classList.add('has3d'); } } catch { /* the still stays */ }
     };
-    const dress = () => { if (three) stage.classList.toggle('has3d', three.set(look(s()), facing())); };
-    signal.addEventListener('abort', () => three?.dispose(), { once: true });
+    const open = async () => {
+      if (opening || !cv.clientWidth) return;
+      opening = true;
+      try {
+        const { turntable } = await import('./turntable'); if (signal.aborted) return;
+        table = turntable(cv, { turned: sides }); table.resize(); table.turn(facing(), true); void dress();
+      } catch { /* no WebGL here: the still photo stays */ }
+    };
+    const size = new ResizeObserver(() => { table?.resize(); void open(); }); size.observe(cv);
+    signal.addEventListener('abort', () => { size.disconnect(); table?.dispose(); }, { once: true });
 
-    const shown = (): View => view ?? (done ? '3d' : STEPS[step].view);
+    /** Takes the sheet's photos, front and back, one after another. */
+    let taking = 0;
+    async function photograph() {
+      const run = ++taking, imgs = [...card.querySelectorAll<HTMLImageElement>('img[data-still]')], c = document.createElement('canvas');
+      c.width = 600; c.height = 720;
+      let own: Turntable | null = null;
+      try {
+        const { turntable } = await import('./turntable'); own = turntable(c);
+        for (const img of imgs) { if (run !== taking || signal.aborted) break; const src = await own.still(wear(list[+img.dataset.still!]), img.dataset.back ? 195 : 15); if (run === taking) img.src = src; }
+      } catch { /* the piece's own still stays */ }
+      own?.dispose();
+    }
 
     function drawRing() {
       const part = done ? 3 : STEPS[step].part;
@@ -179,15 +207,10 @@ export const builderFeature = provide('builder', {
     }
 
     function drawPiece() {
-      const v = shown(), c = s(), hex = hexOf(c.colours[0]);
-      stage.dataset.view = v;
-      root!.querySelectorAll<HTMLButtonElement>('.dys-views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-      const coloured = done || seen || step >= 3;
-      flatSvgEl.style.setProperty('--pc', coloured ? hex : ''); flatSvgEl.classList.toggle('lt', coloured && isLight(hex));
-      flatSvgEl.setAttribute('aria-label', t('Your {piece}, drawn', { piece: t(c.p.n) }));
-      flatG.innerHTML = flatSvg(c.p, c.picks, v === 'sketch' ? 'sketch' : 'flat', { back: facing(), brand: step >= 2 || done || seen, t });
-      root!.querySelectorAll<HTMLElement>('#dysPhoto figure').forEach((f) => f.classList.toggle('on', f.dataset.cat === c.p.cat));
-      if (v === '3d') { void ensure3d(); dress(); three?.resize(); }
+      const p = s().p, src = stillOf(p.key, 'large');
+      if (still.getAttribute('src') !== src) still.src = src;
+      still.alt = t('Your {piece}, from the front', { piece: t(p.n) });
+      void open(); void dress();
     }
 
     function drawStep() {
@@ -208,12 +231,12 @@ export const builderFeature = provide('builder', {
     const toSheet = () => { sheet.scrollIntoView({ behavior: smooth, block: 'start' }); document.getElementById('dysSheetH')?.focus({ preventScroll: true }); };
     function all() { drawRing(); drawPiece(); drawStep(); }
     function finish() {
-      done = seen = true; view = null; cur = list.length - 1;
-      sheet.hidden = false; card.innerHTML = sheetHtml(list, order); keep(); all();
+      done = seen = true; cur = list.length - 1;
+      sheet.hidden = false; card.innerHTML = sheetHtml(list, order); keep(); all(); table?.turn(facing()); void photograph();
     }
     const go = (i: number) => {
-      done = false; sheet.hidden = true; view = null;
-      step = Math.max(0, Math.min(STEPS.length - 1, i)); keep(); all();
+      done = false; sheet.hidden = true;
+      step = Math.max(0, Math.min(STEPS.length - 1, i)); keep(); all(); table?.turn(facing());
       // on a phone the piece stays at the top of the screen, and each step starts right under it
       if (matchMedia('(max-width: 900px)').matches) {
         const y = body.getBoundingClientRect().top, under = step === 0 ? 0 : stage.getBoundingClientRect().height;
@@ -228,7 +251,7 @@ export const builderFeature = provide('builder', {
     }, o);
     back.addEventListener('click', () => { go(done ? lastStep() : step - 1); }, o);
     root.querySelector('#dysRail')!.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('button[data-i]'); if (b) go(+b.dataset.i!); }, o);
-    root.querySelector('.dys-views')!.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('button[data-v]'); if (!b) return; view = b.dataset.v as View; drawPiece(); }, o);
+    root.querySelector('.dys-views')!.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('button[data-v]'); if (b) table?.turn(placeAt(b.dataset.v === 'back' ? 'Back' : '')); }, o);
 
     const toggle = <T extends string>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
     body.addEventListener('click', (e) => {
@@ -245,7 +268,11 @@ export const builderFeature = provide('builder', {
       else if (d.k === 'pack') order.pack = d.v!;
       else if (d.k === 'ship') order.ship = SHIP_TO.filter((x) => toggle(order.ship, d.v!).includes(x));
       else if (d.k === 'also') order.also = ALSO.filter((x) => toggle(order.also as string[], d.v!).includes(x));
-      else if (d.k) answer(c, d.k, d.v!);
+      else if (d.k) {
+        answer(c, d.k, d.v!);
+        // it turns to show what was just put on it
+        if (d.k === 'logo' || d.k === 'place') table?.turn(facing()); else if (d.k === 'label') table?.turn(labelAt(c.p));
+      }
       else return;
       vib(); keep(); drawStep(); drawPiece();
     }, o);
@@ -261,7 +288,7 @@ export const builderFeature = provide('builder', {
       else if (b.dataset.edit) { cur = +b.dataset.edit; go(1); toStage(); }
       else if (b.dataset.del) { list.splice(+b.dataset.del, 1); finish(); }
     }, o);
-    if (done) { sheet.hidden = false; card.innerHTML = sheetHtml(list, order); }
+    if (done) { sheet.hidden = false; card.innerHTML = sheetHtml(list, order); void photograph(); }
     all();
   },
 });

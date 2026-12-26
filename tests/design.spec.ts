@@ -20,7 +20,8 @@ async function buildHoodie(page: Page) {
   await pick(page, 'logo', 'Screen print'); await pick(page, 'place', 'Back');
   await next(page); await onStep(page, 'fabric');
   await pick(page, 'fabric', 'French terry');
-  await page.locator('[data-colour="Bone"]').click(); await page.locator('[data-colour="Black"]').click(); await page.locator('[data-colour="Navy"]').click();
+  // it opens in grey: two more go on, and the grey comes off
+  await page.locator('[data-colour="Bone"]').click(); await page.locator('[data-colour="Navy"]').click(); await page.locator('[data-colour="Grey"]').click();
   await next(page); await onStep(page, 'trims');
   await pick(page, 'cord', 'No cord');
   // with no cord there are no tips to pick
@@ -47,7 +48,7 @@ test('a piece built step by step becomes a spec sheet, and goes with the request
   await expect(page.locator('.sh-foot')).toContainText('Branded box');
   await expect(page.locator('.sh-foot')).toContainText('Egypt + Gulf');
   // front and back, side by side
-  await expect(page.locator('.sh-fig svg')).toHaveCount(2);
+  await expect(page.locator('.sh-fig img')).toHaveCount(2);
 
   // it is still there after leaving and coming back
   await page.reload();
@@ -91,7 +92,7 @@ test('a second piece shares the packing and the launch, and either can be change
   await expect(page.locator('.dys-min')).toContainText('The minimum here is 150 per colour.');
   await next(page); await onStep(page, 'done');
   await expect(page.locator('.sh-pc h3')).toHaveText(['Hoodie', 'Jeans']);
-  expect(await rowsOf(page, 1)).toMatchObject({ Wash: 'Raw × 140', Total: '140 pcs (the minimum is 150 per colour)' });
+  expect(await rowsOf(page, 1)).toMatchObject({ Wash: 'Stone wash × 140', Total: '140 pcs (the minimum is 150 per colour)' });
   await page.locator('[data-edit="0"]').click();
   await onStep(page, 'fit');
   await pick(page, 'fit', 'Boxy');
@@ -128,7 +129,6 @@ test('a link to a piece opens on it; on a phone the builder has the one red butt
   await pick(page, 'style', 'Bomber');
   await page.locator('#dysRail button[data-i="4"]').click();
   await expect(page.locator('#dysBody [data-k="closing"][aria-pressed="true"]')).toHaveText('Metal zip');
-  await expect(page.locator('#dysStage')).toHaveAttribute('data-view', '3d');
   if (isPhone(info)) await expect(page.locator('#mbar')).toBeHidden();
   // a pick keeps the keyboard's place
   await page.locator('#dysBody [data-k="closing"][data-v="Snaps"]').focus();
@@ -136,35 +136,73 @@ test('a link to a piece opens on it; on a phone the builder has the one red butt
   await expect(page.locator('#dysBody [data-k="closing"][data-v="Snaps"]')).toBeFocused();
 });
 
-test('the hoodies are sewn garments: one model for each fit, asked for when 3D needs it', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }); // one picture for each change: the tests draw without a graphics card
-  const errors = watchErrors(page), models: string[] = [];
-  page.on('request', (r) => { const m = r.url().match(/hoodie-(\w+)\.[\w-]+\.fcm$/); if (m) models.push(m[1]); });
+/** The photo on show, of the 24 taken round the piece. */
+const side = (page: Page) => page.locator('#dys3d').getAttribute('data-side').then(Number);
+const press = (page: Page, v: 'front' | 'back') => page.locator(`.dys-views button[data-v="${v}"]`).click();
+
+test('the piece is a photographed garment: it turns by its buttons, a drag and the arrow keys, and shows what was just put on it', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // it turns at once
+  const errors = watchErrors(page), spins = new Set<string>();
+  page.on('request', (r) => { const m = r.url().match(/\/studio\/\d+\/spin\/([\w-]+)\/\d\d\.webp$/); if (m) spins.add(m[1]); });
   await page.goto('/design-your-sample?piece=hoodie');
-  const stage = page.locator('#dysStage');
+  const stage = page.locator('#dysStage'), cv = page.locator('#dys3d');
+  // on a phone the piece shows from the second step
   await next(page); await onStep(page, 'fit');
-  await next(page); await onStep(page, 'logo');
-  expect(models).toEqual([]);
-  await next(page); await onStep(page, 'fabric');
   await expect(stage).toHaveClass(/has3d/, { timeout: 30_000 });
-  await expect(page.locator('#dysFlat')).toHaveCSS('opacity', '0');
-  expect(models).toEqual(['regular']);
-  // a cropped or a slim one is made from the regular; an oversized one has a model of its own
-  await page.locator('#dysRail button[data-i="1"]').click();
-  await page.locator('.dys-views button[data-v="3d"]').click();
-  await pick(page, 'fit', 'Cropped');
-  await pick(page, 'fit', 'Oversized');
-  await expect.poll(() => models).toEqual(['regular', 'oversized']);
-  await expect(stage).toHaveClass(/has3d/);
+  await expect(page.locator('#dysStill')).toHaveCSS('opacity', '0');
+  await expect.poll(() => side(page)).toBe(1);
+  await press(page, 'back');
+  await expect.poll(() => side(page)).toBe(13);
+  await expect(page.locator('.dys-views button[data-v="back"]')).toHaveAttribute('aria-pressed', 'true');
+  await press(page, 'front');
+  await expect.poll(() => side(page)).toBe(1);
+  // the arrow keys, a photo at a time
+  await cv.focus();
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => side(page)).toBe(3);
+  await press(page, 'front');
+  await expect.poll(() => side(page)).toBe(1);
+  // a drag: a mouse, or a finger sideways
+  const box = (await cv.boundingBox())!, y = box.y + box.height / 2, from = box.x + box.width * 0.35, to = box.x + box.width * 0.6;
+  if (isPhone(info)) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from, y }] });
+    for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from + ((to - from) * k) / 6, y }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else { await page.mouse.move(from, y); await page.mouse.down(); await page.mouse.move(to, y, { steps: 6 }); await page.mouse.up(); }
+  await expect.poll(() => side(page)).not.toBe(1);
+  // on the logo step it turns to where the logo goes, and to the neck for the label
+  await next(page); await onStep(page, 'logo');
+  await pick(page, 'place', 'Back');
+  await expect.poll(() => side(page)).toBe(13);
+  await pick(page, 'place', 'Sleeve');
+  await expect.poll(() => side(page)).toBe(4);
+  await pick(page, 'label', 'Leather patch');
+  await expect.poll(() => side(page)).toBe(0);
+  expect([...spins]).toEqual(['hoodie']);
   expect(errors).toEqual([]);
 });
 
-test('a hoodie whose model does not come is drawn instead', async ({ page }) => {
+test('another cut is another garment; a piece whose photos do not come stays as its still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.route('**/*.fcm', (r) => r.abort());
-  await page.goto('/design-your-sample?piece=ziphoodie');
-  for (const k of ['fit', 'logo', 'fabric']) { await next(page); await onStep(page, k); }
+  const asked: string[] = [];
+  await page.route(/\/spin\/jeans-flare\/\d\d\.webp$/, (r) => { asked.push(r.request().url()); return r.abort(); });
+  await page.goto('/design-your-sample?piece=jeans');
+  await next(page); await onStep(page, 'fit');
   await expect(page.locator('#dysStage')).toHaveClass(/has3d/, { timeout: 30_000 });
-  await pick(page, 'fabric', 'French terry');
+  const baggy = page.waitForRequest(/\/spin\/jeans-baggy\/01\.webp$/);
+  await pick(page, 'fit', 'Baggy');
+  await baggy;
+  await pick(page, 'fit', 'Flare');
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  // what was on show stays, and the step goes on
   await expect(page.locator('#dysStage')).toHaveClass(/has3d/);
+  await next(page); await onStep(page, 'logo');
+});
+
+test('with no 3D the piece is its own still photo, and the sheet has it', async ({ page }) => {
+  await buildHoodie(page);
+  await expect(page.locator('#dysStage')).not.toHaveClass(/has3d/);
+  await expect.poll(() => page.locator('#dysStill').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300);
+  await expect.poll(() => page.locator('.sh-fig img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(300);
 });

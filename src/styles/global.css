@@ -450,7 +450,7 @@ main section{scroll-margin-top:64px}
 .yo-st p.yo-big{color:var(--bone);font-size:clamp(19px,1.6vw,22px)}
 .yo-viz{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:84px}
 .yo-inst{position:relative;width:min(100%,600px,calc(100vh - 290px));aspect-ratio:256.86/262.3}
-.yo-mark{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.yo-mark{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1;pointer-events:none}
 .yo-mark .trk{fill:rgba(232,226,216,0.09)}
 .yo-mark .arc{fill:var(--bone)}
 .yo-mark .dot{fill:var(--red)}
@@ -460,7 +460,7 @@ main section{scroll-margin-top:64px}
 .yo-mark .tag text{font-family:var(--f-mono);font-size:6.4px;letter-spacing:0.9px;fill:var(--bone)}
 .yo-mark .you{transition:opacity 400ms}
 .yo-mark.done .you{opacity:0}
-.yo-center{position:absolute;left:50%;top:51%;width:46%;transform:translate(-50%,-50%);transition:opacity 500ms,transform 700ms var(--ease)}
+.yo-center{position:absolute;left:50%;top:50%;width:52%;transform:translate(-50%,-50%);transition:opacity 500ms,transform 700ms var(--ease)}
 .yo-inst.done .yo-center{opacity:0;transform:translate(-50%,-50%) scale(0.9)}
 .yo-fc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:8px;opacity:0;transition:opacity 600ms 200ms;pointer-events:none}
 .yo-fc b{font-family:var(--f-wide);font-weight:700;text-transform:uppercase;font-size:clamp(18px,2.4vw,30px);line-height:1.05;letter-spacing:0.01em}
@@ -476,32 +476,27 @@ main section{scroll-margin-top:64px}
 .yo-rail i.on{background:var(--bone)}.yo-rail i.cur{background:var(--red)}
 .yo-now{color:var(--dim);text-align:center;min-height:1.4em}
 .yo-now b{color:var(--bone);font-weight:500}
-.yo-gar{width:100%;height:auto;overflow:visible}
-.yo-gar .pc{fill:transparent;stroke:var(--bone);stroke-width:1.4;stroke-linejoin:round;transition:transform 900ms var(--ease),fill 600ms,stroke-dasharray 600ms,opacity 600ms;transform-box:fill-box;transform-origin:center}
-.yo-gar .detail{fill:none;stroke:var(--bone);stroke-width:1;opacity:0.8;transition:opacity 500ms}
-.yo-gar .stitch{fill:none;stroke:var(--bone);stroke-width:0.8;stroke-dasharray:3 3;opacity:0;transition:opacity 500ms}
-.yo-gar .anno,.yo-gar .meas,.yo-gar .ghost,.yo-gar .box,.yo-gar .stampg,.yo-gar .notch{opacity:0;transition:opacity 600ms var(--ease),transform 900ms var(--ease)}
-.yo-gar text{font-family:var(--f-mono);font-size:8.5px;letter-spacing:1px;fill:var(--cotton);text-transform:uppercase}
-.yo-gar .meas line{stroke:var(--red);stroke-width:0.9}
-.yo-gar .ghost path{fill:none;stroke:var(--line);stroke-width:1}
+.yo-piece{position:relative;aspect-ratio:5/6}
+.yo-piece>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 420ms var(--ease)}
+.yo-piece canvas,.yo-pattern{opacity:0}
+.yo-piece{transition:transform 700ms var(--ease)}
+/* packed in its box, and framed for its photo */
+.yo-piece:is([data-s="8"],[data-s="9"]){transform:scale(0.8)}
+.yo-piece.on .yo-still{opacity:0}
+.yo-piece.on canvas{opacity:1}
+.yo-piece[data-s="4"] .yo-pattern{opacity:1}
+.yo-piece[data-s="4"] :is(.yo-still,canvas){opacity:0}
+.yo-piece.locked :is(.yo-still,canvas){opacity:0.35}
+.yo-piece.on.locked .yo-still{opacity:0}
+.yo-gar{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.yo-gar>g{opacity:0;transition:opacity 600ms var(--ease),transform 900ms var(--ease)}
+.yo-gar text{font-family:var(--f-mono);font-size:9px;letter-spacing:1px;fill:var(--cotton);text-transform:uppercase;text-anchor:middle}
 .yo-gar .box rect{fill:none;stroke:var(--bone);stroke-width:1.4}
 .yo-gar .stampg{transform:scale(1.5) rotate(-10deg);transform-box:fill-box;transform-origin:center}
-.yo-gar .stampg rect{fill:none;stroke:var(--red);stroke-width:2}
-.yo-gar .stampg text{fill:var(--red);font-size:14px;font-weight:500;letter-spacing:3px}
-.yo-gar[data-s="1"] .pc{stroke-dasharray:3 6;opacity:0.85}.yo-gar[data-s="1"] .detail{opacity:0.25}
-.yo-gar[data-s="2"] .anno{opacity:1}
-.yo-gar[data-s="3"] .pc,.yo-gar[data-s="5"] .pc,.yo-gar[data-s="6"] .pc,.yo-gar[data-s="7"] .pc,.yo-gar[data-s="8"] .pc{fill:var(--fab)}
-.yo-gar[data-s="4"] .pc{stroke-dasharray:6 3}.yo-gar[data-s="4"] .notch{opacity:1}.yo-gar[data-s="4"] .detail{opacity:0}
-/*rtl:ignore*/.yo-gar[data-s="4"] .pcL{transform:translate(-30px,18px) rotate(-14deg)}
-/*rtl:ignore*/.yo-gar[data-s="4"] .pcR{transform:translate(30px,18px) rotate(14deg)}
-.yo-gar[data-s="4"] .pcC{transform:translate(0,-26px)}
-.yo-gar[data-s="4"] .pcB{transform:translate(0,10px)}
-.yo-gar[data-s="5"] .stitch,.yo-gar[data-s="6"] .stitch,.yo-gar[data-s="7"] .stitch,.yo-gar[data-s="8"] .stitch{opacity:0.7}
-.yo-gar.ok .stampg{opacity:1;transform:none}
-.yo-gar[data-s="6"].ok .ghost{opacity:1}
-.yo-gar[data-s="7"] .meas{opacity:1}
+.yo-gar .stampg rect{fill:rgba(17,17,15,0.6);stroke:var(--red);stroke-width:2}
+.yo-gar .stampg text{fill:var(--bone);font-size:14px;font-weight:500;letter-spacing:3px}
+.yo-gar.ok:not([data-s="9"]) .stampg{opacity:1;transform:none}
 .yo-gar[data-s="8"] .box{opacity:1}
-.yo-gar.locked .pc{opacity:0.35}
 .yo-paths{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .yo-pb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px;border:1px solid var(--line);min-height:170px;transition:background 240ms,color 240ms,border-color 240ms,transform 160ms}
 .yo-pb .camp{font-size:clamp(42px,4.2vw,60px)}
@@ -512,13 +507,9 @@ main section{scroll-margin-top:64px}
 .yo-pb:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .yo-sws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .yo-sw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px}
-.yo-sw i{display:block;aspect-ratio:1;border:1px solid var(--line);transition:border-color 160ms,transform 320ms var(--ease)}
-.yo-sw[aria-pressed="true"] i{border:2px solid var(--bone);transform:translateY(-4px)}
+.yo-sw img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);transition:border-color 160ms,transform 320ms var(--ease)}
+.yo-sw[aria-pressed="true"] img{border:2px solid var(--bone);transform:translateY(-4px)}
 .yo-sw:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.tx-denim{background:repeating-linear-gradient(45deg,rgba(232,226,216,.22) 0 1px,transparent 1px 5px),#24324f}
-.tx-fleece{background:radial-gradient(rgba(232,226,216,.28) 1px,transparent 1.4px) 0 0/6px 6px,#3a3a35}
-.tx-jersey{background:repeating-linear-gradient(0deg,rgba(17,17,15,.12) 0 1px,transparent 1px 3px),#cfc6b7}
-.tx-twill{background:repeating-linear-gradient(-60deg,rgba(17,17,15,.25) 0 1px,transparent 1px 4px),#6f705b}
 .yo-gate{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--red);font-size:15px}
 .yo-gate .d{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;animation:yopulse 1.4s ease-in-out infinite}
 @keyframes yopulse{50%{opacity:0.25}}
@@ -1175,7 +1166,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 /* line icons (src/data/icons.ts): the stroke follows the text, the accent is Signal Red */
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;overflow:visible}
 .ic .rd,.ic .fl{fill:var(--red);stroke:none}
-.ic .rl{stroke:var(--red);stroke-width:1.9}
+.ic .rl{stroke:var(--red)}
 /* Home */
 .facts .fi{flex-direction:row;align-items:center;gap:12px}
 .facts .fi b{font-size:clamp(20px,1.9vw,27px)}
@@ -1367,14 +1358,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .next-h h2{font-family:var(--f-wide);font-weight:700;font-size:clamp(22px,2.4vw,34px);line-height:1.08;letter-spacing:0.01em;margin:0}
 .next-h p{margin:0;color:var(--cotton);font-size:16px}
 .next-h+.next3{margin-top:22px}
-/* 29 Oct 2026 (Mazen): How it works' garment is the product picked (shirt, hoodie, tee, jeans, jacket), drawn as a
-   line figure with depth that turns toward the pointer (a sideways drag on phones). Creases inside the outline
-   are dim; one red trim each (a button, a label, a zip pull, the drawcords' tips) */
-.yo-inst{touch-action:pan-y}
-.yo-gar .cr{stroke:rgba(232,226,216,0.4);stroke-width:1}
-.yo-gar .acc{stroke:var(--red)}
-.yo-gar .anno path{fill:none;stroke:rgba(232,226,216,0.5);stroke-width:1}
-.yo-gar .meas path{fill:none;stroke:var(--red);stroke-width:0.9}
+.yo-inst canvas{touch-action:pan-y}
 /* 7 Nov 2026 (Mazen approved the mock): How it works on the three parts. The demo order walks Design, Build and
    Launch on the mark's own arcs (the rules above, under "How it works"); here the part headings, the brand kit,
    the imported swatches, the launch picks and the garment's brand label and photo frame */
@@ -1393,20 +1377,17 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .yo-kit.off{opacity:0.55}
 .yo-kit.off li{border-style:dashed}
 .yo-sw{position:relative}
-.yo-sw i{border-radius:var(--r-m)}
+.yo-sw img{border-radius:var(--r-m)}
 .yo-sw .imp{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:4px;background:rgba(17,17,15,0.82);font-family:var(--f-mono);font-size:9px;letter-spacing:0.12em;text-transform:uppercase}
 .yo-sw .imp::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red)}
 .opt .tk{width:14px;height:14px;border:1px solid currentColor;border-radius:4px;display:inline-grid;place-items:center;margin-right:8px;vertical-align:-2px}
 .opt[aria-pressed="true"] .tk::after{content:"";width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
 .yo-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.yo-gar .brand,.yo-gar .frame{opacity:0;transition:opacity 600ms var(--ease)}
 .yo-gar .brand rect{fill:var(--bg);stroke:var(--bone);stroke-width:1}
-.yo-gar .brand text{font-size:7px;fill:var(--bone)}
+.yo-gar .brand text{font-size:8.5px;fill:var(--bone)}
 .yo-gar .frame path{fill:none;stroke:var(--bone);stroke-width:1.6}
 .yo-gar .frame circle{fill:var(--red)}
 .yo-gar.branded .brand,.yo-gar[data-s="9"] .frame{opacity:1}
-.yo-gar[data-s="9"] .pc{fill:var(--fab)}
-.yo-gar[data-s="9"] .stitch{opacity:0.7}
 .enter .etop{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .enter .etop .minimark{width:44px;height:44px}
 @media (max-width:900px){.yo-part{padding-top:56px}}
@@ -1686,49 +1667,22 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dys-ring .dot{fill:var(--red);transition:cx 600ms var(--ease),cy 600ms var(--ease)}
 .dys-stage.done .dys-ring .dot{opacity:0}
 .dys-fig{grid-area:1/1;width:100%;max-width:540px;aspect-ratio:1;position:relative;display:grid;place-items:center}
-.dys-flat,.dys-3d,.dys-photo{position:absolute;inset:11%;width:78%;height:78%;transition:opacity 300ms var(--ease)}
-.dys-3d{inset:6%;width:88%;height:88%;cursor:grab;opacity:0;pointer-events:none}
+.dys-still,.dys-3d{position:absolute;inset:7%;width:86%;height:86%;transition:opacity 260ms var(--ease)}
+.dys-still{object-fit:contain}
+.dys-fig::before{content:"";position:absolute;inset:4%;border-radius:50%;background:radial-gradient(closest-side,rgba(232,226,216,.13),rgba(232,226,216,.05) 55%,transparent)}
+.dys-3d{cursor:grab;opacity:0;touch-action:pan-y;border-radius:var(--r-l)}
 .dys-3d:active{cursor:grabbing}
-.dys-photo{opacity:0;pointer-events:none;inset:18%;width:64%;height:64%;border-radius:var(--r-l);overflow:hidden;background:var(--charcoal)}
-.dys-photo figure{margin:0;position:absolute;inset:0;opacity:0;transition:opacity 300ms}
-.dys-photo figure.on{opacity:1}
-.dys-photo figure .ph,.dys-photo figure picture,.dys-photo figure img{width:100%;height:100%;object-fit:cover;display:block}
-.dys-photo>.mono{position:absolute;left:12px;bottom:10px;font-size:10.5px;color:var(--bone);background:rgba(17,17,15,.6);padding:4px 8px;border-radius:var(--r-s)}
-/* in 3D the drawing stays until the 3D is ready to take its place */
-.dys-stage.has3d[data-view="3d"] .dys-flat,.dys-stage[data-view="photo"] .dys-flat{opacity:0}
-.dys-stage.has3d[data-view="3d"] .dys-3d{opacity:1;pointer-events:auto}
-.dys-stage[data-view="photo"] .dys-photo{opacity:1;pointer-events:auto}
+.dys-3d:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+.dys-stage.has3d .dys-still{opacity:0}
+.dys-stage.has3d .dys-3d{opacity:1}
 .dys-done{position:absolute;left:50%;bottom:12.5%;line-height:1;transform:translateX(-50%);font-family:var(--f-wide);font-weight:700;font-size:clamp(14px,1.6vw,20px);letter-spacing:.02em;opacity:0;transition:opacity 400ms;white-space:nowrap}
 .dys-stage.done .dys-done{opacity:1}
 .dys-views{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .dys-views button{all:unset;cursor:pointer;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border:1px solid var(--line);border-radius:var(--r-m);color:var(--cotton);min-height:20px}
 .dys-views button[aria-pressed="true"]{background:var(--bone);color:var(--bg);border-color:var(--bone)}
 .dys-views button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.dys-note{margin:0;font-size:11px;color:var(--dim);text-align:center;display:none}
-.dys-stage[data-view="3d"] .dys-note{display:block}
+.dys-note{margin:0;font-size:11px;color:var(--dim);text-align:center}
 /* the flat: --ink is what is drawn on the piece, dark on a light colour (.lt) */
-.dys-flat,.sh-fig svg,.dys-pc svg{--ink:rgba(232,226,216,.6);--ink-full:var(--bone)}
-.dys-flat.lt,.sh-fig svg.lt{--ink:rgba(17,17,15,.55);--ink-full:#1d1d1b}
-.dys-flat .fo,.sh-fig .fo{fill:var(--pc,#292925);stroke:var(--bone);stroke-width:1.3;stroke-linejoin:round;transition:fill 400ms}
-.dys-flat .fo.sk{fill:none;stroke:var(--dim);stroke-dasharray:3 3}
-.dys-flat .fl,.sh-fig .fl,.dys-pc .fl{fill:none;stroke:var(--ink);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
-.dys-flat .fl.stitch,.sh-fig .fl.stitch{stroke-dasharray:2 2;stroke-width:.7}
-.dys-flat .fl.fill,.sh-fig .fl.fill{fill:rgba(0,0,0,.22)}
-.dys-flat .fl.open,.sh-fig .fl.open{fill:rgba(0,0,0,.55)}
-.dys-flat .fl.rib,.sh-fig .fl.rib{fill:var(--ink);fill-opacity:.22}
-.dys-flat .fl.rib2,.sh-fig .fl.rib2{fill:var(--ink-full);fill-opacity:.85}
-.dys-flat .fl.cord,.sh-fig .fl.cord{stroke:var(--ink-full);stroke-width:1.6}
-.dys-flat .fl.zip,.sh-fig .fl.zip{stroke-dasharray:1.4 .9;stroke-linecap:butt}
-.dys-flat .fl.fray,.sh-fig .fl.fray{stroke:var(--ink-full);stroke-width:.7}
-.dys-flat .fl.sk,.dys-pc .fl{stroke:rgba(232,226,216,.4)}
-.dys-flat .fl.sk{fill:none}
-.fd.eyelet{fill:none;stroke:var(--ink-full);stroke-width:.8}
-.fd.cord{fill:var(--ink-full)}
-.fm{stroke:var(--red);stroke-width:1;fill:none}
-.ft{fill:var(--bone);font:7px var(--f-mono);text-anchor:middle;letter-spacing:.04em;paint-order:stroke;stroke:var(--bg);stroke-width:2.6px;stroke-linejoin:round}
-.flab rect{fill:var(--bone);stroke:var(--bg);stroke-width:.4}
-.flogo rect{fill:none;stroke:var(--ink-full);stroke-width:.7}
-.flogo text{fill:var(--ink-full);font-family:var(--f-wide);font-weight:700;text-anchor:middle}
 /* the steps */
 .dys-panel{display:grid;gap:18px}
 .dys-rail{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:3fr 4fr 2fr;gap:10px}
@@ -1752,16 +1706,26 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dys-body .opts{gap:8px}
 .dys-body .opt{border-radius:var(--r-m);display:inline-flex;align-items:center;gap:0;min-height:44px}
 .dys-body .opt .imp{font:500 9.5px var(--f-mono);letter-spacing:.1em;margin-inline-start:8px;padding:3px 5px;border-radius:4px;border:1px solid currentColor;opacity:.85}
+/* an option with a photo of its own: the photo on top, its name under it */
+.dys-body .opts.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px}
+.dys-body .opts.pics .opt{position:relative;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-content:start;text-align:center;gap:0;padding:0 0 10px;overflow:hidden;font-size:12px;letter-spacing:.02em;line-height:1.25}
+.dys-body .opts.pics .opt img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:9px}
+.dys-body .opts.pics .opt:not(:has(img)){grid-template-rows:1fr;align-content:center;align-items:center;padding:10px}
+.dys-body .opts.pics .opt .tk{display:none}
+.dys-body .opts.pics .opt>span:last-child{padding-inline:4px;overflow-wrap:anywhere}
+/* a logo is wider than it is tall: its photo is shown whole */
+.dys-body .opts.pics:has([data-k="logo"]){grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.dys-body .opts.pics [data-k="logo"] img{aspect-ratio:3/2}
+.dys-body .opts.pics .opt .imp{display:block;width:fit-content;margin:5px auto 0}
+.dys-body .opts.pics .opt[aria-pressed="true"]{outline:2px solid var(--bone);outline-offset:-2px}
 .dys-pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
 .dys-pc{all:unset;cursor:pointer;display:grid;gap:4px;justify-items:center;text-align:center;padding:12px 8px;border:1px solid var(--line);border-radius:var(--r-l);transition:border-color 200ms,background 200ms}
-.dys-pc svg{width:100%;max-width:96px;aspect-ratio:1}
-.dys-pc .fo{fill:none;stroke:var(--cotton);stroke-width:2;stroke-linejoin:round}
-.dys-pc .fd,.dys-pc .fl.open,.dys-pc .fl.stitch{display:none}
+.dys-pc img{width:100%;max-width:112px;height:auto;aspect-ratio:5/6;object-fit:contain;transition:transform 320ms var(--ease)}
+.dys-pc:hover img{transform:translateY(-3px)}
 .dys-pc b{font-family:var(--f-camp);font-size:20px;text-transform:uppercase;letter-spacing:.02em}
 .dys-pc .mono{font-size:10.5px}
 .dys-pc:hover{border-color:var(--bone)}
 .dys-pc[aria-pressed="true"]{border-color:var(--bone);background:rgba(232,226,216,.06)}
-.dys-pc[aria-pressed="true"] .fo{stroke:var(--bone)}
 .dys-pc:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .dys-other{border-style:dashed;align-content:center}
 .dys-other .plus{position:relative;width:34px;height:34px;margin-block:18px}
@@ -1769,7 +1733,8 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dys-other .plus::after{transform:rotate(90deg)}
 .dys-sw{display:flex;flex-wrap:wrap;gap:8px}
 .dys-sw .sw{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:6px;padding-inline-end:12px;border:1px solid var(--line);border-radius:var(--r-m);font-size:14px;min-height:32px}
-.dys-sw .sw i{width:28px;height:28px;border-radius:var(--r-s);border:1px solid rgba(232,226,216,.2)}
+.dys-sw .sw i,.dys-qty .qrow i{background-size:cover;background-position:center}
+.dys-sw .sw i{width:34px;height:34px;border-radius:var(--r-s);border:1px solid rgba(232,226,216,.2)}
 .dys-sw .sw[aria-pressed="true"]{border-color:var(--bone);background:rgba(232,226,216,.08)}
 .dys-sw .sw:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .dys-sw .sw:disabled{opacity:.4;cursor:default}
@@ -1805,9 +1770,9 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .sheet h2{font-family:var(--f-wide);font-size:clamp(30px,4vw,56px);margin:0;line-height:1}
 .sh-lead{margin:-8px 0 0;color:var(--cotton)}
 .sh-pc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);align-items:start;gap:clamp(16px,3vw,40px);padding-top:20px;border-top:1px solid var(--faint)}
-.sh-fig{position:relative;background:var(--bg);border-radius:var(--r-m);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));place-items:center;padding:34px 6px 14px}
+.sh-fig{position:relative;background:var(--bg);border-radius:var(--r-m);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));place-items:center;padding:34px 10px 16px}
 .sh-fig>.mono{position:absolute;top:10px;inset-inline-start:12px;font-size:11px;color:var(--dim)}
-.sh-fig svg{width:100%;height:auto;display:block}
+.sh-fig img{width:100%;height:auto;aspect-ratio:5/6;object-fit:contain;display:block}
 .sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}
 .sh-pc h3{font-size:30px;text-transform:uppercase;margin:0}
 .sh-ed{display:flex;gap:16px}
@@ -1818,6 +1783,13 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .sh-foot{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:16px;border-top:1px solid var(--faint)}
 .sh-act{display:flex;flex-wrap:wrap;gap:10px}
 .sh-note{margin:0;font-size:15px;color:var(--cotton)}
+/* who made the 3D garments: small, and closed until asked for */
+.dys-credits{margin-top:clamp(40px,5vw,72px);font-size:13px;color:var(--dim)}
+.dys-credits summary{cursor:pointer;width:fit-content;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding-block:14px}
+.dys-credits summary:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
+.dys-credits p{margin:0;max-width:96ch;line-height:1.7}
+.dys-credits a{color:var(--cotton);border-bottom:1px solid var(--line)}
+.dys-credits a:hover{color:var(--bone);border-color:var(--bone)}
 @media (max-width:900px){
   .dys-grid{grid-template-columns:minmax(0,1fr)}
   .dys-stage{position:sticky;top:0;z-index:3;padding:8px 10px 10px;border-radius:0 0 var(--r-l) var(--r-l);border-top:0;margin-inline:calc(var(--gut) * -1);gap:8px;box-shadow:0 12px 24px rgba(17,17,15,.6)}
@@ -1839,16 +1811,15 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
   .sh-foot{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){.sh-pc dl{grid-template-columns:minmax(0,1fr)}.dys-pieces{grid-template-columns:repeat(3,minmax(0,1fr))}.dys-pc b{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.dys-ring .arc,.dys-ring .dot,.dys-flat,.dys-3d,.dys-photo{transition:none}}
+@media (prefers-reduced-motion:reduce){.dys-ring .arc,.dys-ring .dot,.dys-still,.dys-3d,.dys-pc img{transition:none}}
 /* the sheet on paper (Save as PDF): the sheet alone, dark ink on white */
 @media print{
+  html:has(body[data-page="design"]){background:#fff!important}
   body[data-page="design"]>:not(main),body[data-page="design"] .dys>:not(.dys-sheet),body[data-page="design"] .sh-act,body[data-page="design"] .sh-note,body[data-page="design"] .sh-ed{display:none!important}
   body[data-page="design"],body[data-page="design"] main,body[data-page="design"] .dys,body[data-page="design"] .sheet{background:#fff!important;color:#11110f!important;padding:0!important;border:0;overflow:visible}
   body[data-page="design"] .dys-sheet{margin:0}
   body[data-page="design"] .sheet *{color:#11110f!important}
   body[data-page="design"] .sh-fig{background:#fff;border:1px solid #cfcabf}
-  body[data-page="design"] .sh-fig .fo{stroke:#11110f}
-  body[data-page="design"] .sh-fig .ft{fill:#11110f;stroke:#fff}
   body[data-page="design"] .sh-pc{grid-template-columns:minmax(0,300px) minmax(0,1fr);break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body[data-page="design"] .sh-pc,body[data-page="design"] .sh-foot,body[data-page="design"] .sh-pc dl div{border-color:#cfcabf}
 }
@@ -1861,10 +1832,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dysband-pcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .dysband-pcs a{display:grid;gap:4px;justify-items:center;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:var(--r-l);transition:border-color 200ms,transform 200ms var(--ease)}
 .dysband-pcs a:hover{border-color:var(--bone);transform:translateY(-3px)}
-.dysband-pcs svg{width:100%;aspect-ratio:1}
-.dysband-pcs .fo{fill:none;stroke:var(--cotton);stroke-width:1.8;stroke-linejoin:round}
-.dysband-pcs .fl{fill:none;stroke:rgba(232,226,216,.4);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
-.dysband-pcs .fd,.dysband-pcs .fl.open,.dysband-pcs .fl.stitch{display:none}
+.dysband-pcs img{width:100%;height:auto;aspect-ratio:5/6;object-fit:contain}
 .dysband-pcs .camp{font-size:19px;text-transform:uppercase}
 .dysband-pcs .mono{font-size:10px}
 .proof{display:block}
@@ -1925,7 +1893,6 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .fab-sw img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 700ms var(--ease)}
 .fab-c:hover .fab-sw img{transform:scale(1.12)}
 .fab-sw .ph{position:absolute;inset:0;border:0;border-radius:0}
-.lib-row .ph.sq{aspect-ratio:1}
 .fab-sw .imp{position:absolute;top:12px;inset-inline-start:12px;padding:5px 9px;border-radius:var(--r-s);background:rgba(17,17,15,.78);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
 .fab-b{display:grid;gap:10px;align-content:start;justify-items:start;padding:clamp(14px,1.6vw,22px)}
 .fab-b h3{font-size:clamp(25px,2vw,32px);line-height:.95;margin:0}
@@ -1935,21 +1902,20 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .fab-b .mfacts .ic{flex:none;width:18px;height:18px}
 .lib-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 12px}
 .lib-row li{display:grid;gap:10px;align-content:start}
-.lib-row :is(svg,img){display:block;width:100%;height:auto;border-radius:var(--r-l);border:1px solid var(--faint)}
+.lib-row .ph{aspect-ratio:1;border:1px solid var(--faint);border-radius:var(--r-l);overflow:hidden}
+.lib-row .ph img{transition:transform 700ms var(--ease)}
+.lib-row li:hover .ph img{transform:scale(1.06)}
 .lib-row b{font-weight:500;font-size:15px}
 .lib-trims{display:grid;gap:clamp(34px,4vw,56px)}
 .lib-trims h3{margin:0 0 16px;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:500}
 .lib-row.bt{grid-template-columns:repeat(8,minmax(0,1fr))}
-.lib-row.bt svg{border:0;border-radius:0}
+.lib-row.bt .ph{border-radius:50%}
 .lib-row.bt b{text-align:center;font-size:14px}
-.lib-row.zp svg,.lib-row.lb svg{background:var(--raise)}
+.lib-row.zp .ph{aspect-ratio:4/5}
+.lib-row.lg .ph{aspect-ratio:3/2}
 .lib-row.zp{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .lib-row.lb{grid-template-columns:repeat(7,minmax(0,1fr))}
 .lib-row.lg{grid-template-columns:repeat(4,minmax(0,1fr))}
-.bt-t{font:600 9.4px var(--f-sans);letter-spacing:.17em}
-.lb-t{font-family:var(--f-wide);font-weight:700;text-anchor:middle}
-.lb-s{font:500 5.6px var(--f-mono);letter-spacing:.06em;text-anchor:middle}
-.lg-t{font-family:var(--f-wide);font-weight:700;font-size:42px;letter-spacing:4px;text-anchor:middle}
 @media (max-width:1100px){.fab-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.lib-row.bt,.lib-row.lb{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){.door-row{grid-template-columns:minmax(0,1fr)}.door{grid-template-columns:44px minmax(0,1fr);column-gap:16px}.door>*:not(.minimark){grid-column:2}.door .minimark{grid-row:1 / span 4}}
 @media (max-width:760px){.fab-grid,.lib-row.lg{grid-template-columns:repeat(2,minmax(0,1fr))}.lib-row,.lib-row.zp,.lib-row.lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.lib-row.bt{grid-template-columns:repeat(4,minmax(0,1fr))}.lib-row b{font-size:13.5px;line-height:1.25}.fab-b{padding:14px}.fab-b h3{font-size:23px}.td-log li{grid-template-columns:56px minmax(0,1fr) auto;gap:10px}.td-log b{font-size:17px}}

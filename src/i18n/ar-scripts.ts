@@ -85,26 +85,6 @@ export const WORDS: Record<string, string> = {
   'Your choices are carried over': 'اختياراتك وصلت إلى الطلب',
   'Production is waiting on your approval': 'الإنتاج ينتظر اعتمادك',
 
-  // the callouts on the demo's garment
-  'Patch pocket x2': 'جيب خارجي ×2',
-  'Straight hem': 'حافة مستقيمة',
-  'Sleeve x2': 'كم ×2',
-  'Body / cut 2': 'البدن / قطعتان',
-  'Lined hood': 'كابيشو ببطانة',
-  'Rib collar': 'ياقة ريب',
-  'Set-in sleeve': 'كم مركّب',
-  'Twin-needle hem': 'ثنية بإبرتين',
-  'Neck rib': 'ريب الرقبة',
-  'Shank button': 'زر معدن',
-  'Scoop pocket': 'جيب أمامي',
-  'Chain-stitch hem': 'ثنية بغرزة سلسلة',
-  'Leg x2': 'رِجل ×2',
-  'Seat / cut 2': 'الخلف / قطعتان',
-  Waistband: 'الكمر',
-  'Imported zip': 'سوستة مستوردة',
-  'Welt pocket x2': 'جيب فلتو ×2',
-  'Collar rib': 'ريب الياقة',
-
   // ---- Design your sample
   'What are we making?': 'ماذا نصنع لك؟',
   'The fit': 'القَصّة',
@@ -121,7 +101,7 @@ export const WORDS: Record<string, string> = {
   'You see and touch the swatches before the sample.': 'ترى عينات القماش وتلمسها بيدك قبل أن نبدأ العينة.',
   'See the fabrics': 'شاهد الأقمشة',
   'Trim cards come with the swatches. Imported trims too.': 'تصلك عينات الإكسسوارات مع القماش، ومنها المستورد.',
-  'Every detail is checked on the sample before bulk.': 'نراجع كل تفصيلة على العينة قبل إنتاج الكمية.',
+  'The small details go on the spec sheet, and every one is checked on the sample before bulk.': 'التفاصيل الصغيرة تُكتب في ورقة المواصفات، ونراجعها كلها على العينة قبل إنتاج الكمية.',
   'Made in Cairo, shipped to you wherever you sell.': 'نصنعها في القاهرة ونشحنها إليك حيث تبيع.',
   'By request. Pick any, or none.': 'حسب الطلب. اختر ما يلزمك، أو تجاوزها.',
   'Back to the sheet': 'العودة إلى ورقة المواصفات',
@@ -160,18 +140,16 @@ export const WORDS: Record<string, string> = {
   'Save as PDF': 'احفظها PDF',
   'The sheet goes with your request. It is free, with no commitment.': 'تصلنا الورقة مع طلبك. مجانًا، وبلا أي التزام.',
   'Or send it on WhatsApp': 'أو أرسلها على واتساب',
-  'Your {piece}, drawn': 'رسم القطعة: {piece}',
+  'Your {piece}, from the front': '{piece} من الأمام',
+  'Your {piece}, from behind': '{piece} من الخلف',
   'Your spec sheet is ready.': 'ورقة المواصفات جاهزة.',
   'Check it below, then send it as your sample request.': 'راجعها، ثم أرسلها كطلب عينة.',
   'See the spec sheet': 'اعرض ورقة المواصفات',
   'Close the circle': 'أكمل الدائرة',
   Next: 'التالي',
-  // the measures on the drawing
+  // what bulk is measured by
   Chest: 'الصدر',
   Length: 'الطول',
-  Waist: 'الوسط',
-  Inseam: 'الطول الداخلي',
-  Leg: 'فتحة الرِّجل',
 
   // ---- the request, the message, the call
   'Send message': 'أرسل الرسالة',

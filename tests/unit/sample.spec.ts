@@ -1,10 +1,13 @@
-// Design your sample's options and drawings: what the site offers is what the server takes, and every answer draws.
+// Design your sample's options and photos: what the site offers is what the server takes, and every answer has its photo.
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { SAMPLE_PIECES, cleanSample, isAsked, qtyBand, questionsOf, sampleMinOk, samplePicks, sampleRows, type SampleSpec } from '../../supabase/functions/_shared/sample';
 import { isOption, belowMinimum } from '../../supabase/functions/_shared/forms';
 import { clientBookingEmail, clientReceiptEmail, orderEmail, staffRequestEmail } from '../../supabase/functions/_shared/emails';
 import { whenText } from '../../supabase/functions/_shared/booking';
-import { GARMENTS, STYLE_CLOSING, firstOf, flatSvg, hexOf } from '../../src/data/builder';
+import { SPINS, STUDIO, STYLE_CLOSING, clothOf, demoCloth, firstOf, hexOf, labelAt, patternOf, photoOf, placeAt, shownIn, stillOf, type Picks } from '../../src/data/builder';
+import { DEMO_FABRICS, DEMO_PRODUCTS } from '../../src/data/site';
+import type { Cloth } from '../../src/scripts/pages/turntable';
 
 const spec = (i: number, k = 0): SampleSpec => {
   const p = SAMPLE_PIECES[i], picks: Record<string, string> = {};
@@ -12,24 +15,57 @@ const spec = (i: number, k = 0): SampleSpec => {
   return { piece: p.n, picks, colours: [{ n: p.colours.opts[0], qty: p.min }] };
 };
 
-test('every piece draws with every answer, front and back', () => {
+/** A file the site serves is there. */
+const served = (src: string) => existsSync(`public${src}`);
+const placesOf = (spin: string) => JSON.parse(readFileSync(`public${STUDIO}/spin/${spin}/places.json`, 'utf8')).at as Record<string, Record<string, [number, string]>>;
+/** The garment is photographed, its colours are colours, and what lies on it is in view from the side it is shown from. */
+function dressed(c: Cloth, name: string, label: number) {
+  expect(SPINS, name).toContain(c.spin);
+  for (const hex of [c.colour, c.pale, c.trim, c.metal, c.second]) if (hex) expect(hex, name).toMatch(/^#[0-9a-f]{6}$/);
+  for (const d of c.on ?? []) {
+    expect(served(d.src), d.src).toBe(true);
+    const seen = placesOf(c.spin)[d.place]?.[Math.round((d.place === 'Label' ? label : placeAt(d.place)) / 15) % 24];
+    expect(seen?.[0], `${name}: ${d.place}`).toBeGreaterThan(0.4);
+    expect(seen![1].split('1').length - 1, `${name}: ${d.place} hidden`).toBeGreaterThan(20);
+  }
+}
+
+test('every garment is photographed all the way round', () => {
+  for (const s of SPINS) {
+    for (let i = 0; i < 24; i++) expect(served(`${STUDIO}/spin/${s}/${String(i).padStart(2, '0')}.webp`), `${s} ${i}`).toBe(true);
+    expect(served(`${STUDIO}/spin/${s}/places.json`), s).toBe(true);
+  }
+});
+
+test('every piece wears every answer, and every option has its photo', () => {
   for (const p of SAMPLE_PIECES) {
-    const first = firstOf(p);
-    expect(GARMENTS[p.key], p.key).toBeTruthy();
-    for (const c of p.colours.opts) expect(hexOf(c)).toMatch(/^#[0-9a-f]{6}$/);
+    const first = firstOf(p), place = questionsOf(p).find((q) => q.k === 'place')!;
+    for (const as of ['', 'large'] as const) expect(served(stillOf(p.key, as)), p.key).toBe(true);
+    expect(p.colours.opts).toContain(shownIn(p));
+    for (const c of p.colours.opts) { expect(hexOf(c)).toMatch(/^#[0-9a-f]{6}$/); dressed(clothOf(p, first, c), `${p.n} / ${c}`, labelAt(p)); }
     for (const q of questionsOf(p)) {
       expect(new Set(q.opts).size, `${p.n} / ${q.q}`).toBe(q.opts.length);
-      for (const v of q.opts) for (const back of [false, true]) {
-        const svg = flatSvg(p, { ...first, [q.k]: v }, 'flat', { back, brand: true });
-        expect(svg, `${p.n} / ${v}`).not.toMatch(/NaN|undefined/);
+      for (const v of q.opts) {
+        // a logo needs its place, and a place its logo
+        const with_: Picks = q.k === 'logo' ? { place: place.opts[0] } : q.k === 'place' ? { logo: 'Embroidery' } : {};
+        dressed(clothOf(p, { ...first, ...with_, [q.k]: v }, shownIn(p)), `${p.n} / ${v}`, labelAt(p));
+        const photo = photoOf(q.k, v);
+        if (photo) expect(served(photo), photo).toBe(true);
       }
     }
-    // every place a logo can go is drawn on one side or the other
-    const places = questionsOf(p).find((q) => q.k === 'place')!.opts, g = GARMENTS[p.key];
-    for (const place of places) expect(!!g.logo[place] !== !!g.logoBack?.[place], `${p.n} / ${place}`).toBe(true);
+    if (p.colours.q === 'Wash') for (const c of p.colours.opts) { const photo = photoOf('wash', c); if (photo) expect(served(photo), photo).toBe(true); }
   }
   const jacket = SAMPLE_PIECES.find((p) => p.key === 'jacket')!, [style] = jacket.ask.fit, [closing] = jacket.ask.trims;
   for (const s of style.opts) expect(closing.opts).toContain(STYLE_CLOSING[s]);
+});
+
+test('the demo order has its garments too: a sketch, a pattern, and every fabric on every product', () => {
+  for (const { garment, fab } of DEMO_PRODUCTS) {
+    for (const src of [stillOf(garment, 'sketch'), stillOf(garment, 'large'), patternOf(garment)]) expect(served(src), src).toBe(true);
+    expect(DEMO_FABRICS.map((f) => f.fab)).toContain(fab);
+    const label = labelAt(SAMPLE_PIECES.find((p) => p.key === garment)!);
+    for (const f of DEMO_FABRICS) { dressed(demoCloth(garment, f.fab, true, false), `${garment} / ${f.fab}`, label); expect(served(photoOf('fabric', f.photo)), f.photo).toBe(true); }
+  }
 });
 
 test('the server keeps only what the site offers', () => {

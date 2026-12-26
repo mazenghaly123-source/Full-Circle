@@ -1,12 +1,13 @@
 ---
 // Design your sample: a brand builds its piece from the fabric up, on the three parts of the circle, and sends its
-// spec sheet as its sample request. The options are in supabase/functions/_shared/sample.ts, the drawings and the
-// steps in data/builder.ts; the page's script is scripts/pages/builder.ts (the 3D in builder-3d.ts).
+// spec sheet as its sample request. The options are in supabase/functions/_shared/sample.ts, the steps and what each
+// answer does to the piece in data/builder.ts; the page's script is scripts/pages/builder.ts, and the garment in the
+// middle, photographed from every side, is turned by scripts/pages/turntable.ts.
 import Base from '../layouts/Base.astro';
-import Photo from '../components/Photo.astro';
 import { useLang } from '../i18n';
 import { ARCS, ring } from '../data/site';
-import { PIECES, STEPS, firstOf, flatSvg, piecesHtml, stepHead } from '../data/builder';
+import { PIECES, STEPS, piecesHtml, stepHead, stillOf } from '../data/builder';
+import { LICENCE, MODEL_MAKERS } from '../data/credits';
 
 const { t, to, ar } = useLang(Astro.url);
 // the ring: one arc per part, a gap between them, the part's name outside its middle
@@ -18,9 +19,6 @@ const arcD = (i: number) => {
 };
 const labels = ARCS.map((a, i) => { const [x, y] = ring(200, 200, 184, (i + 0.5) / 3); return { x: x + (x > 300 ? 6 : x < 100 ? -6 : 0), y: y + (y > 300 ? 10 : 0), t: ar ? t(a.n) : a.n.toUpperCase(), anchor: x > 300 ? 'start' : x < 100 ? 'end' : 'middle' }; });
 const first = PIECES[0];
-/** One photo per category, shown once the piece is ready to launch. */
-const cats = [...new Set(PIECES.map((p) => p.cat))];
-const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', 'Photo']] as const;
 ---
 <Base page="design">
 <section class="dys grain">
@@ -31,7 +29,7 @@ const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', '
     <p class="lead">{t('Build the piece from the fabric up. You get its spec sheet, and it goes to us as your sample request. No account needed.')}</p>
   </div>
   <div class="wrap dys-grid" id="dys" data-step="product">
-    <div class="dys-stage" id="dysStage" data-view="sketch">
+    <div class="dys-stage" id="dysStage">
       <svg class="dys-ring" viewBox="0 0 400 400" aria-hidden="true">
         {ARCS.map((_, i) => <path class="trk" d={arcD(i)}/>)}
         {ARCS.map((_, i) => <path class="arc" id={`dysArc${i}`} d={arcD(i)} pathLength="100" style="stroke-dasharray:0 100;opacity:0"/>)}
@@ -39,14 +37,11 @@ const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', '
         <circle class="dot" id="dysDot" r="7" cx="200" cy="34"/>
       </svg>
       <div class="dys-fig">
-        <svg class="dys-flat" id="dysFlat" viewBox="-20 -10 240 245" role="img" aria-label={t('Your {piece}, drawn', { piece: t(first.n) })}>
-          <g id="dysFlatG" set:html={flatSvg(first, firstOf(first), 'sketch', { t })}></g>
-        </svg>
-        <canvas class="dys-3d" id="dys3d" aria-label={t('Your piece in 3D: drag to turn it')}></canvas>
-        <div class="dys-photo" id="dysPhoto">{cats.map((c, i) => <figure data-cat={c} class={i === 0 ? 'on' : undefined}><Photo img={`cat-${c}`} sizes="(max-width: 760px) 70vw, 420px" describe /></figure>)}<span class="mono">{t('Example photo')}</span></div>
+        <img class="dys-still" id="dysStill" src={stillOf(first.key, 'large')} width="640" height="768" alt={t('Your {piece}, from the front', { piece: t(first.n) })} decoding="async">
+        <canvas class="dys-3d" id="dys3d" tabindex="0" role="img" aria-label={t('Your piece: drag to turn it, or use the arrow keys')}></canvas>
         <span class="dys-done" id="dysDone">{t('Full circle.')}</span>
       </div>
-      <div class="dys-views" role="group" aria-label={t('How to show the piece')}>{VIEWS.map(([v, n], i) => <button type="button" data-v={v} aria-pressed={i === 0 ? 'true' : 'false'}>{t(n)}</button>)}</div>
+      <div class="dys-views" role="group" aria-label={t('Which side to show')}><button type="button" data-v="front" aria-pressed="true">{t('Front##side')}</button><button type="button" data-v="back" aria-pressed="false">{t('Back##side')}</button></div>
       <p class="dys-note mono">{t('Drag to turn it')}</p>
     </div>
 
@@ -62,6 +57,10 @@ const VIEWS = [['sketch', 'Sketch'], ['flat', 'Flat'], ['3d', '3D'], ['photo', '
   <div class="wrap dys-sheet" id="dysSheet" hidden>
     <div class="sheet" id="dysSheetCard"></div>
   </div>
+  <details class="wrap dys-credits">
+    <summary class="mono">{t('Model credits')}</summary>
+    <p>{t('The garments are 3D models from Sketchfab, dressed and changed by us, by:')} {MODEL_MAKERS.map(([maker, first, ...more], i) => <>{i > 0 && (ar ? '، ' : ', ')}<a href={first} target="_blank" rel="noopener" translate="no" dir="ltr">{maker}</a>{more.map((m, k) => <> <a href={m} target="_blank" rel="noopener" dir="ltr">({k + 2})</a></>)}</>)}. <a href={LICENCE} target="_blank" rel="noopener" dir="ltr">CC BY 4.0</a>. {t('The rest, and the cloth they wear, are free of rights: Mint and Poly Haven.')}</p>
+  </details>
 </section>
 {/* this page's own feature, split out of the main script (see how-it-works.astro) */}
 <script>

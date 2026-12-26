@@ -41,8 +41,15 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
 - Rounded corners everywhere, never a mix with square boxes (23 Oct 2026): 6px chips and tags,
   10px buttons, options and fields (fields are boxed), 16px cards, photos and panels
   (`--r-s`, `--r-m`, `--r-l`).
-- Line icons (`src/data/icons.ts`, drawn in-house): 24px, 1.5px stroke, round caps and joins, one
-  Signal Red accent each. They stand in for text.
+- **Real or ready-made, never drawn in code (Mazen, 26 Dec 2026, a rule for most of our work, websites above all).**
+  What made the site look AI-generated was the small things generated in code: fabrics, zips, buttons, labels, garments in
+  3D. For anything a visitor reads as a thing, look for what exists first: real photos, scanned fabrics (Poly Haven),
+  models people made in CLO (Sketchfab, Mint), a professional icon set, stock, sounds. Then a picture made in Canva or
+  ChatGPT, and best of all Mazen's own photo. Check the licence and credit it where it asks. No credits or money spent
+  without his word, and nothing that takes an hour of modelling. Code lays out, lights, dyes and moves; it does not
+  draw a thing.
+- Line icons (`src/data/icons.ts`): ready-made, Hugeicons' free set (MIT), 24px, 1.5px stroke, round caps and joins, one
+  detail of each in Signal Red. They stand in for text. A new one comes from the same set.
 - Dark only. Grain + slow drifting light blobs. Circle motif = the mark's three arcs: Design, Build,
   Launch (27 Oct 2026). An order still moves through the 8 stages (Track, the admin, the database).
 
@@ -57,14 +64,14 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
   - Services is one page: the three parts, their services as rows that open the request (`?want=`), then what we make.
   - How it works opens with "Where are you on the circle?" (an idea, a sample or a tech pack, the product), then the
     demo order.
-  - **Design your sample** (`/design-your-sample`): 14 pieces built from the fabric up on the three parts, drawn as a
-    sketch, a flat, 3D and a photo; at the end the circle closes into a spec sheet that goes with the sample request
-    (or WhatsApp, or paper). No account. Its options are the factory's whole list, in `_shared/sample.ts`.
-    In 3D the hoodies are sewn garments (`scripts/pages/builder-cloth.ts`): a real pattern hung in a cloth
-    simulation, a model per fit in `src/assets/models`, every option drawn on the pattern. Mazen turned down the
-    inflated look they replace; the other pieces still have it (`builder-3d.ts`).
-  - **Fabrics** (`/fabrics`): every fabric, wash, trim and logo method, under the builder's own names. The swatches
-    are drawn until Mazen's close-up photos replace them ([docs/placeholders.md](./docs/placeholders.md)).
+  - **Design your sample** (`/design-your-sample`): 14 pieces built from the fabric up on the three parts; at the end the
+    circle closes into a spec sheet that goes with the sample request (or WhatsApp, or paper). No account. Its options
+    are the factory's whole list, in `_shared/sample.ts`. The piece in the middle is a photographed garment: a
+    ready-made model, 24 photos all the way round, dyed and branded as it is picked and turned with a drag
+    (`scripts/pages/turntable.ts`, [docs/turntables.md](./docs/turntables.md)). It replaced the 3D made in code, which Mazen turned
+    down twice; never go back to that.
+  - **Fabrics** (`/fabrics`): every fabric, wash, trim and logo method, under the builder's own names, each a close-up
+    photo made in Canva until the factory's own takes its place ([docs/placeholders.md](./docs/placeholders.md)).
 - **Arabic (26 Dec 2026, Mazen):** real, premium Arabic, never an AI's or a translation's. Written for the page: light
   modern standard Arabic with the trade's own words (باترون، ميلتون، سنجل جيرسي), Western digits, short.
   Not a word-for-word mirror of the English. `tests/unit/arabic.spec.ts` holds the phrases it must never use. The
@@ -150,12 +157,10 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
   (equal category cards with icon facts, three icon cards, no limits block), then About, Contact, Request
   a sample and Track straight on the preview without mocks (Mazen): titles in the logo's face, one-line
   leads, icon cards (`.three`). How it works was rebuilt on the three parts (7 Nov 2026, above).
-- Interactive line figures (the Hairline skill, 23 Oct 2026): a few, at most one per page, never
-  on the hero (the 3D mark stays the hero). On phones they answer a finger (sideways drag, tap),
-  not only a self-running loop. The first test (a shirt opening into its pattern pieces) did not
-  convince Mazen. In use since 29 Oct 2026 (Mazen, no mock): How it works' demo garment is the product
-  picked (shirt, hoodie, tee, jeans, jacket), a line figure with depth that turns toward the pointer
-  and, on phones, a sideways drag (`src/data/garments.ts`, `scripts/pages/garment.ts`).
+- How it works' demo garment (since 27 Dec 2026) is the product picked, as it is at each step: a pencil sketch of the
+  photographed garment, its own cutting pattern, then the real piece in the fabric picked, with its logo on from the sample. It
+  turns toward the pointer and, on phones, with a sideways drag (`scripts/pages/garment.ts`, on the same turntable).
+  It took the place of the line figures of 29 Oct (the Hairline skill), which were drawn in code.
 
 ## Confirmed content
 - MOQ: tees 60/colour, hoodies 60, tops 60–100, sweatpants 60, shorts 60, shirts 80–100,

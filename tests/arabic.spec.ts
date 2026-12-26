@@ -9,13 +9,13 @@ const PATHS = [...listMarkdownRoutes().map((r) => r.path)];
 const arabic = (path: string) => (path === '/' ? '/ar' : `/ar${path}`);
 
 /** Latin that belongs on an Arabic page: names, codes, sizes, and what is printed on the drawn labels and buttons. */
-const LATIN = /Full Circle|FULL CIRCLE|English|Google Analytics|Google|Cloudflare|Supabase|Resend|Meta|Shopify|Private label|DTF|PDF|\bIP\b|\b3D\b|FC-(NEW|\d+)|\b(XS|S|M|L|XL|XXL|4XL)\b|\b0?\d ?V\b|\bV\b|fullcircleworks\.co@gmail\.com|@fullcircle_eg|YOUR|BRAND|LOGO|100% COTTON|MADE IN|EGYPT/g;
+const LATIN = /Sketchfab|CC BY 4\.0|Mint|Poly Haven|Full Circle|FULL CIRCLE|English|Google Analytics|Google|Cloudflare|Supabase|Resend|Meta|Shopify|Private label|DTF|PDF|\bIP\b|\b3D\b|FC-(NEW|\d+)|\b(XS|S|M|L|XL|XXL|4XL)\b|\b0?\d ?V\b|\bV\b|fullcircleworks\.co@gmail\.com|@fullcircle_eg|YOUR|BRAND|LOGO|100% COTTON|MADE IN|EGYPT/g;
 /** Every line of text on the page (and the names assistive tech reads) that still has Latin words in it. */
 const latinLeft = async (page: Page) => {
   const said = await page.evaluate(() => {
     const out: string[] = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (!n.parentElement!.closest('script,style,noscript')) out.push(n.textContent!.trim());
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) if (!n.parentElement!.closest('script,style,noscript,[translate=no]')) out.push(n.textContent!.trim());
     for (const el of document.querySelectorAll('[aria-label],[alt],[placeholder],[title]')) for (const a of ['aria-label', 'alt', 'placeholder', 'title']) out.push(el.getAttribute(a) ?? '');
     return [document.title, ...out];
   });
@@ -97,7 +97,7 @@ test('a piece designed in Arabic is sent in the words the server knows, marked A
   await page.locator('[data-piece="hoodie"]').click(); await next();
   await pick('fit', 'Oversized'); await next();
   await pick('logo', 'Screen print'); await pick('place', 'Back'); await next();
-  await pick('fabric', 'French terry'); await page.locator('[data-colour="Bone"]').click(); await page.locator('[data-colour="Black"]').click();
+  await pick('fabric', 'French terry'); await page.locator('[data-colour="Bone"]').click(); await page.locator('[data-colour="Grey"]').click();
   expect(await latinLeft(page)).toEqual([]);
   for (let i = 0; i < 4; i++) await next();
   await pick('pack', 'Branded box'); await pick('ship', 'Gulf');

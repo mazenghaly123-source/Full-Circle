@@ -4,9 +4,9 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The drawn swatches on Fabrics, under names that stay the same: a week
-/swatch/*
-  Cache-Control: public, max-age=604800
+# Design your sample's photos (docs/turntables.md): a new set goes in a folder with a new number
+/studio/*
+  Cache-Control: public, max-age=31536000, immutable
 
 /*
   Strict-Transport-Security: max-age=31536000; includeSubDomains

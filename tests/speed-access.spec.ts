@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 /** The page features split out of the main script, by the chunk names the build gives them. */
-const SPLIT = /\/_astro\/(request|track|track-demo|book|contact|demo-order|garment|builder|builder-3d|builder-cloth|ar-scripts)\.[\w-]+\.js$/;
+const SPLIT = /\/_astro\/(request|track|track-demo|book|contact|demo-order|garment|builder|turntable|ar-scripts)\.[\w-]+\.js$/;
 
 /** Every script the page fetches, as it fetches it. */
 function scriptsOf(page: Page) {

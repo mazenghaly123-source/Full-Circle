@@ -78,10 +78,10 @@ function yoRender(doc: Document) {
   const g = byId(doc), a = at(), w = waiting(), done = closed(), step = DEMO_STEPS[a];
   g('yoMark').classList.toggle('done', done); g('yoInst').classList.toggle('done', done);
   // the station's look of the garment, the brand label on the first, the stamp once the sample is signed
-  setGarment(doc, product().garment);
-  const gar = g('yoGar');
-  gar.setAttribute('data-s', String(yo.here < LAST ? DEMO_STEPS[yo.here].s : 9)); gar.style.setProperty('--fab', `url(#f-${yo.fab})`);
-  gar.classList.toggle('branded', yo.here === 0); gar.classList.toggle('ok', yo.ok && yo.here >= DEMO_GATE); gar.classList.toggle('locked', w);
+  const gar = g('yoGar'), look = yo.here < LAST ? DEMO_STEPS[yo.here].s : 9;
+  setGarment(doc, { key: product().garment, fab: yo.fab, s: look, locked: w });
+  gar.setAttribute('data-s', String(look));
+  gar.classList.toggle('branded', yo.here === 0); gar.classList.toggle('ok', yo.ok && yo.here >= DEMO_GATE);
   // the steps behind the order, the one it is on, and the part it is in
   const lit = (j: number) => (done || j < a ? 'on' : j === a ? 'cur' : '');
   const seg = (row: Element) => [...row.children].forEach((part, p) => [...part.querySelectorAll('i')].forEach((el, k) => { el.className = lit(DEMO_STEPS.findIndex((d) => d.part === p) + k); }));

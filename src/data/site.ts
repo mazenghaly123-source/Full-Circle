@@ -1,6 +1,5 @@
 import type { AlsoOption, OptionOf } from '../../supabase/functions/_shared/forms';
 import type { BookingKind } from '../../supabase/functions/_shared/booking';
-import type { GarmentKey } from './garments';
 import type { IconName } from './icons';
 
 // Site content, copied from prototype/index.html. Pages render it at build time; the browser
@@ -493,22 +492,22 @@ export const DEMO_GATE = DEMO_STEPS.findIndex((d) => d.n === 'Sample');
 
 /**
  * The products in the How it works demo, denim first (the first is picked to begin with): the sample
- * request's name for each, the garment drawn (data/garments.ts) and the fabric it starts on.
+ * request's name for each, the piece it shows (Design your sample's, data/builder.ts) and the fabric it starts on.
  */
 export const DEMO_PRODUCTS = [
-  { label: 'Denim', product: 'Denim', garment: 'Denim', fab: 'denim' },
-  { label: 'Hoodies', product: 'Hoodies', garment: 'Hoodies', fab: 'fleece' },
-  { label: 'Tees', product: 'Tees', garment: 'Tees', fab: 'jersey' },
-  { label: 'Jackets', product: 'Jackets', garment: 'Outerwear', fab: 'twill' },
-  { label: 'Shirts', product: 'Shirts', garment: 'Shirts', fab: 'twill' },
-] as const satisfies readonly { label: string; product: ProductOption; garment: GarmentKey; fab: string }[];
+  { label: 'Denim', product: 'Denim', garment: 'jeans', fab: 'denim' },
+  { label: 'Hoodies', product: 'Hoodies', garment: 'hoodie', fab: 'fleece' },
+  { label: 'Tees', product: 'Tees', garment: 'tee', fab: 'jersey' },
+  { label: 'Jackets', product: 'Jackets', garment: 'jacket', fab: 'twill' },
+  { label: 'Shirts', product: 'Shirts', garment: 'shirt', fab: 'twill' },
+] as const satisfies readonly { label: string; product: ProductOption; garment: string; fab: string }[];
 
-/** The demo's fabrics; the ones marked imported say so on the swatch. No weights (Mazen, 21 Dec 2026). */
+/** The demo's fabrics; the ones marked imported say so on the swatch. No weights (Mazen, 21 Dec 2026). `photo` is Fabrics' own. */
 export const DEMO_FABRICS = [
-  { fab: 'denim', name: 'Denim', short: 'Denim', imported: true },
-  { fab: 'fleece', name: 'Fleece', short: 'Fleece' },
-  { fab: 'jersey', name: 'Jersey', short: 'Jersey' },
-  { fab: 'twill', name: 'Cotton twill', short: 'Twill', imported: true },
+  { fab: 'denim', name: 'Denim', short: 'Denim', photo: 'Stone wash', imported: true },
+  { fab: 'fleece', name: 'Fleece', short: 'Fleece', photo: 'Heavyweight fleece' },
+  { fab: 'jersey', name: 'Jersey', short: 'Jersey', photo: 'Jersey' },
+  { fab: 'twill', name: 'Cotton twill', short: 'Twill', photo: 'Cotton twill', imported: true },
 ] as const;
 
 /** What the demo offers at launch, both picked to begin with. */

@@ -29,8 +29,13 @@ import stage06Phone from '../assets/photos/stage-06-phone.jpg';
 import stage07Phone from '../assets/photos/stage-07-phone.jpg';
 import stage08Phone from '../assets/photos/stage-08-phone.jpg';
 
+/** The close-ups on Fabrics (data/library.ts names their slots): fabric-linen, trim-zip-coil-zip… */
+const closeUps = Object.fromEntries(Object.entries(import.meta.glob<ImageMetadata>('../assets/photos/{fabric,trim}-*.jpg', { eager: true, import: 'default' }))
+  .map(([path, img]) => [path.slice(path.lastIndexOf('/') + 1, -4), img]));
+
 /** Photos published so far, by slot name. A slot that is not listed shows its tinted placeholder. */
 export const PHOTOS: Record<string, ImageMetadata> = {
+  ...closeUps,
   'cat-denim': catDenim,
   'cat-hoodies': catHoodies,
   'cat-knit': catKnit,
@@ -104,6 +109,8 @@ export const PHOTO_FOCUS: Record<string, string> = {};
 export const PHOTO_WIDTHS = [320, 480, 640, 800, 1024, 1376, 1600];
 
 export const photoWidths = (img: ImageMetadata) => {
+  // the close-ups are only ever shown small
+  if (img.width <= 800) return [320, img.width];
   const w = PHOTO_WIDTHS.filter((x) => x < img.width);
   return [...w, Math.min(img.width, 1920)];
 };

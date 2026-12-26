@@ -6,7 +6,6 @@ import { PNG } from 'pngjs';
 import { FOLLOW_UP_KEY, PAGES, isPhone, mockBackend, mockCalendar, mockPortal, postedData, signInPortal, watchErrors } from './helpers';
 import { ERRORS, LIMITS, NOTICE } from '../supabase/functions/_shared/forms';
 import { BOOKING_NOTICE, BOOK_ERRORS, dayShort } from '../supabase/functions/_shared/booking';
-import { REST, figurePaths } from '../src/data/garments';
 import { DYES, FABRICS, WASHES, isImported } from '../src/data/library';
 import { ARCS, FAQ, LANDINGS, MAKE, SERVICES, WA_HELLO } from '../src/data/site';
 
@@ -465,7 +464,7 @@ test('how it works: the sample gate holds production until you approve', async (
   await expect(page.locator('#yoRail > button').nth(1)).toHaveClass(/here/);
   await expect(page.locator('#yoSegs i').nth(5)).toHaveClass('cur');
   await expect(page.locator('#yoStage')).toHaveText('Build / Sample (waiting)');
-  await expect(page.locator('#yoGar')).toHaveClass(/locked/);
+  await expect(page.locator('#yoPiece')).toHaveClass(/locked/);
   await expect(page.locator('#yoGate')).toBeVisible();
   await expect(page.locator('#yoNext')).toHaveText('Approve sample 03');
   await expect(page.locator('#yoTicket')).toHaveClass(/show/);
@@ -528,34 +527,34 @@ test('how it works on a phone: the ring shrinks into a slim strip, never over th
   await expect(page.locator('#yoNow')).toContainText('Design');
 });
 
-test('how it works: the garment is the product picked, and it turns toward the pointer (a finger drags it)', async ({ page }, info) => {
+test('how it works: the garment is the product picked, in the fabric picked; it turns toward the pointer (a finger drags it)', async ({ page }, info) => {
   await page.goto('/how-it-works');
-  const fig = page.locator('#yoFig'), outline = fig.locator('.pcB [data-d]').last();
-  await expect(fig).toHaveAttribute('data-g', 'Denim');
-  for (const [label, key, fab] of [['Hoodies', 'Hoodies', 'fleece'], ['Jackets', 'Outerwear', 'twill'], ['Tees', 'Tees', 'jersey']]) {
+  const piece = page.locator('#yoPiece'), cv = piece.locator('canvas'), side = () => cv.getAttribute('data-side').then(Number);
+  await expect(piece).toHaveAttribute('data-g', 'jeans');
+  for (const [label, key, fab] of [['Hoodies', 'hoodie', 'fleece'], ['Jackets', 'jacket', 'twill'], ['Tees', 'tee', 'jersey']]) {
     await page.locator('#yoProducts .opt', { hasText: label }).click();
-    await expect(fig).toHaveAttribute('data-g', key);
+    await expect(piece).toHaveAttribute('data-g', key);
     // a product starts on its own fabric
     await expect(page.locator(`#yoFabrics [data-fab="${fab}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(piece).toHaveAttribute('data-fab', fab);
   }
   await page.locator('.yo-inst').scrollIntoViewIfNeeded();
   if (!isPhone(info)) await page.mouse.move(2, 2); // the pointer off the figure, which then rests
-  // at rest the outline is exactly the one the page was built with (a slow machine takes a while to settle)
-  const i = await outline.evaluate((el) => [...document.querySelectorAll('#yoFig [data-d]')].indexOf(el));
-  const rest = figurePaths('Tees', REST)[i];
-  await expect.poll(() => outline.getAttribute('d'), { timeout: 10_000 }).toBe(rest);
+  // the photos are asked for as the ring comes near; at rest it stands a little to its side
+  await expect(piece).toHaveClass(/\bon\b/, { timeout: 30_000 });
+  await expect.poll(side, { timeout: 10_000 }).toBe(1);
   const box = (await page.locator('.yo-inst').boundingBox())!;
   if (isPhone(info)) {
     const cdp = await page.context().newCDPSession(page);
     const at = (x: number) => [{ x, y: box.y + box.height / 2 }];
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(box.x + box.width * 0.3) });
-    for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(box.x + box.width * (0.3 + k * 0.07)) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(box.x + box.width * 0.35) });
+    for (let k = 1; k <= 6; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(box.x + box.width * (0.35 + k * 0.05)) });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   } else await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.5);
-  await expect.poll(() => outline.getAttribute('d')).not.toBe(rest);
+  await expect.poll(side).not.toBe(1);
   // the turn sticks after the finger lifts; a mouse leaving lets it settle back
-  if (isPhone(info)) { await page.waitForTimeout(1500); expect(await outline.getAttribute('d')).not.toBe(rest); }
-  else { await page.mouse.move(2, 2); await expect.poll(() => outline.getAttribute('d'), { timeout: 10_000 }).toBe(rest); }
+  if (isPhone(info)) { await page.waitForTimeout(1500); expect(await side()).not.toBe(1); }
+  else { await page.mouse.move(2, 2); await expect.poll(side, { timeout: 10_000 }).toBe(1); }
 });
 
 test('how it works: your demo choices carry over to the sample request', async ({ page }) => {
@@ -933,7 +932,10 @@ test('phone bar: Book a call counts its own picks, and a form on the screen send
   await expect(go).toHaveText('Book it / 2 of 3 picked');
   await page.locator('#bkTimes .opt').nth(1).click();
   await expect(go).toHaveText('Add your details');
-  // the bar takes you to the details, then steps aside while they are on the screen
+  // the bar takes you to the details, then steps aside while they are on the screen (a tall phone may show them
+  // already, once the time is picked: from the top of the page it is always there)
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(bar).toHaveClass(/show/);
   await go.click();
   await expect(page.locator('#bName')).toBeFocused();
   await expect(bar).not.toHaveClass(/show/);

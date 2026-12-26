@@ -318,8 +318,8 @@ export async function settle(page: Page) {
 /** What a mocked form function received, and how it should answer. */
 export type Sent = { url: string; body: Buffer | null };
 
-/** Stops the 3D from loading, where a test is not about it: Home shows the flat mark, the builder its drawings. */
-export const no3d = (page: Page) => page.route(/\/_astro\/three\.module[^/]*\.js$/, (route) => route.fulfill({ body: 'throw new Error("3D off in this test")', contentType: 'text/javascript' }));
+/** Stops the 3D from loading, where a test is not about it: Home shows the flat mark, and a garment its still photo. */
+export const no3d = (page: Page) => page.route(/\/_astro\/(three\.module|turntable)[^/]*\.js$/, (route) => route.fulfill({ body: 'throw new Error("3D off in this test")', contentType: 'text/javascript' }));
 
 /**
  * Stands in for the forms' backend: Cloudflare's Turnstile script (answers at once with its test

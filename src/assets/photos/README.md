@@ -37,5 +37,9 @@ originals are the `…_tall_20261024.jpg` files in `assets/photos-raw/`.
 `about-floor` still has no photo and shows the tinted placeholder; it must be a real photo, not an AI
 image. The atelier and team slots went with their sections (24 Oct 2026).
 
+`fabric-*.jpg` and `trim-*.jpg` (27 Dec 2026) are the Fabrics page's close-ups: fabrics, washes, dyes, buttons, zips, cords, labels
+and logos, made in Canva and cut out by `scripts/studio/photos.py` ([docs/turntables.md](../../../docs/turntables.md)). A
+real close-up from the factory takes the place of each under the same name.
+
 To add or replace a photo, put the file here under the slot name (`.jpg` or `.png`) and register it
-in `src/data/photos.ts`.
+in `src/data/photos.ts` (the close-ups register themselves).

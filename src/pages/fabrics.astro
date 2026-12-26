@@ -1,16 +1,15 @@
 ---
-// Fabrics: everything a brand can pick for its piece, drawn close enough to see how it is made (data/library.ts):
-// the fabrics, the washes and dyes, the trims, and the ways a logo goes on. Its names are Design your sample's
-// options, and each fabric opens there. The swatches are drawn until Mazen's close-up photos replace them.
+// Fabrics: everything a brand can pick for its piece, in close-up photos (data/library.ts): the fabrics, the washes
+// and dyes, the trims, and the ways a logo goes on. Its names are Design your sample's options, and each fabric opens
+// there.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 import { useLang } from '../i18n';
-import { isPending } from '../data/pending';
 import { ROUTES, pad } from '../data/site';
-import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, buttonSvg, cordSvg, isImported, labelSvg, logoSvg, swatchHref, swatchSlot, zipSvg } from '../data/library';
+import { CORDS, DYES, FABRICS, LABELS, LOGOS, METALS, WASHES, ZIPS, isImported, slotOf } from '../data/library';
 
 const { t, to } = useLang(Astro.url);
 const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'Trims'], ['logos', 'Logo + print']] as const;
@@ -23,27 +22,27 @@ const PARTS = [['fabrics', 'Fabrics'], ['washes', 'Washes + dyes'], ['trims', 'T
   <div class="sh"><h2 class="camp wide" id="fabrics-h">{t('Fabrics')}</h2><p>{t('Swatches come to you before the sample.')}</p></div>
   <div class="fab-grid">{FABRICS.map((f, i) => (
     <article class="fab-c">
-      <div class="fab-sw" style={`background:${f.hex}`}>{isPending(swatchSlot(f.n)) ? <img src={swatchHref(f.n)} width="400" height="300" alt="" loading={i < 4 ? 'eager' : 'lazy'} decoding="async"> : <Photo img={swatchSlot(f.n)} sizes="(max-width: 760px) 46vw, 300px" eager={i < 2} />}{isImported(f.n) && <span class="imp mono">{t('Imported')}</span>}</div>
+      <div class="fab-sw"><Photo img={slotOf('fabric', f.n)} sizes="(max-width: 760px) 46vw, 300px" eager={i < 2} />{isImported(f.n) && <span class="imp mono">{t('Imported')}</span>}</div>
       <div class="fab-b"><h3 class="camp">{t(f.n)}</h3><p>{t(f.good)}</p><div class="mfacts"><span><Icon name="pieces" />{t(f.min)}</span><span><Icon name="clock" />{t(f.samp)}</span></div><a class="linkline" href={`${to(ROUTES.design)}?piece=${f.piece}`}>{t('Design with it')}<span class="vh"> {t(f.n)}</span></a></div>
     </article>
   ))}</div>
 </section>
 <section class="wrap lib" id="washes" aria-labelledby="washes-h">
   <div class="sh"><h2 class="camp wide" id="washes-h">{t('Washes + dyes')}</h2><p>{t('Denim from raw to bleached, and dyes for cotton.')}</p></div>
-  <ul class="lib-row">{[...WASHES, ...DYES].map((w) => <li>{isPending(swatchSlot(w)) ? <img src={swatchHref(w)} width="200" height="200" alt="" loading="lazy" decoding="async"> : <Photo img={swatchSlot(w)} sizes="(max-width: 760px) 30vw, 180px" class="sq" />}<b>{t(w)}</b></li>)}</ul>
+  <ul class="lib-row">{[...WASHES, ...DYES].map((w) => <li><Photo img={slotOf('fabric', w)} sizes="(max-width: 760px) 30vw, 180px" /><b>{t(w)}</b></li>)}</ul>
 </section>
 <section class="wrap lib" id="trims" aria-labelledby="trims-h">
   <div class="sh"><h2 class="camp wide" id="trims-h">{t('Trims')}</h2><p>{t('Buttons, rivets, zips, cords and labels. Imported trims too.')}</p></div>
   <div class="lib-trims">
-    <div><h3 class="mono">{t('Buttons + rivets')}</h3><ul class="lib-row bt">{METALS.map((m) => <li><Fragment set:html={buttonSvg(m)} /><b>{t(m)}</b></li>)}</ul></div>
-    <div><h3 class="mono">{t('Zips')}</h3><ul class="lib-row zp">{ZIPS.map((z) => <li><Fragment set:html={zipSvg(z)} /><b>{t(z)}</b></li>)}</ul></div>
-    <div><h3 class="mono">{t('Drawcords')}</h3><ul class="lib-row zp">{CORDS.map((c) => <li><Fragment set:html={cordSvg(c)} /><b>{t(c)}</b></li>)}</ul></div>
-    <div><h3 class="mono">{t('Labels + tags')}</h3><ul class="lib-row lb">{LABELS.map((l) => <li><Fragment set:html={labelSvg(l)} /><b>{t(l)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Buttons + rivets')}</h3><ul class="lib-row bt">{METALS.map((m) => <li><Photo img={slotOf('trim-metal', m)} sizes="(max-width: 760px) 23vw, 140px" /><b>{t(m)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Zips')}</h3><ul class="lib-row zp">{ZIPS.map((z) => <li><Photo img={slotOf('trim-zip', z)} sizes="(max-width: 760px) 46vw, 180px" /><b>{t(z)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Drawcords')}</h3><ul class="lib-row zp">{CORDS.map((c) => <li><Photo img={slotOf('trim-cord', c)} sizes="(max-width: 760px) 30vw, 180px" /><b>{t(c)}</b></li>)}</ul></div>
+    <div><h3 class="mono">{t('Labels + tags')}</h3><ul class="lib-row lb">{LABELS.map((l) => <li><Photo img={slotOf('trim-label', l)} sizes="(max-width: 760px) 30vw, 180px" /><b>{t(l)}</b></li>)}</ul></div>
   </div>
 </section>
 <section class="wrap lib" id="logos" aria-labelledby="logos-h">
   <div class="sh"><h2 class="camp wide" id="logos-h">{t('Logo + print')}</h2><p>{t('Every way your logo can go on the piece.')}</p></div>
-  <ul class="lib-row lg">{LOGOS.map((l, i) => <li><Fragment set:html={logoSvg(l, i === 0)} /><b>{t(l)}</b></li>)}</ul>
+  <ul class="lib-row lg">{LOGOS.map((l) => <li><Photo img={slotOf('trim-logo', l)} sizes="(max-width: 760px) 46vw, 300px" /><b>{t(l)}</b></li>)}</ul>
 </section>
 <CtaBand title={t('Touch it first.')} text={t('Book a visit and see it all at the floor, or start with your piece.')}><div style="display:flex;gap:10px;flex-wrap:wrap"><a href={to(ROUTES.design)} class="btn btn-red" style="padding:16px 22px">{t('Design your sample')}</a><a href={to(ROUTES.book)} class="btn btn-line" style="padding:16px 22px">{t('Book a call')}</a></div></CtaBand>
 </Base>

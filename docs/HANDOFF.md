@@ -32,13 +32,25 @@ What is in it:
   order) merged with the improvement rounds below.
 - **Design your sample** with 14 pieces and everything the factory makes; its spec sheet is saved with the request,
   shown in `/admin`, in the emails and on Track (`_shared/sample.ts` checks it on the server).
-  Its hoodies are the sewn 3D garment Mazen asked for on 26 Dec (his private try-it page:
-  https://claude.ai/artifact/E23iqB4qttJhMmUvZDReaB), now with every option of the builder; the reels' v2 files show it.
-- **Fabrics**: every fabric, wash, trim and logo method. The swatches are drawn (`/swatch/*.svg`), each replaced by
-  a photo once one is registered ([placeholders.md](./placeholders.md)).
+  The piece in the middle is a photographed garment that turns (see *Real, not drawn* below). The reels' v2 files still show
+  the sewn hoodie of 26 Dec (https://claude.ai/artifact/E23iqB4qttJhMmUvZDReaB), which is no longer on the site.
+- **Fabrics**: every fabric, wash, trim and logo method, each a close-up photo made in Canva, until the factory's own
+  photos take their place ([placeholders.md](./placeholders.md)).
 - **Arabic at `/ar`**, every public page, the forms, their answers, the emails and the calendar invites. How it works
   in the code: CLAUDE.md, *Site code*, "Two languages". `/admin` stays in English and shows the request's language.
 - The markdown versions, `llms.txt`, the sitemap (both languages, hreflang) and the share card (`og-ar.jpg`) follow.
+
+**Real, not drawn (27 Dec 2026).** Mazen, on the first preview: what makes the site look AI-generated is the small details
+generated in code (fabrics, zips, trims) and the weak 3D, the trousers above all; find real or ready-made ones, everywhere,
+and make that the rule (CLAUDE.md, *Design system*). Replaced:
+- Every 3D piece in the builder: 27 ready-made garments (CLO models under CC BY 4.0 or CC0, credited on the page), photographed
+  all the way round in Blender with scanned fabrics, dyed and branded in the browser. No three.js there any more.
+  How they are made, and how to add one: [turntables.md](./turntables.md); the scripts are in `scripts/studio/`.
+- Every swatch, wash, button, zip, cord, label and logo: 56 close-ups made in Canva.
+- How it works' garment (a sketch, the garment's own cutting pattern, the real piece) and its swatches, Home's band, the
+  spec sheet's pictures, and the icons (Hugeicons).
+Still ours to draw: the mark and its circle, the hero's 3D mark. Still wanted from Mazen: the factory's own close-ups and the floor's
+photo ([placeholders.md](./placeholders.md)). ChatGPT's connector was not in that session; Canva made the pictures.
 
 **To go live, in this order** (nothing below has been done; the first two touch the live project, so they need Mazen's
 word):
@@ -268,12 +280,8 @@ Cloudflare dashboard (Workers & Pages → `full-circle` → Builds).
   `src/keep-awake.ts`, `triggers` in `wrangler.jsonc`) so the free plan never pauses it. One test photo
   is left in Storage → `stage-photos` for Mazen to delete.
 
-- **How it works' garment (29 Oct, Mazen, built straight on the site, no mock):** the flat shirt in the demo
-  ring is now a line figure with depth in the Hairline style, one per product (shirt, hoodie, tee, jeans,
-  jacket; `src/data/garments.ts`). It turns toward the pointer, a finger drags it sideways on phones and it
-  stays put, and a new product swings in (`scripts/pages/garment.ts`). The stage styling is the
-  prototype's (`.pc`, `.detail`, `.anno`…). Mirrored in `approvePrototype` (the shirt at rest), so the page
-  is still held to parity.
+- **How it works' garment (29 Oct, Mazen, built straight on the site, no mock):** the line figure in the demo ring, one per
+  product. On `main` still; the new version has the photographed garment in its place (*Real, not drawn* above).
 
 Done on 23–25 Oct: the WhatsApp-era functions are on staging, the Cloudflare preview build is fixed,
 `EMAIL_FROM` is set with the staff alert confirmed, the Auth settings are done, and every email has the
