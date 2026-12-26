@@ -1495,20 +1495,29 @@ test.describe('accessibility', () => {
     await expect(page.locator('#tDemo .op-ring')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  test('phone: small links and buttons answer a finger within 44px', async ({ page }, info) => {
+  test('phone: small links and buttons answer a finger within 44px, in both languages', async ({ page }, info) => {
     test.skip(!isPhone(info), 'phone only');
-    // the point 21px above or below the control's centre still lands on it
-    const reaches = (sel: string) => page.locator(sel).first().evaluate((el) => {
+    // the points 21px above and below the control's centre still land on it
+    const misses = (sel: string) => page.locator(sel).evaluateAll((els) => els.filter((el) => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
       const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      return [y - 21, y + 21].every((py) => { const hit = document.elementFromPoint(x, py); return !!hit && (hit === el || el.contains(hit)); });
-    });
-    await page.goto('/about');
-    expect(await reaches('.crumb a')).toBe(true);
-    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-    expect(await page.locator('.hdr .word').evaluate((el) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return [y - 21, y + 21].every((py) => el.contains(document.elementFromPoint(x, py))); })).toBe(true);
-    await page.goto('/contact');
-    expect(await reaches('button.copy')).toBe(true);
+      return ![y - 21, y + 21].every((py) => { const hit = document.elementFromPoint(x, py); return !!hit && (hit === el || el.contains(hit)); });
+    }).map((el) => el.textContent!.trim()));
+    for (const [path, sels] of [
+      ['/', ['.hdr .word', '.hdr-lang', '.howlinks a', '.pf-match .linkline', '.foot-lang a']],
+      ['/about', ['.crumb a']],
+      ['/how-it-works', ['.door-or a']],
+      ['/fabrics', ['.fab-b .linkline']],
+      ['/request-a-sample', ['.phero-alt']],
+      ['/contact', ['button.copy']],
+    ] as const) for (const lang of ['', '/ar']) {
+      await page.goto(path === '/' && lang ? lang : `${lang}${path}`);
+      await page.evaluate(() => document.fonts.ready);
+      for (const sel of sels) {
+        await expect(page.locator(sel).first(), `${lang}${path} ${sel}`).toBeAttached();
+        expect(await misses(sel), `${lang}${path} ${sel}`).toEqual([]);
+      }
+    }
   });
 });
 

@@ -120,6 +120,31 @@ test('question 05 is saved, and the answers after sending land only with the req
   expect(await read()).toEqual({ also: ['Branding', 'Ad creatives'], heard: 'Instagram', sells: 'Gulf' });
 });
 
+test('a design made on the Arabic site is saved whole with its request; the brand is answered in Arabic, staff in English', async () => {
+  const email = `lina-${run}@brand.test`;
+  const sample = {
+    pieces: [{ piece: 'Hoodie', picks: { fit: 'Oversized', logo: 'Screen print', place: 'Back', fabric: 'French terry', cord: 'No cord', invented: 'x' }, colours: [{ n: 'Bone', qty: 80 }, { n: 'Gold leaf', qty: 5 }] }, { piece: 'Spacesuit', picks: {}, colours: [] }],
+    pack: 'Branded box', ship: ['Gulf', 'Egypt', 'Mars'],
+  };
+  const res = await post('submit-request', requestForm({ path: 'Starting', product: 'Hoodies', brand: '', contact: email, lang: 'ar', sample }));
+  expect(res.status, await res.clone().text()).toBe(200);
+  const { code } = await res.json();
+  // only what the site offers is kept, and a brand with no name yet has none
+  const [r] = await rows('requests', `code=eq.${code}&select=brand,lang,sample`);
+  expect(r).toEqual({ brand: null, lang: 'ar', sample: {
+    pieces: [{ piece: 'Hoodie', picks: { fit: 'Oversized', logo: 'Screen print', place: 'Back', fabric: 'French terry', cord: 'No cord' }, colours: [{ n: 'Bone', qty: 80 }] }],
+    pack: 'Branded box', ship: ['Egypt', 'Gulf'],
+  } });
+  const [receipt] = await mailsTo(email, 1);
+  expect(receipt.subject).toBe(`طلب العينة ${code} / Full Circle`);
+  expect(receipt.text).toContain('هودي / أوفرسايز / فرينش تيري / سكري × 80');
+  expect(receipt.text).toContain('/ar/track');
+  const alert = (await mailsTo('staff@fullcircle.test', 1)).find((m) => m.subject.startsWith(code))!;
+  expect(alert.subject).toContain('New sample request');
+  expect(alert.text).toContain('Fit: Oversized');
+  expect(alert.text).toContain('Language: Arabic');
+});
+
 test('a number that did not ask for WhatsApp updates gets no message: staff reply by hand', async () => {
   const contact = `010 ${String(Date.now()).slice(-8)}`;
   const { code } = await (await post('submit-request', requestForm({ contact, whatsappUpdates: false }))).json();
@@ -222,6 +247,20 @@ test('a visit carries the floor\'s address in the invite', async () => {
   const [mine] = await mailsTo(email, 1);
   expect(mine.text).toContain('Full Circle, Gisr El Suez, Cairo');
   expect(invite(mine)).toContain('LOCATION:Full Circle\\, Gisr El Suez\\, Cairo');
+});
+
+test('a call booked on the Arabic site is confirmed in Arabic, with its invite; staff read English', async () => {
+  const start = (await freeTimes())[5].slots[1], email = `mona-${run}@kind.test`;
+  const res = await post('book-call', booking({ kind: 'phone', start, email, name: 'منى', brand: '', lang: 'ar' }));
+  expect(res.status, await res.clone().text()).toBe(200);
+  const [row] = await rows('bookings', `email=eq.${email}&select=lang,brand`);
+  expect(row).toEqual({ lang: 'ar', brand: null });
+  const [mine] = await mailsTo(email, 1);
+  expect(mine.subject).toMatch(/^موعدك محجوز: مكالمة هاتفية مع Full Circle، /);
+  expect(invite(mine)).toContain(`DTSTART:${ics(start)}`);
+  expect(invite(mine)).toMatch(/SUMMARY:.*[\u0600-\u06FF]/);
+  await expect.poll(() => mails.filter((m) => m.reply_to === email && m.to.includes('staff@fullcircle.test')).length, { timeout: 15_000 }).toBe(1);
+  expect(mails.find((m) => m.reply_to === email && m.to.includes('staff@fullcircle.test'))!.subject).toMatch(/^Phone call booked: منى, /);
 });
 
 test('bookings the server must turn away save nothing', async () => {
