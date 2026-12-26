@@ -1,6 +1,8 @@
 // The emails the functions send: an alert to staff for each request and message, a receipt to a
 // brand that gave an email, the messages about orders (notify) and the invitations to sign in
-// (invite). Plain functions of their inputs, so the tests can read them too.
+// (invite). Plain functions of their inputs, so the tests can read them too. What a client gets is in the
+// language its form was sent in (26 Dec 2026); staff read English, whatever the client's language.
+import { SHARED_AR, ltr } from './ar.ts';
 import { NO_BRAND, REQUEST_QUESTIONS, type Contact, type Lang, type Source } from './forms.ts';
 import { sampleLineOf, sampleMinOk, samplePiece, sampleRows, sampleTotal, type SampleOrder } from './sample.ts';
 
@@ -20,12 +22,16 @@ export function reachLink(typed: string, reach: Contact): { label: string; href?
 }
 
 type Row = [label: string, value: string, href?: string];
+/** A word of the forms or the pieces, in Arabic. */
+const arabic = (s: string) => SHARED_AR[s] ?? s;
 
 /** The site's look in an email (as the sign-in code email, supabase/templates/sign-in-code.html): dark,
  * the logo, one card. Table layout and inline styles so it holds up in Gmail, Outlook and Apple Mail. */
 const LOOK = {
   bg: '#11110F', card: '#1B1B18', line: '#2E2D29', bone: '#E8E2D8', cotton: '#D8D0C3', dim: '#A39C90', faint: '#7E786D', red: '#BC2F29',
   sans: "'Helvetica Neue',Helvetica,Arial,sans-serif", mono: "'IBM Plex Mono',Menlo,Consolas,monospace",
+  // the faces mail apps have for Arabic (they load no web fonts)
+  arabic: "'SF Arabic','Segoe UI',Tahoma,Arial,sans-serif",
   img: 'https://fullcircle-co.com/email',
 };
 
@@ -33,28 +39,31 @@ const LOOK = {
  * A plain-text and an HTML version of the same rows. A row whose value is its own link (an address to
  * open) shows as a button.
  */
-function render(title: string, intro: string, rows: Row[], outro: string[] = []) {
-  const text = [title, '', intro, '', ...rows.map(([l, v, h]) => `${l}: ${v}${h && !v.includes(h) ? ` (${h})` : ''}`), ...(outro.length ? ['', ...outro] : []), '', 'Full Circle / Cairo / fullcircle-co.com'].join('\n');
-  const L = LOOK;
-  const button = (label: string, href: string) =>
-    `<tr><td style="padding-top:22px;"><a href="${esc(href)}" style="display:inline-block;background:${L.red};color:#ffffff;font-family:${L.sans};font-size:13px;line-height:16px;font-weight:600;letter-spacing:1px;text-transform:uppercase;text-decoration:none;padding:14px 22px;border-radius:10px;">${esc(label)}</a></td></tr>`;
-  const row = ([l, v, h]: Row) => h && h === v && /^https?:/.test(h)
-    ? button(l, h)
-    : `<tr><td style="padding:14px 0;border-top:1px solid ${L.line};"><div style="font-family:${L.mono};font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:${L.dim};padding-bottom:4px;">${esc(l)}</div><div style="font-family:${L.sans};font-size:15px;line-height:22px;color:${L.bone};">${h ? `<a href="${esc(h)}" style="color:${L.bone};text-decoration:underline;">${esc(v)}</a>` : esc(v).replace(/\n/g, '<br>')}</div></td></tr>`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(title)}</title></head>
-<body style="margin:0;padding:0;background:${L.bg};">
+function render(title: string, intro: string, rows: Row[], outro: string[] = [], lang: Lang = 'en') {
+  const ar = lang === 'ar', home = `https://fullcircle-co.com${ar ? '/ar' : ''}`, cairo = ar ? 'القاهرة' : 'Cairo';
+  const text = [title, '', intro, '', ...rows.map(([l, v, h]) => `${l}: ${v}${h && !v.includes(h) ? ` (${h})` : ''}`), ...(outro.length ? ['', ...outro] : []), '', `Full Circle / ${cairo} / fullcircle-co.com`].join('\n');
+  // Arabic runs from the right, in the faces mail apps have for it, with no capitals and no letter-spacing
+  const L = ar ? { ...LOOK, sans: LOOK.arabic, mono: LOOK.arabic } : LOOK, side = ar ? 'right' : 'left';
+  const caps = (spacing: string) => (ar ? '' : `letter-spacing:${spacing};text-transform:uppercase;`), lines = (en: number, arabic: number) => `line-height:${ar ? arabic : en}px`;
+  const button = (label: string, href: string, last: boolean) =>
+    `<tr><td style="padding:22px 0 ${last ? 0 : 22}px;"><a href="${esc(href)}" style="display:inline-block;background:${L.red};color:#ffffff;font-family:${L.sans};font-size:${ar ? 15 : 13}px;${lines(16, 20)};font-weight:600;${caps('1px')}text-decoration:none;padding:14px 22px;border-radius:10px;">${esc(label)}</a></td></tr>`;
+  const row = ([l, v, h]: Row, i: number) => h && h === v && /^https?:/.test(h)
+    ? button(l, h, i === rows.length - 1)
+    : `<tr><td style="padding:14px 0;border-top:1px solid ${L.line};"><div style="font-family:${L.mono};font-size:${ar ? 13 : 11}px;${lines(16, 20)};${caps('1.5px')}color:${L.dim};padding-bottom:4px;">${esc(l)}</div><div style="font-family:${L.sans};font-size:15px;${lines(22, 26)};color:${L.bone};">${h ? `<a href="${esc(h)}" style="color:${L.bone};text-decoration:underline;">${esc(v)}</a>` : esc(v).replace(/\n/g, '<br>')}</div></td></tr>`;
+  const html = `<!doctype html><html lang="${lang}"${ar ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background:${L.bg};"${ar ? ' dir="rtl"' : ''}>
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${L.bg};">${esc(intro)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${L.bg};"><tr><td align="center" style="padding:40px 16px 48px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td style="padding:0 4px 28px;"><a href="https://fullcircle-co.com" style="text-decoration:none;"><img src="${L.img}/logo.png" width="180" height="30" alt="Full Circle" style="display:block;border:0;width:180px;height:auto;"></a></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${ar ? ' dir="rtl"' : ''} style="max-width:560px;text-align:${side};">
+<tr><td style="padding:0 4px 28px;"><a href="${home}" style="text-decoration:none;"><img src="${L.img}/logo.png" width="180" height="30" alt="Full Circle" style="display:block;border:0;width:180px;height:auto;"></a></td></tr>
 <tr><td style="background:${L.card};border:1px solid ${L.line};border-radius:16px;padding:36px 32px 32px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="font-family:${L.sans};font-size:24px;line-height:29px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:${L.bone};padding-bottom:12px;">${esc(title)}</td></tr>
-<tr><td style="font-family:${L.sans};font-size:15px;line-height:23px;color:${L.cotton};padding-bottom:22px;">${esc(intro)}</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"${ar ? ' dir="rtl"' : ''} style="text-align:${side};">
+<tr><td style="font-family:${L.sans};font-size:24px;${lines(29, 36)};font-weight:800;${caps('.5px')}color:${L.bone};padding-bottom:12px;">${esc(title)}</td></tr>
+<tr><td style="font-family:${L.sans};font-size:15px;${lines(23, 27)};color:${L.cotton};padding-bottom:22px;">${esc(intro)}</td></tr>
 ${rows.map(row).join('\n')}
-${outro.map((p) => `<tr><td style="font-family:${L.sans};font-size:13px;line-height:20px;color:${L.dim};padding-top:20px;">${esc(p)}</td></tr>`).join('\n')}
+${outro.map((p) => `<tr><td style="font-family:${L.sans};font-size:13px;${lines(20, 24)};color:${L.dim};padding-top:20px;">${esc(p)}</td></tr>`).join('\n')}
 </table></td></tr>
-<tr><td style="padding:28px 4px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding-right:12px;vertical-align:middle;"><img src="${L.img}/mark.png" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:auto;"></td><td style="font-family:${L.sans};font-size:12px;line-height:18px;color:${L.faint};vertical-align:middle;">Full Circle / Cairo / <a href="https://fullcircle-co.com" style="color:${L.dim};text-decoration:none;">fullcircle-co.com</a></td></tr></table></td></tr>
+<tr><td style="padding:28px 4px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"${ar ? ' dir="rtl"' : ''}><tr><td style="padding-${ar ? 'left' : 'right'}:12px;vertical-align:middle;"><img src="${L.img}/mark.png" width="22" height="22" alt="" style="display:block;border:0;width:22px;height:auto;"></td><td style="font-family:${L.sans};font-size:12px;line-height:18px;color:${L.faint};vertical-align:middle;">Full Circle / ${cairo} / <a href="${home}" style="color:${L.dim};text-decoration:none;">fullcircle-co.com</a></td></tr></table></td></tr>
 </table></td></tr></table>
 </body></html>`;
   return { text, html };
@@ -105,6 +114,17 @@ export function staffRequestEmail(r: RequestMail) {
 
 /** The receipt a brand gets when it gave an email. */
 export function clientReceiptEmail(r: { code: string; brand: string; track?: string; sample?: SampleOrder | null; lang?: Lang }) {
+  if (r.lang === 'ar') return {
+    subject: `طلب العينة ${r.code} / Full Circle`,
+    ...render('وصلنا طلبك.', `شكرًا لك${r.brand ? `، ${r.brand}` : ''}. كود طلبك ${r.code}. احتفظ به، فهو يبقى مع الطلب حتى التسليم.`, [
+      ...(r.sample ? [['تصميمك', r.sample.pieces.map((s) => sampleLineOf(s, arabic)).join('\n')] as Row] : []),
+      ['المكالمة الأولى', 'سنراسلك لنحدد موعدها. نتكلم فيها عن المنتج والكمية وأين وصلت.'],
+      ['نطاق السعر', 'سعر العينة ونطاق سعر الكمية، قبل أن تلتزم بشيء.'],
+      ['كود الطلب', 'حين توافق، يُفتح طلبك على صفحة المتابعة، من المرحلة التي تبدأ عندها.'],
+      ...(r.track ? [['تابع طلبك', r.track, r.track], ['الدخول', 'بهذا الإيميل. نرسل لك كودًا من 6 أرقام في كل مرة.']] as Row[] : []),
+    ], [`لأي سؤال، رد على هذا الإيميل، أو راسلنا على واتساب: ${ltr(SITE.whatsapp)} (${ltr(SITE.whatsappUrl)}).`], 'ar'),
+    replyTo: SITE.email,
+  };
   const rows: Row[] = [
     ...(r.sample ? [['Your design', r.sample.pieces.map((s) => sampleLineOf(s)).join('\n')] as Row] : []),
     ['First call', 'We will message you to book it. We go through the product, the quantity and where you are now.'],
@@ -120,12 +140,12 @@ export function clientReceiptEmail(r: { code: string; brand: string; track?: str
   };
 }
 
-export type MessageMail = { at: Date; name: string; typed: string; reach: Contact; text: string; source: Source; via?: 'contact' | 'whatsapp' };
+export type MessageMail = { at: Date; name: string; typed: string; reach: Contact; text: string; source: Source; via?: 'contact' | 'whatsapp'; lang?: Lang };
 
 /** The alert staff get for a contact message, or for a reply to the WhatsApp number. */
 export function staffMessageEmail(m: MessageMail) {
   const reach = reachLink(m.typed, m.reach);
-  const rows: Row[] = [['From', m.name], ['Contact', reach.label, reach.href], ['Message', m.text]];
+  const rows: Row[] = [['From', m.name], ['Contact', reach.label, reach.href], ['Message', m.text], ...(m.lang === 'ar' ? [['Language', 'Arabic: reply in Arabic'] as Row] : [])];
   const from = sourceLine(m.source);
   if (from) rows.push(['Came from', from]);
   rows.push(['Received', cairoTime(m.at)]);
@@ -137,6 +157,8 @@ export function staffMessageEmail(m: MessageMail) {
 export type BookingMail = {
   kind: 'visit' | 'phone' | 'online'; when: string; name: string; brand: string; phone: string; whatsapp: string | null; email: string;
   note: string; meet: string | null; at: Date; source: Source;
+  /** the language the booking was made in */
+  lang?: Lang;
 };
 const KIND_WORDS = { visit: 'Visit at the floor', phone: 'Phone call', online: 'Online meeting' } as const;
 
@@ -147,6 +169,7 @@ export function staffBookingEmail(b: BookingMail) {
     b.whatsapp ? ['WhatsApp', b.whatsapp, `https://wa.me/${b.whatsapp.slice(1)}`] : ['Phone', `${b.phone} (check the country code)`],
     ['Email', b.email, `mailto:${b.email}`],
   ];
+  if (b.lang === 'ar') rows.push(['Language', 'Arabic: speak Arabic']);
   if (b.meet) rows.push(['Video link', b.meet, b.meet]);
   if (b.note) rows.push(['About', b.note]);
   const from = sourceLine(b.source);
@@ -157,7 +180,15 @@ export function staffBookingEmail(b: BookingMail) {
 }
 
 /** The confirmation a client gets for a call they booked, with the invite to add it to their calendar. */
-export function clientBookingEmail(b: Pick<BookingMail, 'kind' | 'when' | 'name' | 'phone' | 'whatsapp' | 'meet'>) {
+export function clientBookingEmail(b: Pick<BookingMail, 'kind' | 'when' | 'name' | 'phone' | 'whatsapp' | 'meet'> & { lang?: Lang }) {
+  if (b.lang === 'ar') {
+    const kind = arabic(KIND_WORDS[b.kind]), rows: Row[] = [['متى', `${b.when} بتوقيت القاهرة (30 دقيقة)`], ['كيف', kind]];
+    if (b.kind === 'visit') rows.push(['العنوان', 'Full Circle، جسر السويس، القاهرة']);
+    if (b.kind === 'phone') rows.push(['نتصل بك على', ltr(b.whatsapp ?? b.phone)]);
+    if (b.kind === 'online') rows.push(b.meet ? ['انضم إلى المكالمة', b.meet, b.meet] : ['رابط الفيديو', 'نرسله لك على واتساب قبل الموعد']);
+    rows.push(['لتغيير الموعد', `راسلنا على واتساب ${ltr(SITE.whatsapp)}`, SITE.whatsappUrl]);
+    return { subject: `موعدك محجوز: ${kind} مع Full Circle، ${b.when}`, ...render('موعدك محجوز.', `أهلًا ${b.name}، شكرًا لك. افتح الدعوة المرفقة لتضيفها إلى تقويمك.`, rows, [], 'ar') };
+  }
   const rows: Row[] = [['When', `${b.when}, Cairo time (30 minutes)`], ['How', KIND_WORDS[b.kind]]];
   if (b.kind === 'visit') rows.push(['Where', 'Full Circle, Gisr El Suez, Cairo']);
   if (b.kind === 'phone') rows.push(['We call you on', b.whatsapp ?? b.phone]);
@@ -175,8 +206,36 @@ export type OrderMail = {
   id: number; code: string; name: string; stage: number; brand: string;
   /** the latest decision, and the latest client note or photo request, if any */
   decision?: string; note?: string; photoStage?: number;
+  /** the client's language: its request's (an order opened without one is in English) */
+  lang?: Lang;
 };
 export type OrderEvent = 'decision_opened' | 'stage_moved' | 'photo_added' | 'decision_approved' | 'changes_asked' | 'photo_asked';
+
+/** The events staff hear of; the client's people hear of the rest. */
+const STAFF_EVENTS: readonly OrderEvent[] = ['decision_approved', 'changes_asked', 'photo_asked'];
+/** The stages in Arabic, as the site names an order's steps. */
+const STAGES_AR = ['تصميم المنتج', 'التيك باك', 'القماش والإكسسوارات', 'الباترون', 'العينة', 'الإنتاج', 'مراقبة الجودة', 'التسليم'] as const;
+
+/** The client's emails about an order, in Arabic. */
+function orderEmailAr(event: OrderEvent, o: OrderMail, portal: string, count: number) {
+  // a subject opens with Arabic, so mail apps set the whole line right to left
+  const order: Row = ['الطلب', `${o.code} / ${o.name}`], stage = STAGES_AR[Math.min(Math.max(o.stage, 1), 8) - 1];
+  const signIn = ['ادخل بهذا الإيميل، ونرسل لك كودًا من 6 أرقام.'];
+  if (event === 'decision_opened') return {
+    subject: `قرارك: ${o.decision ?? 'في انتظارك'} / ${o.code}`,
+    ...render('قرار في انتظارك.', `${o.brand}، نحتاج ردّك على ${o.name} لنكمل.`, [order, ['القرار', o.decision ?? '—'], ['افتح القرار', portal, portal]], signIn, 'ar'),
+  };
+  if (event === 'stage_moved') return {
+    subject: `وصل ${o.name} إلى مرحلة: ${stage} / ${o.code}`,
+    ...render(`المرحلة الآن: ${stage}.`, `${o.brand}، انتقل طلبك إلى مرحلته القادمة.`, [order, ['المرحلة', stage], ['تابع الطلب', portal, portal]], signIn, 'ar'),
+  };
+  // one photo, two, a few (3 to 10), many: Arabic counts them differently
+  const photos = count === 1 ? 'صورة جديدة' : count === 2 ? 'صورتان جديدتان' : count <= 10 ? `${count} صور جديدة` : `${count} صورة جديدة`;
+  return {
+    subject: `${photos} لطلبك / ${o.code}`,
+    ...render(`${photos}.`, `${o.brand}، أضفنا إلى صفحة طلبك ${photos.replace('صورتان جديدتان', 'صورتين جديدتين')}: ${o.name}.`, [order, ['شاهد الصور', portal, portal]], signIn, 'ar'),
+  };
+}
 
 /**
  * The email for one event on an order. The client's people get the first three, with a link to the
@@ -184,6 +243,7 @@ export type OrderEvent = 'decision_opened' | 'stage_moved' | 'photo_added' | 'de
  * photos added at once into one email.
  */
 export function orderEmail(event: OrderEvent, o: OrderMail, site: string, count = 1) {
+  if (o.lang === 'ar' && !STAFF_EVENTS.includes(event)) return orderEmailAr(event, o, `${site}/ar/track`, count);
   const portal = `${site}/track`, admin = `${site}/admin#/order/${o.id}`;
   const order: Row = ['Order', `${o.code} / ${o.name}`];
   const signIn = 'Sign in with this email address; we send you a 6-digit code.';

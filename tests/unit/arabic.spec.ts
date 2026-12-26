@@ -33,7 +33,11 @@ function written(file: string): string[] {
   };
   const walk = (n: ts.Node) => {
     if (ts.isCallExpression(n) && n.expression.getText() === 't' && n.arguments[0]) said(n.arguments[0]);
-    if (ts.isVariableDeclaration(n) && /^(SEND|SENDING|LOGIN_LEAD|REQUEST_LINE|PATH_LINE|AUTH_ERRORS)$/.test(n.name.getText()) && n.initializer) literals(n.initializer);
+    if (ts.isVariableDeclaration(n) && /^(SEND|SENDING|REQUEST_LINE|PATH_LINE|AUTH_ERRORS)$/.test(n.name.getText()) && n.initializer) literals(n.initializer);
+    // anything else that reads as a line of English ("Fewer? Book a call"), wherever it is handed on from; an
+    // Error's own message is for the console
+    if (ts.isNewExpression(n) && n.expression.getText() === 'Error') return;
+    if (ts.isStringLiteralLike(n) && n.text !== 'Full Circle' && /^[A-Z][a-z’'?]*( [\w’'?+,.:/()–…-]+)+$/.test(n.text)) out.push(n.text);
     ts.forEachChild(n, walk);
   };
   walk(src);

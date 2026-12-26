@@ -1700,7 +1700,7 @@ body:is([data-page="egypt"],[data-page="jeans"],[data-page="privatelabel"],[data
 .dys-stage[data-view="3d"] .dys-3d{opacity:1;pointer-events:auto}
 .dys-stage[data-view="photo"] .dys-photo{opacity:1;pointer-events:auto}
 .dys-stage.no3d[data-view="3d"] .dys-flat{opacity:1}
-.dys-done{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-family:var(--f-wide);font-weight:700;font-size:clamp(14px,1.6vw,20px);letter-spacing:.02em;opacity:0;transition:opacity 400ms;white-space:nowrap}
+.dys-done{position:absolute;left:50%;bottom:12.5%;line-height:1;transform:translateX(-50%);font-family:var(--f-wide);font-weight:700;font-size:clamp(14px,1.6vw,20px);letter-spacing:.02em;opacity:0;transition:opacity 400ms;white-space:nowrap}
 .dys-stage.done .dys-done{opacity:1}
 .dys-views{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .dys-views button{all:unset;cursor:pointer;font:500 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border:1px solid var(--line);border-radius:var(--r-m);color:var(--cotton);min-height:20px}

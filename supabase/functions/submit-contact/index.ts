@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
   later((async () => {
     const staff = staffEmails();
-    const alert = staffMessageEmail({ at: new Date(saved.created_at), name: m.name, typed: m.contact, reach: m.reach, text: m.text, source: m.source });
+    const alert = staffMessageEmail({ at: new Date(saved.created_at), name: m.name, typed: m.contact, reach: m.reach, text: m.text, source: m.source, lang: m.lang });
     const sent = await sendEmail({ to: staff, ...alert, replyTo: m.reach.channel === 'email' ? m.reach.email : undefined });
     await logNotification(client, { event: 'contact_message', audience: 'staff', channel: 'email', recipients: staff, sent, message_id: saved.id });
   })());

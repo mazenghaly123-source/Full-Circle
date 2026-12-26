@@ -8,14 +8,14 @@
 import { provide } from '../core/lifecycle';
 import { $, byId, focusHeading, markInvalid, rm, toast, vib } from '../core/util';
 import { book } from '../core/state';
-import { lang, t } from '../core/i18n';
+import { ar, lang, t } from '../core/i18n';
 import { source } from '../core/source';
 import { track } from '../shell/analytics';
 import { updBar, updGo } from '../shell/mbar';
 import { isProblem, submit } from '../core/send';
 import { BACKEND } from '../../data/backend';
 import { BOOKING, waSent } from '../../data/site';
-import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort, timeShort as timeLabel, tooSoon, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
+import { BOOKING_NOTICE, BOOK_ERRORS, checkBooking, dayShort, timeShort as timeLabel, tooSoon, whenText, type BookingData, type Day } from '../../../supabase/functions/_shared/booking';
 
 const SEND = 'Book it', SENDING = 'Booking…';
 /** The free times are fetched again, on the visitor's next tap or key or return to the tab, once older than this. */
@@ -228,9 +228,9 @@ export const bookFeature = provide('book', {
         if (here) fail(out.error, bad);
         return;
       }
-      book.sent = true; book.when = out.when; book.meet = out.meet;
+      book.sent = true; book.when = ar ? whenText(start, undefined, 'ar') : out.when; book.meet = out.meet;
       track('generate_lead', { form: 'book_call', kind: book.kind });
-      toast(t('Booked / {when}', { when: out.when })); updGo();
+      toast(t('Booked / {when}', { when: book.when })); updGo();
       if (!here) return;
       updBar();
       showSent(document);

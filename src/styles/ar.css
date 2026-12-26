@@ -44,3 +44,10 @@ svg{direction:ltr}
 .make.acc .go::after{content:"←"}
 /* An icon beside a label: Arabic type has no side bearing of its own to keep them apart. */
 .pf-checks .ic{margin-inline-end:10px}
+
+/* Numbers and emails are typed left to right, from the right-hand edge; the hint in an empty field is Arabic. */
+input:is([type=tel],[inputmode=email],#fContact,#cReach,#tId,#tCode){direction:ltr;text-align:right}
+input:is([type=tel],[inputmode=email],#fContact,#cReach,#tId,#tCode):placeholder-shown{direction:rtl}
+#tCode:not(:placeholder-shown){letter-spacing:.4em!important}
+/* What staff write on an order (its name, a decision, a log line) may be English: each line keeps its own direction. */
+#oName,#oMeta,#oDecH,#oDecP,#tList .ord span,.log2 td,.spec2 td{unicode-bidi:plaintext;text-align:right}

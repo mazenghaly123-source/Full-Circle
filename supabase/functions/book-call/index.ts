@@ -5,8 +5,10 @@
 // { slots: true }: the days ahead with their free times, as { calendar: true, days }.
 // BookingData (_shared/booking.ts): checks it and the Turnstile token, checks the time is still free, saves the
 //   booking (one booking per time, held by the database too), and emails the client a confirmation and staff an
-//   alert, each with the calendar invite attached. Answers with the time in words.
+//   alert, each with the calendar invite attached. Answers with the time in words. The client's answer, email and
+//   invite are in the language it booked in; staff's are in English.
 import { BOOKING_NOTICE, BOOKING_RULES, BOOK_ERRORS, FLOOR, KIND_TITLES, MEET_URL, checkBooking, endOf, freeDays, inviteFile, slotRefusal, whenText, type Busy } from '../_shared/booking.ts';
+import { SHARED_AR, ltr } from '../_shared/ar.ts';
 import { clientBookingEmail, staffBookingEmail } from '../_shared/emails.ts';
 import { ERRORS } from '../_shared/forms.ts';
 import { crash, db, human, later, preflight, refuse, reply, sendEmail, staffEmails } from '../_shared/server.ts';
@@ -66,16 +68,18 @@ Deno.serve(async (req) => {
     return crash('insert booking', err, ERRORS.failed);
   }
 
-  const when = whenText(b.start), meet = b.kind === 'online' ? MEET_URL : null;
+  const when = whenText(b.start), meet = b.kind === 'online' ? MEET_URL : null, ar = b.lang === 'ar', whenHere = ar ? whenText(b.start, undefined, 'ar') : when;
   later((async () => {
     const reach = b.whatsapp ?? b.phone;
-    const invite = (title: string, description: string) => ({
+    const invite = (title: string, description: string, floor: string = FLOOR) => ({
       filename: 'invite.ics', contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
-      content: inviteFile({ id: saved.id, kind: b.kind, start: b.start, end, title, description, location: b.kind === 'visit' ? FLOOR : undefined }),
+      content: inviteFile({ id: saved.id, kind: b.kind, start: b.start, end, title, description, location: b.kind === 'visit' ? floor : undefined }),
     });
     const toClient = await sendEmail({
-      to: [b.email], ...clientBookingEmail({ ...b, when, meet }),
-      attachments: [invite(`${KIND_TITLES[b.kind]} with Full Circle`, b.kind === 'phone' ? `We call you on ${reach}.` : b.kind === 'online' ? (meet ? `Join the call: ${meet}` : 'We send the video link on WhatsApp before the call.') : 'At the floor, Gisr El Suez, Cairo.')],
+      to: [b.email], ...clientBookingEmail({ ...b, when: whenHere, meet }),
+      attachments: [ar
+        ? invite(`${SHARED_AR[KIND_TITLES[b.kind]]} مع Full Circle`, b.kind === 'phone' ? `نتصل بك على ${ltr(reach)}.` : b.kind === 'online' ? (meet ? `انضم إلى المكالمة: ${meet}` : 'نرسل لك رابط الفيديو على واتساب قبل الموعد.') : 'في المصنع، جسر السويس، القاهرة.', 'Full Circle، جسر السويس، القاهرة')
+        : invite(`${KIND_TITLES[b.kind]} with Full Circle`, b.kind === 'phone' ? `We call you on ${reach}.` : b.kind === 'online' ? (meet ? `Join the call: ${meet}` : 'We send the video link on WhatsApp before the call.') : 'At the floor, Gisr El Suez, Cairo.')],
     });
     if (toClient.status !== 'sent') console.error('[booking email to client]', toClient.status, toClient.detail);
     const toStaff = await sendEmail({
@@ -84,5 +88,5 @@ Deno.serve(async (req) => {
     });
     if (toStaff.status !== 'sent') console.error('[booking email to staff]', toStaff.status, toStaff.detail);
   })());
-  return reply({ ok: true, when, meet });
+  return reply({ ok: true, when: whenHere, meet });
 });

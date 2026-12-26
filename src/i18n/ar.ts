@@ -390,7 +390,7 @@ const REQUEST: Record<string, string> = {
 
 const BOOK: Record<string, string> = {
   'You pick the time with us on WhatsApp.': 'نتفق على الموعد معًا على واتساب.',
-  'Pick a time: it is booked on the spot, and the invite comes by email.': 'اختر الموعد: يُحجز في لحظتها، وتصلك الدعوة على الإيميل.',
+  'Pick a time: it is booked on the spot, and the invite comes by email.': 'اختر الموعد: يُحجز فورًا، وتصلك الدعوة على الإيميل.',
   'Book a call.': 'احجز مكالمة.',
   'Thirty minutes with us, at the floor, on the phone or online. The first call is free.': '30 دقيقة معنا، في المصنع أو على الهاتف أو أونلاين. والمكالمة الأولى مجانية.',
   '01 / How': '01 / كيف نلتقي',

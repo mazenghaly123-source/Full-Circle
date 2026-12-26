@@ -498,7 +498,7 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQ
  * the database functions would (approving closes the decision and logs it; the stage stays).
  * Returns the calls made, as { fn, body }.
  */
-export async function mockPortal(page: Page, opts: { requests?: object[] } = {}) {
+export async function mockPortal(page: Page, opts: { requests?: object[]; designs?: object[] } = {}) {
   const calls: { fn: string; body: any }[] = [];
   const requests = opts.requests ?? [];
   const orders = portalOrders();
@@ -508,6 +508,7 @@ export async function mockPortal(page: Page, opts: { requests?: object[] } = {})
   const rpcs: Record<string, (b: any) => { status: number; json?: object }> = {
     my_updates_consent: () => ({ status: 200, json: updates ? [{ channel: 'whatsapp', opted_in: true }] : [] }),
     my_requests: () => ({ status: 200, json: requests }),
+    my_designs: () => ({ status: 200, json: opts.designs ?? [] }),
     set_updates_consent: (b) => { updates = b.p_opted_in; return { status: 200 }; },
     approve_decision: (b) => {
       const o = orders.find((x) => x.order_decisions.some((d) => d.id === b.p_decision))!, d = o.order_decisions.find((x) => x.id === b.p_decision);

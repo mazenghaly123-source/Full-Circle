@@ -2,7 +2,8 @@
 import { expect, test } from '@playwright/test';
 import { SAMPLE_PIECES, cleanSample, isAsked, qtyBand, questionsOf, sampleMinOk, samplePicks, sampleRows, type SampleSpec } from '../../supabase/functions/_shared/sample';
 import { isOption, belowMinimum } from '../../supabase/functions/_shared/forms';
-import { clientReceiptEmail, staffRequestEmail } from '../../supabase/functions/_shared/emails';
+import { clientBookingEmail, clientReceiptEmail, orderEmail, staffRequestEmail } from '../../supabase/functions/_shared/emails';
+import { whenText } from '../../supabase/functions/_shared/booking';
 import { GARMENTS, STYLE_CLOSING, firstOf, flatSvg, hexOf } from '../../src/data/builder';
 
 const spec = (i: number, k = 0): SampleSpec => {
@@ -68,4 +69,30 @@ test('the spec sheet reads the same in the emails', () => {
   expect(mail.text).toContain('Packing: Branded box');
   expect(mail.text).toContain('Language: Arabic');
   expect(clientReceiptEmail({ code: 'FC-2501', brand: 'Acme', sample }).text).toContain('Your design: Hoodie / Regular / Heavyweight fleece / Black × 40 + Bone × 40');
+});
+
+test('a client who wrote in Arabic is answered in Arabic, and staff in English', () => {
+  const s = { ...spec(2), colours: [{ n: 'Black', qty: 40 }, { n: 'Bone', qty: 40 }] }, sample = { pieces: [s], pack: 'Branded box', ship: ['Gulf'] };
+  const receipt = clientReceiptEmail({ code: 'FC-2501', brand: 'Acme', sample, track: 'https://fullcircle-co.com/ar/track', lang: 'ar' });
+  expect(receipt.subject).toBe('طلب العينة FC-2501 / Full Circle');
+  expect(receipt.html).toContain('<html lang="ar" dir="rtl">');
+  expect(receipt.text).toContain('تصميمك: هودي / ريجولر / ميلتون ثقيل / أسود × 40 + سكري × 40');
+  expect(receipt.text).toContain('https://fullcircle-co.com/ar/track');
+
+  const when = whenText('2026-12-28T08:00:00Z', undefined, 'ar');
+  expect(when).toBe('الاثنين 28 ديسمبر، 10:00');
+  const call = clientBookingEmail({ kind: 'visit', when, name: 'لينا', phone: '01011435406', whatsapp: '+201011435406', meet: null, lang: 'ar' });
+  expect(call.subject).toBe(`موعدك محجوز: زيارة المصنع مع Full Circle، ${when}`);
+  expect(call.text).toContain('جسر السويس، القاهرة');
+
+  const order = { id: 1, code: 'FC-2501', name: 'Oversized hoodie', stage: 5, brand: 'Acme', decision: 'Approve sample 02', lang: 'ar' as const }, site = 'https://fullcircle-co.com';
+  expect(orderEmail('stage_moved', order, site).text).toContain('المرحلة: العينة');
+  expect(orderEmail('photo_added', order, site, 3).subject).toBe('3 صور جديدة لطلبك / FC-2501');
+  for (const e of ['decision_opened', 'stage_moved', 'photo_added'] as const) expect(orderEmail(e, order, site).text).toContain(`${site}/ar/track`);
+  // what staff get stays in English, and opens the admin
+  for (const e of ['decision_approved', 'changes_asked', 'photo_asked'] as const) expect(orderEmail(e, order, site).html).toContain('<html lang="en">');
+
+  // nothing in English is left but names, codes and addresses
+  for (const m of [receipt, call, orderEmail('decision_opened', { ...order, decision: undefined }, site)])
+    expect(m.text.replace(/https?:\/\/\S+|Full Circle|fullcircle-co\.com|FC-2501|Acme|Oversized hoodie/g, '')).not.toMatch(/[A-Za-z]{2,}/);
 });

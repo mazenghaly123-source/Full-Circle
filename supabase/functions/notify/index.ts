@@ -9,12 +9,15 @@
 //
 // POST, signed in (as a client's person or staff).
 import { orderEmail, type OrderEvent, type OrderMail } from '../_shared/emails.ts';
+import type { Lang } from '../_shared/forms.ts';
 import { caller, crash, db, preflight, refuse, reply, sendEmail, siteUrl } from '../_shared/server.ts';
 import { orderMessage, sendWhatsApp } from '../_shared/whatsapp.ts';
 
 type Queued = { id: number; order_id: number; event: OrderEvent; audience: 'staff' | 'client'; channel: 'email' | 'whatsapp'; recipient: string };
 type Order = {
   id: number; code: string; name: string; stage: number; clients: { brand: string } | null;
+  /** the request it was opened from, if any: its language is the client's */
+  requests: { lang: Lang } | null;
   order_decisions: { title: string; opened_at: string }[];
   order_events: { id: number; kind: string; stage: number | null; note: string | null }[];
 };
@@ -30,7 +33,7 @@ Deno.serve(async (req) => {
     if (!queued.length) return reply({ sent: 0 });
     const ids = [...new Set(queued.map((q) => q.order_id))];
     const orders = await client.select<Order>('orders',
-      'id,code,name,stage,clients(brand),order_decisions(title,opened_at),order_events(id,kind,stage,note)', { id: `in.(${ids.join(',')})` });
+      'id,code,name,stage,clients(brand),requests(lang),order_decisions(title,opened_at),order_events(id,kind,stage,note)', { id: `in.(${ids.join(',')})` });
 
     // one message per person, order, event and channel
     const groups = new Map<string, Queued[]>();
@@ -63,6 +66,6 @@ function mailOf(o: Order, event: OrderEvent): OrderMail {
   const asked = event === 'changes_asked' ? latest('changes_asked') : event === 'photo_asked' ? latest('photo_asked') : undefined;
   return {
     id: o.id, code: o.code, name: o.name, stage: o.stage, brand: o.clients?.brand ?? 'The client',
-    decision: decision?.title, note: asked?.note ?? undefined, photoStage: asked?.stage ?? undefined,
+    decision: decision?.title, note: asked?.note ?? undefined, photoStage: asked?.stage ?? undefined, lang: o.requests?.lang,
   };
 }

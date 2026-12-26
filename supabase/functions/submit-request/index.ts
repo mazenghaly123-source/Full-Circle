@@ -7,6 +7,7 @@
 // POST application/json: RequestData in _shared/forms.ts; or { followUp: FollowUpData }, the answers
 // on the screen after sending (how they heard of us, where they sell), with the code and that key.
 import { ERRORS, FOLLOW_UP, NOTICE, belowMinimum, checkFollowUp, checkRequest } from '../_shared/forms.ts';
+import { SHARED_AR } from '../_shared/ar.ts';
 import { clientReceiptEmail, staffRequestEmail } from '../_shared/emails.ts';
 import { cleanSample } from '../_shared/sample.ts';
 import { crash, db, human, later, logNotification, preflight, refuse, reply, sameContact, sendEmail, siteUrl, staffEmails } from '../_shared/server.ts';
@@ -52,7 +53,8 @@ Deno.serve(async (req) => {
     try {
       await client.insert('contact_consents', {
         channel: 'whatsapp', address: whatsapp ?? r.contact, purpose: 'order_updates', opted_in: r.whatsappUpdates,
-        wording: NOTICE.whatsappUpdates, wording_version: NOTICE.version, source: `request ${saved.code}`, request_id: saved.id,
+        // the words the brand read next to the box, in its language
+        wording: r.lang === 'ar' ? SHARED_AR[NOTICE.whatsappUpdates] : NOTICE.whatsappUpdates, wording_version: NOTICE.version, source: `request ${saved.code}`, request_id: saved.id,
       });
     } catch (err) {
       await client.delete('requests', { id: `eq.${saved.id}` }).catch(() => {});
