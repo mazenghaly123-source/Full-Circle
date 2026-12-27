@@ -15,7 +15,7 @@ import {
   type Question, type SamplePiece, type SampleSpec,
 } from '../../../supabase/functions/_shared/sample';
 import { REQUEST_ALSO, type AlsoOption } from '../../../supabase/functions/_shared/forms';
-import type { Turntable } from './turntable';
+import type { Piece } from './piece';
 
 /** A piece on the page: its answers, its colours in the order picked, and the quantities typed (the rest follow the minimum). */
 type Sel = { p: SamplePiece; picks: Picks; colours: string[]; qty: Record<string, number> };
@@ -23,6 +23,8 @@ type Sel = { p: SamplePiece; picks: Picks; colours: string[]; qty: Record<string
 /** What the last step offers: the launch content and the branding. The other extras come before a design, not after it. */
 const ALSO = REQUEST_ALSO.options.filter((o) => o !== 'Tech pack' && o !== 'Patterns');
 const GAP = 7;
+/** The hoodies in the sheet's photos are drawn as close as the other pieces are photographed. */
+const NEAR = 1.25;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fresh = (p: SamplePiece): Sel => ({ p, picks: firstOf(p), colours: [shownIn(p)], qty: {} });
@@ -156,7 +158,7 @@ export const builderFeature = provide('builder', {
     const keep = () => keepDesign({ order: { pieces: list.map(specOf), pack: order.pack, ship: order.ship }, also: order.also, step, done });
 
     // ---- the piece ----
-    let table: Turntable | null = null, opening = false, worn = '';
+    let table: Piece | null = null, opening = false, worn = '';
     const ready = opened(signal);
     /** The side the step is about: where the logo is while it is picked, the front for the rest. */
     const facing = () => (!done && STEPS[step].k === 'logo' ? placeAt(s().picks.place) : placeAt());
@@ -172,8 +174,8 @@ export const builderFeature = provide('builder', {
       if (opening || !cv.clientWidth) return;
       opening = true; await ready;
       try {
-        const { turntable } = await import('./turntable'); if (signal.aborted) return;
-        table = turntable(cv, { turned: sides }); table.resize(); table.turn(facing(), true); void dress();
+        const { piece } = await import('./piece'); if (signal.aborted) return;
+        table = piece(cv, { turned: sides }); table.resize(); table.turn(facing(), true); void dress();
       } catch { /* no WebGL here: the still photo stays */ }
     };
     const size = new ResizeObserver(() => { table?.resize(); void open(); }); size.observe(cv);
@@ -184,10 +186,10 @@ export const builderFeature = provide('builder', {
     async function photograph() {
       const run = ++taking, imgs = [...card.querySelectorAll<HTMLImageElement>('img[data-still]')], c = document.createElement('canvas');
       c.width = 600; c.height = 720;
-      let own: Turntable | null = null;
+      let own: Piece | null = null;
       await ready;
       try {
-        const { turntable } = await import('./turntable'); own = turntable(c);
+        const { piece } = await import('./piece'); own = piece(c, { near: NEAR });
         for (const img of imgs) { if (run !== taking || signal.aborted) break; const src = await own.still(wear(list[+img.dataset.still!]), img.dataset.back ? 195 : 15); if (run === taking) img.src = src; }
       } catch { /* the piece's own still stays */ }
       own?.dispose();

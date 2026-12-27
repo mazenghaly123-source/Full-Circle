@@ -5,6 +5,7 @@
 // never turns on its own. WebGL 2, no library.
 import { rm } from '../core/util';
 import { STUDIO } from '../../data/builder';
+import type { Look } from './sewn';
 
 /** What lies on the cloth: a picture cut out of its own photo, at one of the garment's places. */
 export type Decal = { src: string; place: string; /** its width there (1 fills the place) */ size?: number; /** printed in this ink, not in its own colour */ ink?: string };
@@ -22,6 +23,8 @@ export type Cloth = {
   on?: Decal[];
   /** Before it is cloth: the same piece as a pencil sketch. */
   sketch?: boolean;
+  /** A hoodie: it is not one of the photographs but live in 3D, and wears this (sewn.ts). */
+  sewn?: Look;
 };
 
 /** The size of one photo, how many there are, and a sheet's layout (scripts in docs/turntables.md write it). */

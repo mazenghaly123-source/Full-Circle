@@ -23,3 +23,6 @@ scene in the page.
 - A new piece, cut or cloth is a new set of photos: `scripts/studio/`, [turntables.md](../turntables.md).
 - The models' makers are credited on the page (CC BY 4.0).
 - three.js stays for the hero's mark only.
+
+**Amended the same day:** the hoodie and the zip hoodie went back to the sewn, live 3D (`src/scripts/pages/sewn.ts`): Mazen saw both and
+preferred it. The rest stays photographed.

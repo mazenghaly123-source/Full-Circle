@@ -82,9 +82,11 @@ export function spinOf(p: SamplePiece, picks: Picks): [spin: string, ...Fit] {
   return [spin, ...fit];
 }
 /** Every garment photographed, by the folder of its photos. */
+/** The hoodies are not among them: they are live in 3D, sewn from a real pattern (Mazen, 27 Dec 2026; scripts/pages/sewn.ts). */
+export const SEWN = ['hoodie', 'ziphoodie'];
 export const SPINS = [...new Set([
   ...Object.values(JEANS).map(([s]) => s), ...Object.values(JACKETS), 'cargo-two', 'cargo-four',
-  ...SAMPLE_PIECES.map((p) => p.key).filter((k) => !['jeans', 'jacket', 'cargo'].includes(k)),
+  ...SAMPLE_PIECES.map((p) => p.key).filter((k) => !['jeans', 'jacket', 'cargo', ...SEWN].includes(k)),
 ])];
 
 /** Photographed in a smooth shell cloth, so a dull one shows less of its shine. */
@@ -118,6 +120,7 @@ export function clothOf(p: SamplePiece, picks: Picks, colour: string, brand = tr
   const on: Decal[] = [], under = second && picks.place === 'Sleeve' ? isLight(second) : light;
   if (brand && picks.label) on.push({ src: `${STUDIO}/label/${slug(picks.label)}.webp`, place: 'Label', size: LABEL_SIZE[picks.label] ?? 1, ...(picks.label === 'Heat transfer' && light ? { ink: '#1b1b19' } : {}) });
   if (brand && picks.logo && picks.logo !== NO_LOGO) on.push({ src: `${STUDIO}/logo/${slug(picks.logo)}.webp`, place: picks.place, ...(under && ONE_INK.includes(picks.logo) ? { ink: '#1b1b19' } : {}) });
+  if (SEWN.includes(p.key)) { const { logo, label, ...plain } = picks; return { spin, colour: chip, sewn: { picks: brand ? picks : plain, colour: chip, metal: metalOf(picks.metal) } }; }
   return { spin, sx, sy, ...dye, trim, metal, shine: shineOf(spin, picks.fabric), second, on };
 }
 

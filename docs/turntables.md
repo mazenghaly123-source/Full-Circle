@@ -2,7 +2,8 @@
 
 Design your sample, Home's band and How it works' demo show ready-made garments, photographed from every side, not
 shapes drawn in code. Mazen, 26 Dec: "the biggest thing that makes the site look AI-generated is the small details you
-generate in code … look for alternatives made by hand". This page says what they are, how to make them again or add
+generate in code … look for alternatives made by hand". The hoodie and the zip hoodie are the exception: they are live 3D again, at his
+word (27 Dec; `src/scripts/pages/sewn.ts`), and `hoodies.py` takes their stills and the sketch. This page says what they are, how to make them again or add
 one, and whose work they are.
 
 ## What a garment is on the site
@@ -71,7 +72,7 @@ https://sketchfab.com/3d-models/<id>.
 | Jeans: baggy | `5a9b5a0ce4944cad97fc9e2d6ddfc6a4` | artemlevandovskiy24 | Print taken off, stitching sewn again |
 | Jeans: skinny | `35b2c9363cd441ba860c776be39b41bb` | artemlevandovskiy24 | The same |
 | Denim jacket | `a685d590d0724ea4a27aeb2aaa851c89` | digitalfashionwear | New denim |
-| Hoodie | `97611a53e3b846f69e0655b210f72b2f` | virtualpandora | Print taken off |
+| The hoodie's pattern | `97611a53e3b846f69e0655b210f72b2f` | virtualpandora | Its flat pieces, laid out |
 | T-shirt | `5a21282b2e454d1696547148f617d3d0` | Tabbuso | New cloth |
 | Polo | `7133823ee1c5439ca6e0ad35f0670d9e` | albertoch | Print taken off |
 | Tank top | `d6b2561de39f423f9c7a2e7944485beb` | Shift4cube | New cloth |
@@ -84,7 +85,7 @@ https://sketchfab.com/3d-models/<id>.
 | Puffer | `10bcdbce52954c61bf37846cc1d82ce7` | maxsbond.work | A known brand's badge taken off |
 | The jacket's pattern | `7d95660645834760a0a638775e5fe4a7` | oluwaphemi | Its flat pieces, laid out |
 
-Mint (https://mint.gg, CC0): the zip hoodie, the sweatshirt, the cargo with two pockets, and the work, coach, bomber, varsity
+Mint (https://mint.gg, CC0): the sweatshirt, the cargo with two pockets, and the work, coach, bomber, varsity
 and windbreaker jackets. Poly Haven (https://polyhaven.com/textures/fabric, CC0): the cloth every garment wears.
 
 The icons (`src/data/icons.ts`) are ready-made too: Hugeicons' free set (https://hugeicons.com, MIT) and one from Iconoir

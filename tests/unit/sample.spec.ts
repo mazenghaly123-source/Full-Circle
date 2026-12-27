@@ -20,6 +20,8 @@ const served = (src: string) => existsSync(`public${src}`);
 const placesOf = (spin: string) => JSON.parse(readFileSync(`public${STUDIO}/spin/${spin}/places.json`, 'utf8')).at as Record<string, Record<string, [number, string]>>;
 /** The garment is photographed, its colours are colours, and what lies on it is in view from the side it is shown from. */
 function dressed(c: Cloth, name: string, label: number) {
+  // the hoodies are live in 3D (scripts/pages/sewn.ts)
+  if (c.sewn) { for (const hex of [c.sewn.colour, c.sewn.metal]) expect(hex, name).toMatch(/^#[0-9a-f]{6}$/); return; }
   expect(SPINS, name).toContain(c.spin);
   for (const hex of [c.colour, c.pale, c.trim, c.metal, c.second]) if (hex) expect(hex, name).toMatch(/^#[0-9a-f]{6}$/);
   for (const d of c.on ?? []) {

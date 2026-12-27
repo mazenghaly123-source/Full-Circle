@@ -5,7 +5,7 @@
 import { provide } from '../core/lifecycle';
 import { opened } from '../shell/wipe';
 import { demoCloth, patternOf, stillOf } from '../../data/builder';
-import type { Turntable } from './turntable';
+import type { Piece } from './piece';
 
 /** The step's look: 1-2 a sketch, 4 the pattern, and from 5, the sample, with its logo and label on. */
 export type Figure = { key: string; fab: string; s: number; locked: boolean };
@@ -23,12 +23,15 @@ export const garmentFeature = provide('garment', {
   mount(signal) {
     const inst = document.querySelector<HTMLElement>('.yo-inst'), el = document.getElementById('yoPiece'), cv = el?.querySelector('canvas');
     if (!inst || !el || !cv) return;
-    let table: Turntable | null = null, worn = '';
+    let table: Piece | null = null, worn = '', run = 0;
     const dress = async () => {
       if (!table) return;
       const { g, fab, s } = el.dataset as { g: string; fab: string; s: string };
-      if (worn !== g) el.classList.remove('on');
-      try { if (await table.show(demoCloth(g, fab, +s >= 5, +s <= 2))) { worn = g; el.classList.add('on'); } } catch { /* the still stays */ }
+      const mine = ++run, cloth = demoCloth(g, fab, +s >= 5, +s <= 2);
+      // the hoodie's sketch is its still
+      if (worn !== g || (cloth.sewn && cloth.sketch)) el.classList.remove('on');
+      if (cloth.sewn && cloth.sketch) { worn = ''; return; }
+      try { if (await table.show(cloth) && mine === run) { worn = g; el.classList.add('on'); } } catch { /* the still stays */ }
     };
     // the photos are asked for as the ring comes near, once the page has opened
     const open = opened(signal);
@@ -36,8 +39,8 @@ export const garmentFeature = provide('garment', {
       if (!e.isIntersecting) return;
       near.disconnect(); await open;
       try {
-        const { turntable } = await import('./turntable'); if (signal.aborted) return;
-        table = turntable(cv, { mouse: false }); size.observe(cv); void dress();
+        const { piece } = await import('./piece'); if (signal.aborted) return;
+        table = piece(cv, { mouse: false, near: 1.2 }); table.turn(REST, true); size.observe(cv); void dress();
       } catch { /* no WebGL here */ }
     }, { rootMargin: '500px' });
     const size = new ResizeObserver(() => table?.resize()), look = new MutationObserver(() => void dress());

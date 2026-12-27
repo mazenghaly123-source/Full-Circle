@@ -144,7 +144,7 @@ test('the piece is a photographed garment: it turns by its buttons, a drag and t
   await page.emulateMedia({ reducedMotion: 'reduce' }); // it turns at once
   const errors = watchErrors(page), spins = new Set<string>();
   page.on('request', (r) => { const m = r.url().match(/\/studio\/\d+\/spin\/([\w-]+)\/\d\d\.webp$/); if (m) spins.add(m[1]); });
-  await page.goto('/design-your-sample?piece=hoodie');
+  await page.goto('/design-your-sample?piece=sweatshirt');
   const stage = page.locator('#dysStage'), cv = page.locator('#dys3d');
   // on a phone the piece shows from the second step
   await next(page); await onStep(page, 'fit');
@@ -189,7 +189,31 @@ test('the piece is a photographed garment: it turns by its buttons, a drag and t
   });
   await expect(cv).not.toHaveAttribute('data-side', /./);
   await expect.poll(() => side(page)).toBe(13);
-  expect([...spins]).toEqual(['hoodie']);
+  expect([...spins]).toEqual(['sweatshirt']);
+  expect(errors).toEqual([]);
+});
+
+test('the hoodies are live in 3D: they turn as the others do, and change places with a photographed piece', async ({ page }) => {
+  test.slow(); // drawn by the processor here
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = watchErrors(page), stage = page.locator('#dysStage'), live = page.locator('#dysStage canvas[data-sewn]'), at = () => live.getAttribute('data-side').then(Number);
+  await page.goto('/design-your-sample?piece=ziphoodie');
+  await next(page); await onStep(page, 'fit');
+  await expect(stage).toHaveClass(/has3d/, { timeout: 60_000 });
+  await expect(live).toBeVisible(); await expect(page.locator('#dys3d')).toBeHidden();
+  await expect.poll(at).toBe(1);
+  await press(page, 'back');
+  await expect.poll(at).toBe(13);
+  await expect(page.locator('.dys-views button[data-v="back"]')).toHaveAttribute('aria-pressed', 'true');
+  // a fit with a model of its own asks for it
+  const boxy = page.waitForRequest(/hoodie-boxy[^/]*\.fcm$/);
+  await pick(page, 'fit', 'Boxy');
+  await boxy;
+  await page.locator('#dysBack').click(); await onStep(page, 'product');
+  await page.locator('#dysBody [data-piece="tee"]').click();
+  await next(page); await onStep(page, 'fit');
+  await expect(page.locator('#dys3d')).toBeVisible({ timeout: 30_000 }); await expect(live).toBeHidden();
+  await expect(stage).toHaveClass(/has3d/);
   expect(errors).toEqual([]);
 });
 

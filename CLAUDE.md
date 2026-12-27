@@ -69,7 +69,8 @@ in [docs/adr/](./docs/adr/), and the domain vocabulary in [CONTEXT.md](./CONTEXT
     are the factory's whole list, in `_shared/sample.ts`. The piece in the middle is a photographed garment: a
     ready-made model, 24 photos all the way round, dyed and branded as it is picked and turned with a drag
     (`scripts/pages/turntable.ts`, [docs/turntables.md](./docs/turntables.md)). It replaced the 3D made in code, which Mazen turned
-    down twice; never go back to that.
+    down twice; never go back to that. **Except the hoodie and the zip hoodie:** Mazen preferred the ones sewn in code and had
+    them brought back (27 Dec 2026), live in 3D (`scripts/pages/sewn.ts`; `piece.ts` picks between the two). Leave them.
   - **Fabrics** (`/fabrics`): every fabric, wash, trim and logo method, under the builder's own names, each a close-up
     photo made in Canva until the factory's own takes its place ([docs/placeholders.md](./docs/placeholders.md)).
 - **Arabic (26 Dec 2026, Mazen):** real, premium Arabic, never an AI's or a translation's. Written for the page: light

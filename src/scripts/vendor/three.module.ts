@@ -1,4 +1,5 @@
-// three.js for the Home hero's 3D mark (pages/hero-mark.ts), as only the parts it uses: the build aliases
+// three.js for the Home hero's 3D mark (pages/hero-mark.ts) and the sewn hoodies
+// (pages/sewn.ts), as only the parts they use: the build aliases
 // `three` here (astro.config.mjs), so the mark and the two add-ons it loads (SVGLoader, RoomEnvironment) get
 // the same 0.160.0 source modules as the full build, without the rest of the library (about a fifth of it,
 // 30 KB compressed, the phone no longer downloads and compiles). Same code, so the mark renders identically.
@@ -19,6 +20,13 @@ export { AmbientLight } from 'three/src/lights/AmbientLight.js';
 export { DirectionalLight } from 'three/src/lights/DirectionalLight.js';
 export { PointLight } from 'three/src/lights/PointLight.js';
 export { BoxGeometry } from 'three/src/geometries/BoxGeometry.js';
+// the sewn hoodies (pages/sewn.ts, sewn-cloth.ts): the canvases they wear, their shadows, and the renderer's own light
+// code they add to
+export { CanvasTexture } from 'three/src/textures/CanvasTexture.js';
+export { MeshDepthMaterial } from 'three/src/materials/MeshDepthMaterial.js';
+export { ShaderChunk } from 'three/src/renderers/shaders/ShaderChunk.js';
+export { Color } from 'three/src/math/Color.js';
+export { Vector4 } from 'three/src/math/Vector4.js';
 export { Shape } from 'three/src/extras/core/Shape.js';
 export { ShapePath } from 'three/src/extras/core/ShapePath.js';
 export { Path } from 'three/src/extras/core/Path.js';
@@ -29,4 +37,4 @@ export { Box2 } from 'three/src/math/Box2.js';
 export { Matrix3 } from 'three/src/math/Matrix3.js';
 export { Vector2 } from 'three/src/math/Vector2.js';
 export { Vector3 } from 'three/src/math/Vector3.js';
-export { ACESFilmicToneMapping, BackSide, SRGBColorSpace } from 'three/src/constants.js';
+export { ACESFilmicToneMapping, BackSide, DoubleSide, PCFSoftShadowMap, RGBADepthPacking, SRGBColorSpace } from 'three/src/constants.js';

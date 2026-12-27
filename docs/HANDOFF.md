@@ -32,8 +32,8 @@ What is in it:
   order) merged with the improvement rounds below.
 - **Design your sample** with 14 pieces and everything the factory makes; its spec sheet is saved with the request,
   shown in `/admin`, in the emails and on Track (`_shared/sample.ts` checks it on the server).
-  The piece in the middle is a photographed garment that turns (see *Real, not drawn* below). The reels' v2 files still show
-  the sewn hoodie of 26 Dec (https://claude.ai/artifact/E23iqB4qttJhMmUvZDReaB), which is no longer on the site.
+  The piece in the middle is a photographed garment that turns (see *Real, not drawn* below); the two hoodies are the sewn 3D
+  the reels' v2 files show (https://claude.ai/artifact/E23iqB4qttJhMmUvZDReaB).
 - **Fabrics**: every fabric, wash, trim and logo method, each a close-up photo made in Canva, until the factory's own
   photos take their place ([placeholders.md](./placeholders.md)).
 - **Arabic at `/ar`**, every public page, the forms, their answers, the emails and the calendar invites. How it works
@@ -43,9 +43,13 @@ What is in it:
 **Real, not drawn (27 Dec 2026).** Mazen, on the first preview: what makes the site look AI-generated is the small details
 generated in code (fabrics, zips, trims) and the weak 3D, the trousers above all; find real or ready-made ones, everywhere,
 and make that the rule (CLAUDE.md, *Design system*). Replaced:
-- Every 3D piece in the builder: 27 ready-made garments (CLO models under CC BY 4.0 or CC0, credited on the page), photographed
+- Every other 3D piece in the builder: 25 ready-made garments (CLO models under CC BY 4.0 or CC0, credited on the page), photographed
   all the way round in Blender with scanned fabrics, dyed and branded in the browser. No three.js there any more.
   How they are made, and how to add one: [turntables.md](./turntables.md); the scripts are in `scripts/studio/`.
+- **The hoodie and the zip hoodie are the sewn ones again (Mazen, 27 Dec, later that day: "they are better")**: live 3D, in
+  the builder, its cards and sheet, Home's band and How it works. `sewn.ts` (scene and turning), `sewn-hoodie.ts`, `sewn-cloth.ts`,
+  `sewn-paint.ts`, the models in `src/assets/models/`; `piece.ts` puts them and the photographed pieces behind one door. Everything else
+  stays photographed.
 - Every swatch, wash, button, zip, cord, label and logo: 56 close-ups made in Canva.
 - How it works' garment (a sketch, the garment's own cutting pattern, the real piece) and its swatches, Home's band, the
   spec sheet's pictures, and the icons (Hugeicons).
