@@ -1,6 +1,6 @@
 // Who made the 3D garments behind Design your sample and How it works (docs/turntables.md says which is which, and what
 // was changed). Sketchfab's are under CC BY 4.0, which asks for the maker's name, a link and a word on the changes; the
-// jackets, the zip hoodie, the sweatshirt and one cargo are Mint's, and the fabrics they wear Poly Haven's, both CC0.
+// jackets, the sweatshirt and one cargo are Mint's, and the fabrics they wear Poly Haven's, both CC0.
 const model = (id: string) => `https://sketchfab.com/3d-models/${id}`;
 export const LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
 export const MODEL_MAKERS: readonly [maker: string, ...models: string[]][] = [
