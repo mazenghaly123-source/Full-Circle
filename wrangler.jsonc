@@ -25,7 +25,9 @@
       // the HEXIS pitch page (public/hexis/, private and unlisted) is plain static files served as-is: the
       // assets give /hexis/ its trailing slash (its relative img/ and assets/ paths need it), which the
       // Worker's one-address rule above would take away again
-      "!/hexis/*"
+      "!/hexis/*",
+      // the same for the Bare Minimum brand identity page (public/bareminimum/, unlisted)
+      "!/bareminimum/*"
     ]
   },
   // the live site: each `wrangler deploy` from main attaches these as Custom Domains (Cloudflare adds

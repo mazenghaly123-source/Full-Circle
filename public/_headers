@@ -16,3 +16,8 @@
 /hexis/*
   ! Content-Security-Policy-Report-Only
   X-Robots-Tag: noindex, nofollow
+
+# The Bare Minimum brand identity page (public/bareminimum/): unlisted, kept out of search
+/bareminimum/*
+  ! Content-Security-Policy-Report-Only
+  X-Robots-Tag: noindex, nofollow
